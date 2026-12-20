@@ -36,6 +36,9 @@ public final class BowAimbotModule extends ClientModule {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer candidate = (EntityPlayer) object;
             if (candidate == mc.thePlayer || candidate.isDead || candidate.getHealth() <= 0.0F) continue;
+            if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(candidate)) continue;
+            if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                    || mc.getNetHandler().getPlayerInfo(candidate.getUniqueID()) == null)) continue;
             double distance = mc.thePlayer.getDistanceToEntity(candidate);
             if (distance < bestDistance) {
                 bestDistance = distance;
