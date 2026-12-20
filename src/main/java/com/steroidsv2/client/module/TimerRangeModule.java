@@ -23,7 +23,11 @@ public final class TimerRangeModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
+        if (mc.timer == null) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+            mc.timer.timerSpeed = 1.0F;
+            return;
+        }
         boolean targetNearby = false;
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
