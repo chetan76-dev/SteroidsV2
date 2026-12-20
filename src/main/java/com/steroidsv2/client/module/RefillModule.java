@@ -10,7 +10,7 @@ public final class RefillModule extends ClientModule {
     private int ticks;
 
     public RefillModule(ModuleSource source) {
-        super("Refill", "Moves items from the main inventory into empty hotbar slots.",
+        super("Refill", "Refills low or empty hotbar stacks from your inventory.",
                 ModuleCategory.PLAYER, source);
     }
 
@@ -26,13 +26,28 @@ public final class RefillModule extends ClientModule {
         }
         ticks++;
         if (ticks < delay.getValue().intValue()) return;
+        int window = mc.thePlayer.inventoryContainer.windowId;
         for (int hotbar = 0; hotbar < 9; hotbar++) {
-            if (mc.thePlayer.inventory.getStackInSlot(hotbar) != null) continue;
+            ItemStack target = mc.thePlayer.inventory.getStackInSlot(hotbar);
+            if (target == null) {
+                for (int slot = 9; slot < 36; slot++) {
+                    if (mc.thePlayer.inventory.getStackInSlot(slot) != null) {
+                        mc.playerController.windowClick(window, slot, hotbar, 2, mc.thePlayer);
+                        ticks = 0;
+                        return;
+                    }
+                }
+                continue;
+            }
+            if (!target.isStackable() || target.stackSize >= target.getMaxStackSize()) continue;
             for (int slot = 9; slot < 36; slot++) {
-                ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-                if (stack == null) continue;
-                mc.playerController.windowClick(mc.thePlayer.inventoryContainer.windowId,
-                        slot, hotbar, 2, mc.thePlayer);
+                ItemStack source = mc.thePlayer.inventory.getStackInSlot(slot);
+                if (source == null || !ItemStack.areItemsEqual(target, source)
+                        || !ItemStack.areItemStackTagsEqual(target, source)) continue;
+                int containerHotbar = 36 + hotbar;
+                mc.playerController.windowClick(window, slot, 0, 0, mc.thePlayer);
+                mc.playerController.windowClick(window, containerHotbar, 0, 0, mc.thePlayer);
+                mc.playerController.windowClick(window, slot, 0, 0, mc.thePlayer);
                 ticks = 0;
                 return;
             }
