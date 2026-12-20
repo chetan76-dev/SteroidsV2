@@ -177,6 +177,9 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
+        if (category == ModuleCategory.COMBAT && "Auto Gapple".equals(name) && source == ModuleSource.A) {
+            manager.register(new AutoGappleModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Anti Fireball".equals(name) && source == ModuleSource.A) {
             manager.register(new AntiFireballModule(source)); return;
         }
