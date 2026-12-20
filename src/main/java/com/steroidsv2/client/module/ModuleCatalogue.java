@@ -238,6 +238,9 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Target Area".equals(name) && source == ModuleSource.A) {
             manager.register(new TargetAreaModule(source)); return;
         }
+        if (category == ModuleCategory.COMBAT && ("Timer Range".equals(name) || "Timer Range V2".equals(name))) {
+            manager.register(new TimerRangeModule(name, source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Knockback Displace".equals(name) && source == ModuleSource.S) {
             manager.register(new KnockbackDisplaceModule(source)); return;
         }

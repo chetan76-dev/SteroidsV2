@@ -1,0 +1,39 @@
+package com.steroidsv2.client.module;
+
+import com.steroidsv2.client.setting.NumberSetting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
+
+public final class TimerRangeModule extends ClientModule {
+    private final NumberSetting range = addSetting(
+            new NumberSetting("Range", 4.0, 1.0, 8.0, 0.25));
+    private final NumberSetting timer = addSetting(
+            new NumberSetting("Timer speed", 1.1, 1.0, 1.5, 0.01));
+
+    public TimerRangeModule(String name, ModuleSource source) {
+        super(name, "Adjusts client timer speed while another player is within range.",
+                ModuleCategory.COMBAT, source);
+    }
+
+    @Override public void onDisable() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.timer != null) mc.timer.timerSpeed = 1.0F;
+    }
+
+    @Override
+    public void onClientTick() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
+        boolean targetNearby = false;
+        for (Object object : mc.theWorld.playerEntities) {
+            if (!(object instanceof EntityPlayer)) continue;
+            EntityPlayer target = (EntityPlayer) object;
+            if (target == mc.thePlayer || target.isDead || target.getHealth() <= 0.0F) continue;
+            if (mc.thePlayer.getDistanceToEntity(target) <= range.getValue()) {
+                targetNearby = true;
+                break;
+            }
+        }
+        mc.timer.timerSpeed = targetNearby ? timer.getValue().floatValue() : 1.0F;
+    }
+}
