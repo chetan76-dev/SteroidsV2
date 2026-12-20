@@ -138,6 +138,8 @@ public final class ModuleCatalogue {
                 manager.register(new ProfilesModule());
             } else if (category == ModuleCategory.UTILITY && "Config Manager".equals(entry[0]) && source == ModuleSource.CUSTOM) {
                 manager.register(new ConfigManagerModule());
+            } else if (category == ModuleCategory.RENDER && "Indicators".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new IndicatorsModule(source));
             } else if (category == ModuleCategory.MISC && "Debug".equals(entry[0])) {
                 manager.register(new DebugModule(source));
             } else if (category == ModuleCategory.RENDER && "Notifications".equals(entry[0])) {
