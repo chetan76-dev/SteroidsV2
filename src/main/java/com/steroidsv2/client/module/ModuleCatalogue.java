@@ -81,7 +81,7 @@ public final class ModuleCatalogue {
             {"Auto Eat","A"},{"Auto Ender Pearl","A"},{"Auto Respawn","A"},
             {"Refill","S"},{"Refill","A"},{"Inventory Manager","S"},{"Inventory Manager","A"},
             {"Auto Tool","S"},{"Auto Tool","A"},{"Fast Use","A"},{"No Screen Closing","A"},
-            {"Auto Armor","A"},{"Auto Soup","S"},{"Auto Soup","A"},{"Fast Use","A"},{"Auto Pot","S"},
+            {"Auto Armor","A"},{"Auto Soup","S"},{"Auto Soup","A"},{"Auto Pot","S"},
             {"Auto Pot","A"},{"Chest Stealer","S"},{"Chest Stealer","A"}
         };
         addPairs(manager, ModuleCategory.PLAYER, player);
