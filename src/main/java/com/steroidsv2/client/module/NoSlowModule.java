@@ -1,7 +1,7 @@
 package com.steroidsv2.client.module;
 
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.event.InputUpdateEvent;
+import net.minecraftforge.event.entity.player.InputUpdateEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.common.MinecraftForge;
 
