@@ -119,6 +119,12 @@ public final class ModuleCatalogue {
                 manager.register(new KeepSprintModule(source));
             } else if (category == ModuleCategory.WORLD && "Fast Place".equals(entry[0])) {
                 manager.register(new FastPlaceModule(source));
+            } else if (category == ModuleCategory.RENDER && "Coordinates".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new CoordinatesModule(source));
+            } else if (category == ModuleCategory.RENDER && "ArrayList".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new ArrayListModule(source));
+            } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
                 manager.register(new NoJumpDelayModule(source));
             } else if (category == ModuleCategory.WORLD && "Fast Mine".equals(entry[0]) && source == ModuleSource.S) {
