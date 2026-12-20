@@ -41,7 +41,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "TP Aura", "Awaiting implementation", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Anti Bot", "Awaiting implementation", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Teams", "Awaiting implementation", ModuleSource.A);
-        addAction(manager, ModuleCategory.COMBAT, "RodMacro", ModuleSource.CUSTOM);
+        manager.register(new RodMacroModule());
         add(manager, ModuleCategory.COMBAT, "AutoRod New", "Awaiting implementation", ModuleSource.CUSTOM);
 
         String[][] movement = {
