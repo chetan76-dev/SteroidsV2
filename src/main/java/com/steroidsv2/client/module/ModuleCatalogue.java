@@ -87,7 +87,7 @@ public final class ModuleCatalogue {
         addAction(manager, ModuleCategory.PLAYER, "Silent Boots", ModuleSource.CUSTOM);
 
         String[][] misc = {
-            {"Friends","S"},{"Ping","A"},{"Command Prefix","A"},{"Debug","S"},
+            {"Friends","S"},{"Command Prefix","A"},{"Debug","S"},
             {"Debug","A"},{"Client Settings","A"},{"Panic","A"},{"Flag Detector","A"},
             {"Friend Finder","A"}
         };
