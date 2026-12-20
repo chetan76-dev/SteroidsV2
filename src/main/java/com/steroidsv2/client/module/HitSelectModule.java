@@ -38,9 +38,14 @@ public final class HitSelectModule extends ClientModule {
         if (event.entityPlayer != mc.thePlayer || !(event.target instanceof EntityLivingBase)) return;
         EntityLivingBase target = (EntityLivingBase) event.target;
         if (target.hurtTime <= hurtTime.getValue()) return;
+
+        // Keep the first buffered swing. Repeated clicks while waiting must not
+        // continually replace the target and extend the wait window.
         event.setCanceled(true);
-        pendingTarget = target;
-        pendingTicks = 0;
+        if (pendingTarget == null) {
+            pendingTarget = target;
+            pendingTicks = 0;
+        }
     }
 
     @Override
@@ -49,6 +54,7 @@ public final class HitSelectModule extends ClientModule {
         if (pendingTarget == null) return;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
                 || pendingTarget.isDead || pendingTarget.getHealth() <= 0.0F
+                || mc.theWorld.getEntityByID(pendingTarget.getEntityId()) != pendingTarget
                 || mc.thePlayer.getDistanceToEntity(pendingTarget) > range.getValue()
                 || ++pendingTicks > 20) {
             pendingTarget = null;
