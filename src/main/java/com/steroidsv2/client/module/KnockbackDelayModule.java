@@ -43,6 +43,12 @@ public final class KnockbackDelayModule extends ClientModule {
     private volatile boolean holdingWeapon;
     private volatile boolean attackPressed;
     private volatile boolean validTarget;
+    private volatile boolean cachedRequireAir;
+    private volatile boolean cachedRequireWeapon;
+    private volatile boolean cachedRequireMouse;
+    private volatile boolean cachedRequireTarget;
+    private volatile double cachedChance = 100.0;
+    private volatile long cachedDelayMillis = 100L;
 
     public KnockbackDelayModule(ModuleSource source) {
         super("Knockback Delay", "Conditionally delays incoming player velocity packets.",
@@ -74,6 +80,12 @@ public final class KnockbackDelayModule extends ClientModule {
             return;
         }
 
+        cachedRequireAir = requireAir.getValue();
+        cachedRequireWeapon = requireWeapon.getValue();
+        cachedRequireMouse = requireMouse.getValue();
+        cachedRequireTarget = requireTarget.getValue();
+        cachedChance = chance.getValue();
+        cachedDelayMillis = delay.getValue().longValue();
         localEntityId = mc.thePlayer.getEntityId();
         airborne = !mc.thePlayer.onGround;
         holdingWeapon = isWeapon(mc.thePlayer.getHeldItem());
@@ -95,12 +107,12 @@ public final class KnockbackDelayModule extends ClientModule {
         S12PacketEntityVelocity packet = (S12PacketEntityVelocity) event.packet;
         int playerId = localEntityId;
         if (playerId < 0 || packet.getEntityID() != playerId) return;
-        if (requireAir.getValue() && !airborne) return;
-        if (requireWeapon.getValue() && !holdingWeapon) return;
-        if (requireMouse.getValue() && !attackPressed) return;
-        if (requireTarget.getValue() && !validTarget) return;
-        if (ThreadLocalRandom.current().nextDouble(100.0) >= chance.getValue()) return;
-        event.setDelayMillis(delay.getValue().longValue());
+        if (cachedRequireAir && !airborne) return;
+        if (cachedRequireWeapon && !holdingWeapon) return;
+        if (cachedRequireMouse && !attackPressed) return;
+        if (cachedRequireTarget && !validTarget) return;
+        if (ThreadLocalRandom.current().nextDouble(100.0) >= cachedChance) return;
+        event.setDelayMillis(cachedDelayMillis);
     }
 
     private boolean isWeapon(ItemStack stack) {
