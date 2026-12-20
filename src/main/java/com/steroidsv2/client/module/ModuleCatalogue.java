@@ -196,8 +196,6 @@ public final class ModuleCatalogue {
                 manager.register(new FastMineModule(source));
             } else if (category == ModuleCategory.PLAYER && "Fast Use".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastUseModule(source));
-            } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
-                manager.register(new AutoRespawnModule(source));
             } else {
                 add(manager, category, entry[0], "Catalogue placeholder — not implemented", source);
             }
