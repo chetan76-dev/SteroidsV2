@@ -99,7 +99,7 @@ public final class VelocityModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             localEntityId = -1;
-            jumpPending = false;
+            jumpPendingTicks = 0;
             return;
         }
         localEntityId = mc.thePlayer.getEntityId();
@@ -123,10 +123,7 @@ public final class VelocityModule extends ClientModule {
         reduceToCached = reduceTo.getValue();
         jumpChanceCached = jumpChance.getValue();
         delayCached = (long) (reduceDelay.getValue() * 50.0);
-        if (jumpPending && mc.thePlayer.onGround) {
-            mc.thePlayer.jump();
-            jumpPending = false;
-        }
+        if (jumpPendingTicks > 0) {\n            if (mc.thePlayer.onGround) mc.thePlayer.jump();\n            jumpPendingTicks = 0;\n        }
     }
 
     @SubscribeEvent
