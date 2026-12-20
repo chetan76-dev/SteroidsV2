@@ -112,6 +112,8 @@ public final class AutoRodModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (state != State.IDLE || mc.thePlayer == null || mc.theWorld == null
                 || mc.currentScreen != null || mc.thePlayer.isUsingItem()) return;
+        // Apply target validation to both mouse-triggered and keybound action cycles.
+        if (requireTarget.getValue() && !isValidTarget(mc)) return;
 
         long now = System.currentTimeMillis();
         if (now - lastCycleAt < cooldown.getValue().longValue()) return;
