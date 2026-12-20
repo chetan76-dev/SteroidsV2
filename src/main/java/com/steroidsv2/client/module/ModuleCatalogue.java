@@ -213,6 +213,8 @@ public final class ModuleCatalogue {
                 manager.register(new SprintModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Step".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new StepModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Jesus".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new JesusModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Web".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoWebModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
