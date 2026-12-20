@@ -137,6 +137,8 @@ public final class ModuleCatalogue {
                 manager.register(new AutoSoupModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Tool".equals(entry[0])) {
                 manager.register(new AutoToolModule(source));
+            } else if (category == ModuleCategory.MISC && "Panic".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new PanicModule(source));
             } else if (category == ModuleCategory.PLAYER && "No Screen Closing".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoScreenClosingModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Eat".equals(entry[0]) && source == ModuleSource.A) {
