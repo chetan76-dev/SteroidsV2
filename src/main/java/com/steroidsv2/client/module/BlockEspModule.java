@@ -68,7 +68,8 @@ public final class BlockEspModule extends ClientModule {
         GL11.glLineWidth(1.25F);
         GL11.glColor4f(0.25F, 0.85F, 1.0F, 0.9F);
         for (BlockPos pos : ores) {
-            AxisAlignedBB b = new AxisAlignedBB(pos).offset(
+            AxisAlignedBB b = new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(),
+                    pos.getX() + 1.0D, pos.getY() + 1.0D, pos.getZ() + 1.0D).offset(
                     -render.viewerPosX, -render.viewerPosY, -render.viewerPosZ);
             drawBox(b);
         }

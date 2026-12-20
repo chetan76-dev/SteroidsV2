@@ -34,7 +34,9 @@ public final class ChestEspModule extends ClientModule {
         GL11.glColor4f(1.0F, 0.75F, 0.2F, 0.9F);
         for (TileEntity tile : mc.theWorld.loadedTileEntityList) {
             if (!(tile instanceof TileEntityChest)) continue;
-            AxisAlignedBB box = new AxisAlignedBB(tile.getPos()).expand(0.01D, 0.01D, 0.01D)
+            AxisAlignedBB box = new AxisAlignedBB(tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ(),
+                    tile.getPos().getX() + 1.0D, tile.getPos().getY() + 1.0D,
+                    tile.getPos().getZ() + 1.0D).expand(0.01D, 0.01D, 0.01D)
                     .offset(-render.viewerPosX, -render.viewerPosY, -render.viewerPosZ);
             drawBox(box);
         }
