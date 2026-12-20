@@ -25,13 +25,13 @@ public final class NoSlowModule extends ClientModule {
     @SubscribeEvent
     public void onInputUpdate(InputUpdateEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (event == null || event.getEntityPlayer() != mc.thePlayer
+        if (event == null || event.entityPlayer != mc.thePlayer
                 || mc.thePlayer == null || !mc.thePlayer.isUsingItem()) {
             return;
         }
         // 1.8 applies a 0.2 multiplier after InputUpdateEvent is posted.
         // Pre-compensate here so the later vanilla multiplier restores input.
-        event.getMovementInput().moveForward = clamp(event.getMovementInput().moveForward * 5.0F);
+        event.movementInput.moveForward = clamp(event.getMovementInput().moveForward * 5.0F);
         event.getMovementInput().moveStrafe = clamp(event.getMovementInput().moveStrafe * 5.0F);
     }
 
