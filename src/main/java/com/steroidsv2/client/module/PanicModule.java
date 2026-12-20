@@ -8,8 +8,11 @@ public final class PanicModule extends ClientModule {
     }
 
     public PanicModule(String name, ModuleSource source) {
-        super(name, "Disables all active modules immediately.",
-                ModuleCategory.MISC, source);
+        this(name, ModuleCategory.MISC, source);
+    }
+
+    public PanicModule(String name, ModuleCategory category, ModuleSource source) {
+        super(name, "Disables all active modules immediately.", category, source);
         setBindType(ModuleBindType.ACTION);
     }
 
