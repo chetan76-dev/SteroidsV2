@@ -297,6 +297,7 @@ public final class ClickGuiScreen extends GuiScreen {
             capturingModuleKey = false;
             return;
         }
+        if (searchFocused) searchFocused = false;
 
         if (mouseButton == 0
                 && mouseX >= panelX + 435
