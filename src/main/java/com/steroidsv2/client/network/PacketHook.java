@@ -8,6 +8,9 @@ import net.minecraft.network.Packet;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
+
+import java.util.ArrayDeque;
+import java.util.Queue;
 import java.util.concurrent.TimeUnit;
 
 public final class PacketHook {
@@ -25,22 +28,40 @@ public final class PacketHook {
                         || channel.pipeline().get("packet_handler") == null) return;
                 channel.pipeline().addBefore("packet_handler", HANDLER_NAME,
                         new ChannelDuplexHandler() {
+                    private final Queue<Object> delayedInbound = new ArrayDeque<Object>();
+                    private boolean inboundHeld;
+
                     @Override
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
                             throws Exception {
+                        // Once one packet is delayed, hold every following inbound message
+                        // behind it. This preserves the server packet order on release.
+                        if (inboundHeld) {
+                            delayedInbound.add(msg);
+                            return;
+                        }
                         if (!(msg instanceof Packet)) {
                             super.channelRead(ctx, msg);
                             return;
                         }
-                        PacketEvent event = new PacketEvent((Packet<?>) msg,
+
+                        PacketEvent packetEvent = new PacketEvent((Packet<?>) msg,
                                 PacketEvent.Direction.INBOUND);
-                        MinecraftForge.EVENT_BUS.post(event);
-                        if (event.isCanceled()) return;
-                        final Object forwarded = event.packet;
-                        if (event.getDelayMillis() > 0L) {
+                        MinecraftForge.EVENT_BUS.post(packetEvent);
+                        if (packetEvent.isCanceled()) return;
+
+                        final Object forwarded = packetEvent.packet;
+                        if (packetEvent.getDelayMillis() > 0L) {
+                            inboundHeld = true;
+                            delayedInbound.add(forwarded);
                             ctx.executor().schedule(new Runnable() {
-                                @Override public void run() { ctx.fireChannelRead(forwarded); }
-                            }, event.getDelayMillis(), TimeUnit.MILLISECONDS);
+                                @Override public void run() {
+                                    inboundHeld = false;
+                                    while (!delayedInbound.isEmpty()) {
+                                        ctx.fireChannelRead(delayedInbound.poll());
+                                    }
+                                }
+                            }, packetEvent.getDelayMillis(), TimeUnit.MILLISECONDS);
                             return;
                         }
                         super.channelRead(ctx, forwarded);
@@ -53,18 +74,18 @@ public final class PacketHook {
                             super.write(ctx, msg, promise);
                             return;
                         }
-                        PacketEvent event = new PacketEvent((Packet<?>) msg,
+                        PacketEvent packetEvent = new PacketEvent((Packet<?>) msg,
                                 PacketEvent.Direction.OUTBOUND);
-                        MinecraftForge.EVENT_BUS.post(event);
-                        if (event.isCanceled()) {
+                        MinecraftForge.EVENT_BUS.post(packetEvent);
+                        if (packetEvent.isCanceled()) {
                             promise.setSuccess();
                             return;
                         }
-                        final Object forwarded = event.packet;
-                        if (event.getDelayMillis() > 0L) {
+                        final Object forwarded = packetEvent.packet;
+                        if (packetEvent.getDelayMillis() > 0L) {
                             ctx.executor().schedule(new Runnable() {
                                 @Override public void run() { ctx.write(forwarded, promise); }
-                            }, event.getDelayMillis(), TimeUnit.MILLISECONDS);
+                            }, packetEvent.getDelayMillis(), TimeUnit.MILLISECONDS);
                             return;
                         }
                         super.write(ctx, forwarded, promise);
