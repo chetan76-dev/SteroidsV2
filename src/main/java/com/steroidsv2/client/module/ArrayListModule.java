@@ -2,6 +2,7 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.core.ClientCore;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -33,12 +34,13 @@ public final class ArrayListModule extends ClientModule {
                         - mc.fontRendererObj.getStringWidth(a.getName());
             }
         });
+        ScaledResolution resolution = new ScaledResolution(mc);
         int y = 4;
         for (ClientModule module : enabled) {
             String label = module.getName();
             int width = mc.fontRendererObj.getStringWidth(label);
             mc.fontRendererObj.drawStringWithShadow(label,
-                    mc.displayWidth / 2 / mc.gameSettings.guiScale - width - 4,
+                    resolution.getScaledWidth() - width - 4,
                     y, 0xFF5555);
             y += mc.fontRendererObj.FONT_HEIGHT + 2;
         }
