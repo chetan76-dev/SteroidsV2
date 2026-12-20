@@ -57,7 +57,7 @@ public final class ModuleCatalogue {
         addPairs(manager, ModuleCategory.MOVEMENT, movement);
 
         String[][] render = {
-            {"Chams","S"},{"Chams","A"},{"Free Look","S"},{"Free Look","A"},
+            {"Chams","S"},{"Chams","A"},{"ESP","A"},{"Free Look","S"},{"Free Look","A"},
             {"Mod Overlay","S"},{"No Hurt Cam","S"},{"Player ESP","S"},{"Trajectories","S"},
             {"Trajectories","A"},{"Block ESP","S"},{"Block ESP","A"},{"Chest ESP","S"},
             {"GUI","S"},{"Item ESP","S"},{"Item ESP","A"},{"Name Tags","S"},

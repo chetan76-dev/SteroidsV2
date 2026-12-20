@@ -18,7 +18,11 @@ public final class PlayerEspModule extends ClientModule {
             new BooleanSetting("Through walls", true));
 
     public PlayerEspModule(ModuleSource source) {
-        super("Player ESP", "Draws outlined boxes around nearby players.",
+        this("Player ESP", source);
+    }
+
+    public PlayerEspModule(String name, ModuleSource source) {
+        super(name, "Draws outlined boxes around nearby players.",
                 ModuleCategory.RENDER, source);
     }
 
