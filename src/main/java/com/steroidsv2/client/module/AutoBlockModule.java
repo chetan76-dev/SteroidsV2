@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.input.Keyboard;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -120,8 +121,17 @@ public final class AutoBlockModule extends ClientModule {
     }
 
     private void releaseBlock() {
-        setUseKey(false);
+        // Preserve the user's real use-item input when Auto Block stops.
+        setUseKey(isUseKeyPhysicallyDown());
         releaseFakeAnimation();
+    }
+
+    private boolean isUseKeyPhysicallyDown() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.gameSettings == null) return false;
+        int keyCode = mc.gameSettings.keyBindUseItem.getKeyCode();
+        return keyCode < 0 ? Mouse.isButtonDown(keyCode + 100)
+                : keyCode != 0 && Keyboard.isKeyDown(keyCode);
     }
 
     private void releaseFakeAnimation() {
