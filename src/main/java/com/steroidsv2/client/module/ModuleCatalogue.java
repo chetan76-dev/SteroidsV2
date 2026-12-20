@@ -212,6 +212,9 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
+        if (category == ModuleCategory.COMBAT && "AutoRod New".equals(name) && source == ModuleSource.CUSTOM) {
+            manager.register(new AutoRodModule("AutoRod New", source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "AutoRod".equals(name)
                 && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new AutoRodModule(source)); return;

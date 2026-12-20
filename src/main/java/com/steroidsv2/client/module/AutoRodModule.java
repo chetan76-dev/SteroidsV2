@@ -6,7 +6,11 @@ import net.minecraft.item.ItemStack;
 
 public final class AutoRodModule extends ClientModule {
     public AutoRodModule(ModuleSource source) {
-        super("AutoRod", "Quickly casts your fishing rod using its action bind.",
+        this("AutoRod", source);
+    }
+
+    public AutoRodModule(String name, ModuleSource source) {
+        super(name, "Quickly casts your fishing rod using its action bind.",
                 ModuleCategory.COMBAT, source);
         setBindType(ModuleBindType.ACTION);
     }
