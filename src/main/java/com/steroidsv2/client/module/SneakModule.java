@@ -12,14 +12,14 @@ public final class SneakModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.gameSettings != null) {
-            mc.gameSettings.keyBindSneak.pressed = mc.thePlayer != null
-                    && mc.theWorld != null && mc.currentScreen == null;
+            KeyBindAccess.setPressed(mc.gameSettings.keyBindSneak,
+                    mc.thePlayer != null && mc.theWorld != null && mc.currentScreen == null);
         }
     }
 
     @Override
     public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.gameSettings != null) mc.gameSettings.keyBindSneak.pressed = false;
+        if (mc.gameSettings != null) KeyBindAccess.setPressed(mc.gameSettings.keyBindSneak, false);
     }
 }
