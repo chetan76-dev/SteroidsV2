@@ -186,6 +186,18 @@ public final class ModuleCatalogue {
                 manager.register(new KeystrokesModule(source));
             } else if (category == ModuleCategory.RENDER && "GUI".equals(entry[0]) && source == ModuleSource.S) {
                 manager.register(new GuiModule(source));
+            } else if (category == ModuleCategory.RENDER && "Chams".equals(entry[0])) {
+                manager.register(new ChamsModule(source));
+            } else if (category == ModuleCategory.RENDER && "Free Look".equals(entry[0])) {
+                manager.register(new FreeLookModule(source));
+            } else if (category == ModuleCategory.RENDER && "Player ESP".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new PlayerEspModule(source));
+            } else if (category == ModuleCategory.RENDER && "ESP".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new PlayerEspModule("ESP", source));
+            } else if (category == ModuleCategory.RENDER && "Item ESP".equals(entry[0])) {
+                manager.register(new ItemEspModule(source));
+            } else if (category == ModuleCategory.RENDER && "Trajectories".equals(entry[0])) {
+                manager.register(new TrajectoriesModule(source));
             } else if (category == ModuleCategory.RENDER && "Crosshair".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new CrosshairModule(source));
             } else if (category == ModuleCategory.RENDER && "Keystrokes".equals(entry[0]) && source == ModuleSource.A) {
@@ -210,6 +222,10 @@ public final class ModuleCatalogue {
                 manager.register(new PanicModule(source));
             } else if (category == ModuleCategory.PLAYER && "No Screen Closing".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoScreenClosingModule(source));
+            } else if (category == ModuleCategory.PLAYER && "No Fall".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new NoFallModule(source));
+            } else if (category == ModuleCategory.PLAYER && "Auto Extinguish".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new AutoExtinguishModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Eat".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoEatModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
