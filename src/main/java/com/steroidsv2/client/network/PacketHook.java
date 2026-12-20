@@ -29,7 +29,7 @@ public final class PacketHook {
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
                             throws Exception {
                         if (!(msg instanceof Packet)) {
-                            super.channelRead(ctx, forwarded);
+                            super.channelRead(ctx, msg);
                             return;
                         }
                         PacketEvent event = new PacketEvent((Packet<?>) msg,
@@ -43,14 +43,14 @@ public final class PacketHook {
                             }, event.getDelayMillis(), TimeUnit.MILLISECONDS);
                             return;
                         }
-                        super.channelRead(ctx, msg);
+                        super.channelRead(ctx, forwarded);
                     }
 
                     @Override
                     public void write(final ChannelHandlerContext ctx, final Object msg,
                                       final ChannelPromise promise) throws Exception {
                         if (!(msg instanceof Packet)) {
-                            super.write(ctx, forwarded, promise);
+                            super.write(ctx, msg, promise);
                             return;
                         }
                         PacketEvent event = new PacketEvent((Packet<?>) msg,
@@ -67,7 +67,7 @@ public final class PacketHook {
                             }, event.getDelayMillis(), TimeUnit.MILLISECONDS);
                             return;
                         }
-                        super.write(ctx, msg, promise);
+                        super.write(ctx, forwarded, promise);
                     }
                 });
             }
