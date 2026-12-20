@@ -27,8 +27,16 @@ public final class ClickGuiScreen extends GuiScreen {
     private ClientModule selectedModule;
     private int panelX, panelY, panelWidth, panelHeight;
     private int scroll;
+    private String searchText = "";
+    private boolean searchFocused;
     private boolean capturingGuiKey;
     private boolean capturingModuleKey;
+
+    public ClickGuiScreen() { }
+
+    public ClickGuiScreen(boolean focusSearch) {
+        this.searchFocused = focusSearch;
+    }
 
     @Override
     public void initGui() {
@@ -91,14 +99,17 @@ public final class ClickGuiScreen extends GuiScreen {
                 selected.getDisplayName() + " Modules",
                 listX, panelY + 49, RED
         );
+        DrawUtil.roundedRect(listX + 150, panelY + 43, 112, 18, 4,
+                searchFocused ? 0xFF493039 : PANEL_LIGHT);
+        fontRendererObj.drawString(searchText.isEmpty() ? "Search..." : searchText,
+                listX + 156, panelY + 49, searchText.isEmpty() ? 0xFF888892 : 0xFFFFFFFF);
 
         fontRendererObj.drawString(
                 "Left click: toggle | Right click: settings",
                 listX, panelY + 61, 0xFF9999A3
         );
 
-        List<ClientModule> entries =
-                ClientCore.get().getModuleManager().getModules(selected);
+        List<ClientModule> entries = getFilteredModules();
 
         int visible = Math.max(1, (listBottom - listTop) / 29);
         int maxScroll = Math.max(0, entries.size() - visible);
@@ -255,6 +266,17 @@ public final class ClickGuiScreen extends GuiScreen {
         );
     }
 
+    private List<ClientModule> getFilteredModules() {
+        List<ClientModule> all = ClientCore.get().getModuleManager().getModules(selected);
+        if (searchText.isEmpty()) return all;
+        java.util.ArrayList<ClientModule> filtered = new java.util.ArrayList<ClientModule>();
+        String query = searchText.toLowerCase(java.util.Locale.ROOT);
+        for (ClientModule module : all) {
+            if (module.getName().toLowerCase(java.util.Locale.ROOT).contains(query)) filtered.add(module);
+        }
+        return filtered;
+    }
+
     private String keyName(int keyCode) {
         return keyCode == 0 ? "NONE" : Keyboard.getKeyName(keyCode);
     }
@@ -265,6 +287,14 @@ public final class ClickGuiScreen extends GuiScreen {
         super.mouseClicked(mouseX, mouseY, mouseButton);
 
         if (mouseButton != 0 && mouseButton != 1) {
+            return;
+        }
+
+        if (mouseButton == 0 && mouseX >= panelX + 295 && mouseX <= panelX + 407
+                && mouseY >= panelY + 43 && mouseY <= panelY + 61) {
+            searchFocused = true;
+            capturingGuiKey = false;
+            capturingModuleKey = false;
             return;
         }
 
@@ -302,8 +332,7 @@ public final class ClickGuiScreen extends GuiScreen {
                 && mouseY >= listTop
                 && mouseY < listBottom) {
 
-            List<ClientModule> entries =
-                    ClientCore.get().getModuleManager().getModules(selected);
+            List<ClientModule> entries = getFilteredModules();
 
             int visible = Math.max(1, (listBottom - listTop) / 29);
             int maxScroll = Math.max(0, entries.size() - visible);
@@ -396,8 +425,7 @@ public final class ClickGuiScreen extends GuiScreen {
         int wheel = Mouse.getEventDWheel();
 
         if (wheel != 0) {
-            List<ClientModule> entries =
-                    ClientCore.get().getModuleManager().getModules(selected);
+            List<ClientModule> entries = getFilteredModules();
 
             int visible = Math.max(1, (panelHeight - 83) / 29);
             int maxScroll = Math.max(0, entries.size() - visible);
@@ -412,6 +440,19 @@ public final class ClickGuiScreen extends GuiScreen {
     @Override
     protected void keyTyped(char typedChar, int keyCode)
             throws IOException {
+        if (searchFocused) {
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                searchFocused = false;
+            } else if (keyCode == Keyboard.KEY_BACK) {
+                if (!searchText.isEmpty()) searchText = searchText.substring(0, searchText.length() - 1);
+                scroll = 0;
+            } else if (!Character.isISOControl(typedChar) && searchText.length() < 32) {
+                searchText += typedChar;
+                scroll = 0;
+            }
+            return;
+        }
+
         if (capturingGuiKey) {
             if (keyCode != Keyboard.KEY_ESCAPE) {
                 ClientCore.get().setGuiKey(keyCode);
