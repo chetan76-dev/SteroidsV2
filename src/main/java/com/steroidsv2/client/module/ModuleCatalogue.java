@@ -168,6 +168,8 @@ public final class ModuleCatalogue {
                 manager.register(new ParkourModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Fast Ladder".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastLadderModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Long Jump".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new LongJumpModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "High Jump".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new HighJumpModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Speed".equals(entry[0])) {
