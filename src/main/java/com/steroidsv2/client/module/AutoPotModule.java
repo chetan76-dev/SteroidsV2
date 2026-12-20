@@ -12,7 +12,8 @@ public final class AutoPotModule extends ClientModule {
     private final NumberSetting health = addSetting(
             new NumberSetting("Use below health", 14.0, 1.0, 20.0, 1.0));
     private int previousSlot = -1;
-    private boolean usingPotion;
+    private int usingSlot = -1;
+    private int usingPlayerId = -1;
 
     public AutoPotModule(ModuleSource source) {
         super("Auto Pot", "Uses a healing or regeneration potion when health is low.",
@@ -20,25 +21,24 @@ public final class AutoPotModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (usingPotion) {
-            if (mc.thePlayer != null && previousSlot >= 0) {
-                mc.thePlayer.inventory.currentItem = previousSlot;
-            }
-            previousSlot = -1;
-            usingPotion = false;
-        }
+        restoreIfOwnedAndFinished();
+        clearSelection();
     }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            restore();
+            restoreIfOwnedAndFinished();
             return;
         }
-        if (usingPotion) {
-            if (!mc.thePlayer.isUsingItem()) restore();
+        if (usingSlot >= 0) {
+            if (mc.thePlayer.getEntityId() != usingPlayerId
+                    || mc.thePlayer.inventory.currentItem != usingSlot) {
+                clearSelection();
+                return;
+            }
+            if (!mc.thePlayer.isUsingItem()) restoreIfOwnedAndFinished();
             return;
         }
         if (mc.thePlayer.getHealth() > health.getValue()
@@ -59,19 +59,33 @@ public final class AutoPotModule extends ClientModule {
             }
             if (!healing) continue;
             previousSlot = mc.thePlayer.inventory.currentItem;
+            usingSlot = slot;
+            usingPlayerId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
-            usingPotion = true;
-            if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) restore();
+            if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) {
+                restoreIfOwnedAndFinished();
+            }
             return;
         }
     }
 
-    private void restore() {
+    private void restoreIfOwnedAndFinished() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (usingPotion && mc.thePlayer != null && !mc.thePlayer.isUsingItem()) {
-            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
-            previousSlot = -1;
-            usingPotion = false;
+        if (usingSlot < 0) return;
+        if (mc.thePlayer == null || mc.thePlayer.getEntityId() != usingPlayerId
+                || mc.thePlayer.inventory.currentItem != usingSlot) {
+            clearSelection();
+            return;
         }
+        if (!mc.thePlayer.isUsingItem()) {
+            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
+            clearSelection();
+        }
+    }
+
+    private void clearSelection() {
+        previousSlot = -1;
+        usingSlot = -1;
+        usingPlayerId = -1;
     }
 }
