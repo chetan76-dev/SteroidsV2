@@ -1,6 +1,7 @@
 package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.network.PacketEvent;
+import com.steroidsv2.client.network.PacketEntityId;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -33,9 +34,9 @@ public final class LagRangeModule extends ClientModule {
         if (mc.thePlayer == null || mc.theWorld == null) return;
         int entityId = -1;
         if (event.packet instanceof S14PacketEntity) {
-            entityId = ((S14PacketEntity) event.packet).getEntityId();
+            entityId = PacketEntityId.get(event.packet);
         } else if (event.packet instanceof S18PacketEntityTeleport) {
-            entityId = ((S18PacketEntityTeleport) event.packet).getEntityId();
+            entityId = PacketEntityId.get(event.packet);
         }
         if (entityId < 0) return;
         Entity entity = mc.theWorld.getEntityByID(entityId);
