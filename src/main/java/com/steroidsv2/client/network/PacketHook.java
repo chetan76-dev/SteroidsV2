@@ -34,23 +34,28 @@ public final class PacketHook {
                     @Override
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
                             throws Exception {
-                        // Once one packet is delayed, hold every following inbound message
-                        // behind it. This preserves the server packet order on release.
-                        if (inboundHeld) {
-                            delayedInbound.add(msg);
-                            return;
-                        }
                         if (!(msg instanceof Packet)) {
+                            if (inboundHeld) {
+                                delayedInbound.add(msg);
+                                return;
+                            }
                             super.channelRead(ctx, msg);
                             return;
                         }
 
+                        // Dispatch every packet event at arrival time, even while an
+                        // earlier packet is held. Queue the modified packet so modules
+                        // retain their normal interception opportunity.
                         PacketEvent packetEvent = new PacketEvent((Packet<?>) msg,
                                 PacketEvent.Direction.INBOUND);
                         MinecraftForge.EVENT_BUS.post(packetEvent);
                         if (packetEvent.isCanceled()) return;
 
                         final Object forwarded = packetEvent.packet;
+                        if (inboundHeld) {
+                            delayedInbound.add(forwarded);
+                            return;
+                        }
                         if (packetEvent.getDelayMillis() > 0L) {
                             inboundHeld = true;
                             delayedInbound.add(forwarded);
