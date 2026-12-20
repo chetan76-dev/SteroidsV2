@@ -1,0 +1,69 @@
+package com.steroidsv2.client.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.steroidsv2.client.module.ClientModule;
+import com.steroidsv2.client.module.ModuleManager;
+import com.steroidsv2.client.setting.Setting;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+
+public final class ConfigManager {
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private final ModuleManager modules;
+    private File configFile;
+    public ConfigManager(ModuleManager modules) { this.modules = modules; }
+    public void setDirectory(File directory) {
+        File folder = new File(directory, "steroidsv2");
+        if (!folder.exists() && !folder.mkdirs()) throw new IllegalStateException("Cannot create config directory: " + folder);
+        configFile = new File(folder, "config.json");
+    }
+    public void save() {
+        if (configFile == null) return;
+        JsonObject root = new JsonObject();
+        JsonObject moduleRoot = new JsonObject();
+        for (ClientModule module : modules.getModules()) {
+            JsonObject data = new JsonObject();
+            data.addProperty("enabled", module.isEnabled());
+            data.addProperty("keyCode", module.getKeyCode());
+            JsonObject settings = new JsonObject();
+            for (Setting<?> setting : module.getSettings()) settings.add(setting.getName(), setting.serialize());
+            data.add("settings", settings);
+            moduleRoot.add(module.getName() + "@" + module.getSource().name(), data);
+        }
+        root.add("modules", moduleRoot);
+        FileWriter writer = null;
+        try { writer = new FileWriter(configFile); gson.toJson(root, writer); }
+        catch (Exception e) { System.err.println("[SteroidsV2] Could not save config: " + e.getMessage()); }
+        finally { if (writer != null) try { writer.close(); } catch (Exception ignored) { } }
+    }
+    public void load() {
+        if (configFile == null || !configFile.isFile()) return;
+        FileReader reader = null;
+        try {
+            reader = new FileReader(configFile);
+            JsonObject root = gson.fromJson(reader, JsonObject.class);
+            if (root == null || !root.has("modules")) return;
+            JsonObject moduleRoot = root.getAsJsonObject("modules");
+            for (ClientModule module : modules.getModules()) {
+                String id = module.getName() + "@" + module.getSource().name();
+                if (!moduleRoot.has(id)) continue;
+                JsonObject data = moduleRoot.getAsJsonObject(id);
+                if (data.has("keyCode")) module.setKeyCode(data.get("keyCode").getAsInt());
+                if (data.has("settings") && data.get("settings").isJsonObject()) {
+                    JsonObject settings = data.getAsJsonObject("settings");
+                    for (Setting<?> setting : module.getSettings()) {
+                        JsonElement value = settings.get(setting.getName());
+                        if (value != null) setting.deserialize(value);
+                    }
+                }
+                // Enable state is restored after all settings have loaded.
+                if (data.has("enabled") && data.get("enabled").getAsBoolean()) module.setEnabled(true);
+            }
+        } catch (Exception e) { System.err.println("[SteroidsV2] Could not load config: " + e.getMessage()); }
+        finally { if (reader != null) try { reader.close(); } catch (Exception ignored) { } }
+    }
+}

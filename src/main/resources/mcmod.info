@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "steroidsv2",
+    "name": "SteroidsV2",
+    "description": "A modular client-side foundation for Minecraft 1.8.9.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["SteroidsV2"],
+    "clientSideOnly": true
+  }
+]

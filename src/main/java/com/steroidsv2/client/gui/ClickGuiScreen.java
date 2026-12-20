@@ -1,0 +1,100 @@
+package com.steroidsv2.client.gui;
+
+import com.steroidsv2.client.core.ClientCore;
+import com.steroidsv2.client.module.ClientModule;
+import com.steroidsv2.client.module.ModuleCategory;
+import com.steroidsv2.client.util.DrawUtil;
+import net.minecraft.client.gui.GuiScreen;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import java.io.IOException;
+import java.util.List;
+
+/** Red-accent catalogue GUI. Catalogue-only entries are intentionally non-toggleable. */
+public final class ClickGuiScreen extends GuiScreen {
+    private static final int RED = 0xFFE34242;
+    private static final int PANEL = 0xF21B1B22;
+    private static final int PANEL_LIGHT = 0xFF292932;
+    private ModuleCategory selected = ModuleCategory.COMBAT;
+    private int panelX, panelY, panelWidth, panelHeight;
+    private int scroll;
+
+    @Override public void initGui() {
+        panelWidth = Math.min(650, width - 24);
+        panelHeight = Math.min(390, height - 24);
+        panelX = (width - panelWidth) / 2;
+        panelY = (height - panelHeight) / 2;
+        scroll = 0;
+    }
+
+    @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+        DrawUtil.roundedRect(panelX, panelY, panelWidth, panelHeight, 10, PANEL);
+        DrawUtil.roundedRect(panelX, panelY, panelWidth, 36, 10, PANEL_LIGHT);
+        fontRendererObj.drawString("SteroidsV2", panelX + 14, panelY + 13, 0xFFFFFFFF);
+        fontRendererObj.drawString("1.8.9  |  Right Shift / Esc to close", panelX + panelWidth - 205, panelY + 13, 0xFFB8B8C2);
+
+        int sideX = panelX + 14;
+        int sideY = panelY + 52;
+        for (ModuleCategory category : ModuleCategory.values()) {
+            int color = category == selected ? RED : 0xFFB8B8C2;
+            if (category == selected) DrawUtil.roundedRect(sideX - 5, sideY - 5, 112, 23, 5, 0x553F2222);
+            fontRendererObj.drawString(category.getDisplayName(), sideX, sideY + 3, color);
+            sideY += 30;
+        }
+
+        int listX = panelX + 145;
+        int listTop = panelY + 65;
+        int listBottom = panelY + panelHeight - 18;
+        fontRendererObj.drawString(selected.getDisplayName() + " Modules", listX, panelY + 49, RED);
+        fontRendererObj.drawString("Catalogue entries are placeholders until implemented", listX + 125, panelY + 49, 0xFF9999A3);
+
+        List<ClientModule> entries = ClientCore.get().getModuleManager().getModules(selected);
+        int visible = Math.max(1, (listBottom - listTop) / 29);
+        int maxScroll = Math.max(0, entries.size() - visible);
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+        int end = Math.min(entries.size(), scroll + visible);
+        int y = listTop;
+        for (int i = scroll; i < end; i++) {
+            ClientModule module = entries.get(i);
+            DrawUtil.roundedRect(listX - 5, y - 4, panelWidth - 165, 24, 5, 0xFF25252D);
+            fontRendererObj.drawString(module.getName(), listX + 4, y + 4, 0xFFFFFFFF);
+            String source = "[" + module.getSource().name() + "]";
+            fontRendererObj.drawString(source, listX + 112, y + 4, 0xFFB8B8C2);
+            fontRendererObj.drawString("PLANNED", panelX + panelWidth - 75, y + 4, 0xFF888892);
+            y += 29;
+        }
+        if (entries.isEmpty()) fontRendererObj.drawString("No entries", listX, listTop + 4, 0xFF888892);
+        if (maxScroll > 0) {
+            String hint = "Scroll to browse  (" + (scroll + 1) + "-" + end + "/" + entries.size() + ")";
+            fontRendererObj.drawString(hint, listX, panelY + panelHeight - 12, 0xFF888892);
+        }
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    @Override protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (mouseButton != 0) return;
+        int sideX = panelX + 8, sideY = panelY + 48;
+        for (ModuleCategory category : ModuleCategory.values()) {
+            if (mouseX >= sideX && mouseX <= sideX + 112 && mouseY >= sideY && mouseY <= sideY + 24) {
+                selected = category; scroll = 0; return;
+            }
+            sideY += 30;
+        }
+    }
+
+    @Override public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) scroll = Math.max(0, scroll + (wheel > 0 ? -3 : 3));
+    }
+
+    @Override protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode == Keyboard.KEY_ESCAPE || keyCode == Keyboard.KEY_RSHIFT) {
+            mc.displayGuiScreen(null); ClientCore.get().saveConfig(); return;
+        }
+        super.keyTyped(typedChar, keyCode);
+    }
+    @Override public boolean doesGuiPauseGame() { return false; }
+}
