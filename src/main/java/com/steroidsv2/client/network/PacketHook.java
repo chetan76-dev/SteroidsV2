@@ -29,16 +29,17 @@ public final class PacketHook {
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
                             throws Exception {
                         if (!(msg instanceof Packet)) {
-                            super.channelRead(ctx, msg);
+                            super.channelRead(ctx, forwarded);
                             return;
                         }
                         PacketEvent event = new PacketEvent((Packet<?>) msg,
                                 PacketEvent.Direction.INBOUND);
                         MinecraftForge.EVENT_BUS.post(event);
                         if (event.isCanceled()) return;
+                        final Object forwarded = event.packet;
                         if (event.getDelayMillis() > 0L) {
                             ctx.executor().schedule(new Runnable() {
-                                @Override public void run() { ctx.fireChannelRead(msg); }
+                                @Override public void run() { ctx.fireChannelRead(forwarded); }
                             }, event.getDelayMillis(), TimeUnit.MILLISECONDS);
                             return;
                         }
@@ -49,7 +50,7 @@ public final class PacketHook {
                     public void write(final ChannelHandlerContext ctx, final Object msg,
                                       final ChannelPromise promise) throws Exception {
                         if (!(msg instanceof Packet)) {
-                            super.write(ctx, msg, promise);
+                            super.write(ctx, forwarded, promise);
                             return;
                         }
                         PacketEvent event = new PacketEvent((Packet<?>) msg,
@@ -59,9 +60,10 @@ public final class PacketHook {
                             promise.setSuccess();
                             return;
                         }
+                        final Object forwarded = event.packet;
                         if (event.getDelayMillis() > 0L) {
                             ctx.executor().schedule(new Runnable() {
-                                @Override public void run() { ctx.write(msg, promise); }
+                                @Override public void run() { ctx.write(forwarded, promise); }
                             }, event.getDelayMillis(), TimeUnit.MILLISECONDS);
                             return;
                         }
