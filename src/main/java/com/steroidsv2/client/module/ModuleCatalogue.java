@@ -210,6 +210,12 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
+        if (category == ModuleCategory.COMBAT && "Anti Bot".equals(name) && source == ModuleSource.A) {
+            manager.register(new AntiBotModule(source)); return;
+        }
+        if (category == ModuleCategory.COMBAT && "Teams".equals(name) && source == ModuleSource.A) {
+            manager.register(new TeamsModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "AutoRod New".equals(name) && source == ModuleSource.CUSTOM) {
             manager.register(new AutoRodModule("AutoRod New", source)); return;
         }

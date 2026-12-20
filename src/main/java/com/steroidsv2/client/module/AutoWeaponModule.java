@@ -27,6 +27,11 @@ public final class AutoWeaponModule extends ClientModule {
             restore();
             return;
         }
+        EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
+        if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) { restore(); return; }
+        if (TargetFilters.ignoreBots && target instanceof net.minecraft.entity.player.EntityPlayer
+                && (mc.getNetHandler() == null || mc.getNetHandler().getPlayerInfo(
+                ((net.minecraft.entity.player.EntityPlayer) target).getUniqueID()) == null)) { restore(); return; }
         int bestSlot = -1;
         float bestDamage = -1.0F;
         for (int slot = 0; slot < 9; slot++) {
