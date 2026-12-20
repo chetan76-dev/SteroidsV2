@@ -46,7 +46,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "AutoRod New", "Awaiting implementation", ModuleSource.CUSTOM);
 
         String[][] movement = {
-            {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},{"Auto Jump","A"},
+            {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},{"Auto Jump","A"},{"Fast Stop","A"},
             {"Inv Walk","S"},{"GUI Move","A"},{"No Jump Delay","S"},{"No Jump Delay","A"},
             {"Null Move","S"},{"Sprint","S"},{"Sprint","A"},{"Instant Stop","S"},
             {"No Slow","S"},{"No Slow","A"},{"Safe Walk","S"},{"Safe Walk","A"},
@@ -201,6 +201,8 @@ public final class ModuleCatalogue {
                 manager.register(new ParkourModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Fast Ladder".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastLadderModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Fast Stop".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new InstantStopModule("Fast Stop", source));
             } else if (category == ModuleCategory.MOVEMENT && "Sneak".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new SneakModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Instant Stop".equals(entry[0]) && source == ModuleSource.S) {

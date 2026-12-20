@@ -4,7 +4,11 @@ import net.minecraft.client.Minecraft;
 
 public final class InstantStopModule extends ClientModule {
     public InstantStopModule(ModuleSource source) {
-        super("Instant Stop", "Stops horizontal momentum when movement keys are released.",
+        this("Instant Stop", source);
+    }
+
+    public InstantStopModule(String name, ModuleSource source) {
+        super(name, "Stops horizontal momentum when movement keys are released.",
                 ModuleCategory.MOVEMENT, source);
     }
 
