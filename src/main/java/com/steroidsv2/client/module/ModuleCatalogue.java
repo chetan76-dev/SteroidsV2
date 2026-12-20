@@ -31,8 +31,8 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Piercing", "Catalogue placeholder", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Catalogue placeholder", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Catalogue placeholder", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Velocity S", "Catalogue placeholder", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Velocity A", "Catalogue placeholder", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Velocity", "Catalogue placeholder", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "Velocity", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Catalogue placeholder", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Catalogue placeholder", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Catalogue placeholder", ModuleSource.A);
@@ -202,6 +202,34 @@ public final class ModuleCatalogue {
                 && "AutoClicker".equals(name)
                 && source == ModuleSource.S) {
             manager.register(new AutoClickerModule(source));
+            return;
+        }
+
+        if (category == ModuleCategory.COMBAT
+                && "Hitboxes".equals(name)
+                && source == ModuleSource.S) {
+            manager.register(new HitboxesModule(source));
+            return;
+        }
+
+        if (category == ModuleCategory.COMBAT
+                && "Velocity".equals(name)
+                && source == ModuleSource.S) {
+            manager.register(new VelocityModule(source));
+            return;
+        }
+
+        if (category == ModuleCategory.COMBAT
+                && "Sprint Reset".equals(name)
+                && source == ModuleSource.S) {
+            manager.register(new SprintResetModule(source));
+            return;
+        }
+
+        if (category == ModuleCategory.COMBAT
+                && "Auto Block".equals(name)
+                && source == ModuleSource.S) {
+            manager.register(new AutoBlockModule(source));
             return;
         }
 
