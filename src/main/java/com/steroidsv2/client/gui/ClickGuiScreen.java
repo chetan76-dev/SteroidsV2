@@ -8,6 +8,7 @@ import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import com.steroidsv2.client.setting.Setting;
+import com.steroidsv2.client.setting.StringSetting;
 import com.steroidsv2.client.util.DrawUtil;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
@@ -29,6 +30,7 @@ public final class ClickGuiScreen extends GuiScreen {
     private int scroll;
     private String searchText = "";
     private boolean searchFocused;
+    private StringSetting editingStringSetting;
     private boolean capturingGuiKey;
     private boolean capturingModuleKey;
 
@@ -243,6 +245,10 @@ public final class ClickGuiScreen extends GuiScreen {
                 fontRendererObj.drawString(
                         "+", settingsX + 111, y + 15, 0xFFFFFFFF
                 );
+            } else if (setting instanceof StringSetting) {
+                String value = setting.getValue() == null ? "" : setting.getValue().toString();
+                fontRendererObj.drawString(value.isEmpty() ? "(click to edit)" : value,
+                        settingsX, y + 12, 0xFF65D98A);
             } else {
                 String value = setting.getValue() == null
                         ? "?"
@@ -298,6 +304,7 @@ public final class ClickGuiScreen extends GuiScreen {
             return;
         }
         if (searchFocused) searchFocused = false;
+        if (editingStringSetting != null) editingStringSetting = null;
 
         if (mouseButton == 0
                 && mouseX >= panelX + 435
@@ -372,6 +379,12 @@ public final class ClickGuiScreen extends GuiScreen {
 
             for (Setting<?> setting : selectedModule.getSettings()) {
                 if (mouseY >= y - 4 && mouseY < y + 27) {
+                    if (setting instanceof StringSetting) {
+                        editingStringSetting = (StringSetting) setting;
+                        capturingGuiKey = false;
+                        capturingModuleKey = false;
+                        return;
+                    }
                     changeSetting(setting, mouseX, settingsX);
                     ClientCore.get().saveConfig();
                     return;
@@ -441,6 +454,20 @@ public final class ClickGuiScreen extends GuiScreen {
     @Override
     protected void keyTyped(char typedChar, int keyCode)
             throws IOException {
+        if (editingStringSetting != null) {
+            String value = editingStringSetting.getValue() == null ? "" : editingStringSetting.getValue();
+            if (keyCode == Keyboard.KEY_ESCAPE || keyCode == Keyboard.KEY_RETURN) {
+                editingStringSetting = null;
+                ClientCore.get().saveConfig();
+            } else if (keyCode == Keyboard.KEY_BACK) {
+                if (!value.isEmpty()) editingStringSetting.setValue(value.substring(0, value.length() - 1));
+                ClientCore.get().saveConfig();
+            } else if (!Character.isISOControl(typedChar) && value.length() < 128) {
+                editingStringSetting.setValue(value + typedChar);
+                ClientCore.get().saveConfig();
+            }
+            return;
+        }
         if (searchFocused) {
             if (keyCode == Keyboard.KEY_ESCAPE) {
                 searchFocused = false;
