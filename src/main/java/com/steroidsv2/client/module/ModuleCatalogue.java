@@ -35,8 +35,10 @@ public final class ModuleCatalogue {
         manager.register(new EightyEightyVelocityModule());
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Awaiting implementation", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Health-triggered golden apple use", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Health-triggered golden apple use", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoHeal", "Emergency splash healing and golden apple use", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "AutoHeal", "Emergency splash healing and golden apple use", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Bow Aimbot", "Projectile-aware bow aiming", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Anti Fireball", "Incoming fireball interception", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "More KB", "Inbound velocity scaling", ModuleSource.A);
@@ -80,7 +82,9 @@ public final class ModuleCatalogue {
         manager.register(new PlacerModule());
 
         String[][] player = {
-            {"Auto Eat","A"},{"Auto Ender Pearl","A"},{"Auto Respawn","A"},{"No Fall","A"},{"Auto Extinguish","A"},
+            {"Auto Eat","S"},{"Auto Eat","A"},{"Auto Ender Pearl","S"},{"Auto Ender Pearl","A"},
+            {"Auto Respawn","S"},{"Auto Respawn","A"},{"No Fall","S"},{"No Fall","A"},
+            {"Auto Extinguish","S"},{"Auto Extinguish","A"},
             {"Refill","S"},{"Refill","A"},{"Inventory Manager","S"},{"Inventory Manager","A"},
             {"Auto Tool","S"},{"Auto Tool","A"},{"Fast Use","A"},{"No Screen Closing","A"},
             {"Auto Armor","S"},{"Auto Armor","A"},{"Auto Soup","S"},{"Auto Soup","A"},{"Auto Pot","S"},
@@ -237,13 +241,13 @@ public final class ModuleCatalogue {
                 manager.register(new PanicModule(source));
             } else if (category == ModuleCategory.PLAYER && "No Screen Closing".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoScreenClosingModule(source));
-            } else if (category == ModuleCategory.PLAYER && "No Fall".equals(entry[0]) && source == ModuleSource.A) {
+            } else if (category == ModuleCategory.PLAYER && "No Fall".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new NoFallModule(source));
-            } else if (category == ModuleCategory.PLAYER && "Auto Extinguish".equals(entry[0]) && source == ModuleSource.A) {
+            } else if (category == ModuleCategory.PLAYER && "Auto Extinguish".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new AutoExtinguishModule(source));
-            } else if (category == ModuleCategory.PLAYER && "Auto Eat".equals(entry[0]) && source == ModuleSource.A) {
+            } else if (category == ModuleCategory.PLAYER && "Auto Eat".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new AutoEatModule(source));
-            } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
+            } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Safe Walk".equals(entry[0])) {
                 manager.register(new SafeWalkModule(source));
@@ -360,13 +364,13 @@ public final class ModuleCatalogue {
                 && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new AutoRodModule(source)); return;
         }
-        if (category == ModuleCategory.PLAYER && "Auto Ender Pearl".equals(name) && source == ModuleSource.A) {
+        if (category == ModuleCategory.PLAYER && "Auto Ender Pearl".equals(name) && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new AutoEnderPearlModule(source)); return;
         }
-        if (category == ModuleCategory.COMBAT && "Auto Gapple".equals(name) && source == ModuleSource.A) {
+        if (category == ModuleCategory.COMBAT && "Auto Gapple".equals(name) && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new AutoGappleModule(source)); return;
         }
-        if (category == ModuleCategory.COMBAT && "AutoHeal".equals(name) && source == ModuleSource.S) {
+        if (category == ModuleCategory.COMBAT && "AutoHeal".equals(name) && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new AutoHealModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "Anti Fireball".equals(name) && source == ModuleSource.A) {
