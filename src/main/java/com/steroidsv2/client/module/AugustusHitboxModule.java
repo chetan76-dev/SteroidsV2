@@ -10,8 +10,8 @@ import java.util.Map;
 public final class AugustusHitboxModule extends ClientModule {
     private final NumberSetting expand = addSetting(
             new NumberSetting("Expand", 0.2, 0.0, 1.0, 0.05));
-    private final Map<EntityPlayer, AxisAlignedBB> originals =
-            new IdentityHashMap<EntityPlayer, AxisAlignedBB>();
+    private final Map<EntityPlayer, Double> applied =
+            new IdentityHashMap<EntityPlayer, Double>();
 
     public AugustusHitboxModule(ModuleSource source) {
         super("Hitboxes", "Expands nearby player collision boxes.",
@@ -26,17 +26,24 @@ public final class AugustusHitboxModule extends ClientModule {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer player = (EntityPlayer) object;
             if (player == mc.thePlayer) continue;
-            if (!originals.containsKey(player)) originals.put(player, player.getEntityBoundingBox());
-            AxisAlignedBB original = originals.get(player);
-            player.setEntityBoundingBox(original.expand(expand.getValue(), 0.0D, expand.getValue()));
+            double previous = applied.containsKey(player) ? applied.get(player) : 0.0D;
+            AxisAlignedBB base = player.getEntityBoundingBox().expand(-previous, 0.0D, -previous);
+            double current = expand.getValue();
+            player.setEntityBoundingBox(base.expand(current, 0.0D, current));
+            applied.put(player, current);
         }
     }
 
     @Override
     public void onDisable() {
-        for (Map.Entry<EntityPlayer, AxisAlignedBB> entry : originals.entrySet()) {
-            if (entry.getKey() != null) entry.getKey().setEntityBoundingBox(entry.getValue());
+        for (Map.Entry<EntityPlayer, Double> entry : applied.entrySet()) {
+            EntityPlayer player = entry.getKey();
+            if (player != null) {
+                double amount = entry.getValue();
+                player.setEntityBoundingBox(
+                        player.getEntityBoundingBox().expand(-amount, 0.0D, -amount));
+            }
         }
-        originals.clear();
+        applied.clear();
     }
 }
