@@ -33,18 +33,18 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Velocity", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Awaiting Augustus reference", ModuleSource.A);
         manager.register(new EightyEightyVelocityModule());
-        add(manager, ModuleCategory.COMBAT, "AutoRod", "Awaiting implementation", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Bow Aimbot", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Anti Fireball", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "More KB", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Target Area", "Awaiting implementation", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Health-triggered golden apple use", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Bow Aimbot", "Projectile-aware bow aiming", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Anti Fireball", "Incoming fireball interception", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "More KB", "Inbound velocity scaling", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Target Area", "Configurable visual FOV guide", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "TP Aura", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Anti Bot", "Awaiting implementation", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Teams", "Awaiting implementation", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Anti Bot", "Tab-list based bot filtering", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Teams", "Teammate targeting filter", ModuleSource.A);
         manager.register(new RodMacroModule());
-        add(manager, ModuleCategory.COMBAT, "AutoRod New", "Awaiting implementation", ModuleSource.CUSTOM);
+        add(manager, ModuleCategory.COMBAT, "AutoRod New", "Configurable automatic rod cycle", ModuleSource.CUSTOM);
 
         String[][] movement = {
             {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},{"Auto Jump","A"},{"Fast Stop","A"},
