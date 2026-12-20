@@ -24,7 +24,9 @@ public final class BowAimbotModule extends ClientModule {
                 || !mc.thePlayer.isUsingItem() || mc.thePlayer.getItemInUse() == null
                 || !(mc.thePlayer.getItemInUse().getItem() instanceof ItemBow)) return;
 
-        int drawTicks = mc.thePlayer.getItemInUseCount();
+        // 1.8.9 getItemInUseCount() is the remaining use duration (starts
+        // near 72,000), not elapsed draw ticks. Convert before calculating charge.
+        int drawTicks = Math.max(0, 72000 - mc.thePlayer.getItemInUseCount());
         float charge = drawTicks / 20.0F;
         charge = (charge * charge + 2.0F * charge) / 3.0F;
         if (charge < 0.1F) return;
