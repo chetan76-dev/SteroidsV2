@@ -74,6 +74,7 @@ public final class ModuleCatalogue {
             {"Ghost Hand","S"}
         };
         addPairs(manager, ModuleCategory.WORLD, world);
+        manager.register(new ClutchModule(ModuleSource.S));
         manager.register(new SilentLavaModule());
         manager.register(new PlacerModule());
 
