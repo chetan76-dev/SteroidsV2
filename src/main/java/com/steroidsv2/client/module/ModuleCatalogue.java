@@ -31,7 +31,8 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Slinky-inspired Java port", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Velocity", "Awaiting Augustus reference", ModuleSource.A);\n        manager.register(new EightyEightyVelocityModule());
+        add(manager, ModuleCategory.COMBAT, "Velocity", "Awaiting Augustus reference", ModuleSource.A);
+        manager.register(new EightyEightyVelocityModule());
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Awaiting implementation", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Awaiting implementation", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Awaiting implementation", ModuleSource.A);
