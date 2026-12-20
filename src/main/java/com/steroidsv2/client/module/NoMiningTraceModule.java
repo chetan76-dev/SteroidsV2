@@ -18,6 +18,6 @@ public final class NoMiningTraceModule extends ClientModule {
     public void onAttack(AttackEntityEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (event.entityPlayer == mc.thePlayer && mc.playerController != null
-                && mc.playerController.isHittingBlock) event.setCanceled(true);
+                && mc.playerController.getIsHittingBlock()) event.setCanceled(true);
     }
 }
