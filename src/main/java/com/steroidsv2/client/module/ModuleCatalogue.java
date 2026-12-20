@@ -118,6 +118,8 @@ public final class ModuleCatalogue {
             } else if (category == ModuleCategory.MOVEMENT && "Keep Sprint".equals(entry[0])
                     && source == ModuleSource.S) {
                 manager.register(new KeepSprintModule(source));
+            } else if (category == ModuleCategory.WORLD && "Scaffold".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new ScaffoldModule(source));
             } else if (category == ModuleCategory.WORLD && "No Place Delay".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoPlaceDelayModule(source));
             } else if (category == ModuleCategory.WORLD && "Clutch".equals(entry[0]) && source == ModuleSource.S) {
