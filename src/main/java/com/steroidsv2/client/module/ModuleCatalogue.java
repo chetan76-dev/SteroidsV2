@@ -141,6 +141,8 @@ public final class ModuleCatalogue {
                 manager.register(new AutoEatModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoRespawnModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "No Web".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new NoWebModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
                 manager.register(new NoJumpDelayModule(source));
             } else if (category == ModuleCategory.WORLD && "Fast Mine".equals(entry[0]) && source == ModuleSource.S) {
