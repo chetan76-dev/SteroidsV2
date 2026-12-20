@@ -190,6 +190,18 @@ public final class ModuleCatalogue {
             String description,
             ModuleSource source
     ) {
+        if (category == ModuleCategory.COMBAT
+                && "Aim Assist".equals(name)) {
+            manager.register(new AimAssistModule(source));
+            return;
+        }
+
+        if (category == ModuleCategory.COMBAT
+                && "AutoClicker".equals(name)) {
+            manager.register(new AutoClickerModule(source));
+            return;
+        }
+
         ClientModule module =
                 new ClientModule(name, description, category, source) { };
 

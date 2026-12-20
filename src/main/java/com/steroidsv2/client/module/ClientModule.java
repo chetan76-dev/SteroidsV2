@@ -88,6 +88,12 @@ public abstract class ClientModule {
     }
 
     public final void toggle() {
+        // Action modules perform their action when clicked or keybound;
+        // they are not persistent ON/OFF modules.
+        if (isActionModule()) {
+            onAction();
+            return;
+        }
         setEnabled(!enabled);
     }
 
