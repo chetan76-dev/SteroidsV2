@@ -9,7 +9,8 @@ public final class AutoSoupModule extends ClientModule {
     private final NumberSetting health = addSetting(
             new NumberSetting("Heal below health", 14.0, 1.0, 20.0, 1.0));
     private int previousSlot = -1;
-    private boolean usingSoup;
+    private int usingSlot = -1;
+    private int usingPlayerId = -1;
 
     public AutoSoupModule(ModuleSource source) {
         super("Auto Soup", "Uses mushroom stew from the hotbar when health is low.",
@@ -17,25 +18,24 @@ public final class AutoSoupModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (usingSoup) {
-            if (mc.thePlayer != null && previousSlot >= 0) {
-                mc.thePlayer.inventory.currentItem = previousSlot;
-            }
-            previousSlot = -1;
-            usingSoup = false;
-        }
+        restoreIfOwnedAndFinished();
+        clearSelection();
     }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            restore();
+            restoreIfOwnedAndFinished();
             return;
         }
-        if (usingSoup) {
-            if (!mc.thePlayer.isUsingItem()) restore();
+        if (usingSlot >= 0) {
+            if (mc.thePlayer.getEntityId() != usingPlayerId
+                    || mc.thePlayer.inventory.currentItem != usingSlot) {
+                clearSelection();
+                return;
+            }
+            if (!mc.thePlayer.isUsingItem()) restoreIfOwnedAndFinished();
             return;
         }
         if (mc.thePlayer.getHealth() > health.getValue()
@@ -45,19 +45,33 @@ public final class AutoSoupModule extends ClientModule {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null || !(stack.getItem() instanceof ItemSoup)) continue;
             previousSlot = mc.thePlayer.inventory.currentItem;
+            usingSlot = slot;
+            usingPlayerId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
-            usingSoup = true;
-            if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) restore();
+            if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) {
+                restoreIfOwnedAndFinished();
+            }
             return;
         }
     }
 
-    private void restore() {
+    private void restoreIfOwnedAndFinished() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (usingSoup && mc.thePlayer != null && !mc.thePlayer.isUsingItem()) {
-            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
-            previousSlot = -1;
-            usingSoup = false;
+        if (usingSlot < 0) return;
+        if (mc.thePlayer == null || mc.thePlayer.getEntityId() != usingPlayerId
+                || mc.thePlayer.inventory.currentItem != usingSlot) {
+            clearSelection();
+            return;
         }
+        if (!mc.thePlayer.isUsingItem()) {
+            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
+            clearSelection();
+        }
+    }
+
+    private void clearSelection() {
+        previousSlot = -1;
+        usingSlot = -1;
+        usingPlayerId = -1;
     }
 }
