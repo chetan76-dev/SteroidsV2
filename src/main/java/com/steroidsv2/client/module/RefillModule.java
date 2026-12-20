@@ -20,7 +20,8 @@ public final class RefillModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || mc.thePlayer.openContainer != mc.thePlayer.inventoryContainer) {
+                || mc.thePlayer.openContainer != mc.thePlayer.inventoryContainer
+                || mc.thePlayer.inventory.getItemStack() != null) {
             ticks = 0;
             return;
         }
