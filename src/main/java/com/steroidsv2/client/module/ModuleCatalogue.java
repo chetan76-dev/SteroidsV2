@@ -8,6 +8,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Slinky-inspired Java port", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "Auto Weapon", "Selects the strongest sword when targeting", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Hit Select", "Requires packet and attack-event integration", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Requires packet interception and entity history", ModuleSource.S);
@@ -210,6 +211,9 @@ public final class ModuleCatalogue {
         }
         if (category == ModuleCategory.COMBAT && "Aim Assist".equals(name) && source == ModuleSource.S) {
             manager.register(new AimAssistModule(source)); return;
+        }
+        if (category == ModuleCategory.COMBAT && "Auto Weapon".equals(name) && source == ModuleSource.S) {
+            manager.register(new AutoWeaponModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "AutoClicker".equals(name) && source == ModuleSource.S) {
             manager.register(new AutoClickerModule(source)); return;
