@@ -4,121 +4,172 @@ import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemEgg;
 import net.minecraft.item.ItemFishingRod;
 import net.minecraft.item.ItemSnowball;
-import net.minecraft.item.ItemEgg;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraft.util.MovingObjectPosition;
+import org.lwjgl.input.Mouse;
 
 /**
- * Action-bound rod/throwable helper. It temporarily selects the item, uses it,
- * then restores the user's previous slot without overriding a manual slot change.
+ * Automatic rod cycle for 1.8.9. A cycle casts, waits, retracts, and restores
+ * the previously selected slot only when the user has not changed it.
  */
 public final class AutoRodModule extends ClientModule {
     private final BooleanSetting allowThrowables = addSetting(
             new BooleanSetting("Allow snowballs / eggs", false));
+    private final BooleanSetting requireWeapon = addSetting(
+            new BooleanSetting("Require weapon in original slot", true));
     private final BooleanSetting restoreSlot = addSetting(
             new BooleanSetting("Restore previous slot", true));
-    private final NumberSetting returnDelay = addSetting(
-            new NumberSetting("Return delay (ticks)", 2.0, 1.0, 8.0, 1.0));
+    private final BooleanSetting requireTarget = addSetting(
+            new BooleanSetting("Require player target", true));
+    private final NumberSetting retractDelay = addSetting(
+            new NumberSetting("Retract delay (ticks)", 8.0, 2.0, 20.0, 1.0));
     private final NumberSetting cooldown = addSetting(
-            new NumberSetting("Action cooldown (ms)", 150.0, 0.0, 1000.0, 25.0));
+            new NumberSetting("Cooldown (ms)", 250.0, 0.0, 1500.0, 25.0));
 
-    private boolean pending;
-    private int ticksRemaining;
-    private int selectedSlot = -1;
+    private enum State { IDLE, WAIT_RETRACT }
+    private State state = State.IDLE;
     private int previousSlot = -1;
+    private int selectedSlot = -1;
     private int playerEntityId = -1;
-    private long lastActionAt;
+    private int ticksRemaining;
+    private long lastCycleAt;
+    private boolean wasAttackDown;
 
     public AutoRodModule(ModuleSource source) {
         this("AutoRod", source);
     }
 
     public AutoRodModule(String name, ModuleSource source) {
-        super(name, "Action-bound rod casting with safe hotbar restoration.",
+        super(name, "Automatically casts and retracts a rod before restoring your weapon.",
                 ModuleCategory.COMBAT, source);
-        setBindType(ModuleBindType.ACTION);
+        // The custom AutoRod New entry remains a manually triggered action.
+        if (source == ModuleSource.CUSTOM) setBindType(ModuleBindType.ACTION);
+    }
+
+    @Override
+    public void onEnable() {
+        resetCycle();
+        wasAttackDown = false;
+    }
+
+    @Override
+    public void onDisable() {
+        restoreIfSafe();
+        resetCycle();
+        wasAttackDown = false;
     }
 
     @Override
     public void onAction() {
+        if (state == State.IDLE) startCycle();
+    }
+
+    @Override
+    public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (pending || mc.thePlayer == null || mc.theWorld == null
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+            if (state != State.IDLE) {
+                restoreIfSafe();
+                resetCycle();
+            }
+            wasAttackDown = false;
+            return;
+        }
+
+        if (state == State.WAIT_RETRACT) {
+            if (mc.thePlayer.getEntityId() != playerEntityId) {
+                resetCycle();
+                return;
+            }
+            if (--ticksRemaining <= 0) {
+                ItemStack stack = mc.thePlayer.inventory.getStackInSlot(selectedSlot);
+                if (stack != null && (stack.getItem() instanceof ItemFishingRod)) {
+                    mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack);
+                }
+                restoreIfSafe();
+                resetCycle();
+            }
+            return;
+        }
+
+        boolean attackDown = Mouse.isButtonDown(0);
+        boolean pressed = attackDown && !wasAttackDown;
+        wasAttackDown = attackDown;
+        if (pressed && (!requireTarget.getValue() || isValidTarget(mc))) {
+            startCycle();
+        }
+    }
+
+    private void startCycle() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (state != State.IDLE || mc.thePlayer == null || mc.theWorld == null
                 || mc.currentScreen != null || mc.thePlayer.isUsingItem()) return;
 
         long now = System.currentTimeMillis();
-        if (now - lastActionAt < cooldown.getValue().longValue()) return;
-
-        int itemSlot = findUsableSlot(mc.thePlayer);
-        if (itemSlot < 0) return;
+        if (now - lastCycleAt < cooldown.getValue().longValue()) return;
 
         EntityPlayerSP player = mc.thePlayer;
-        previousSlot = player.inventory.currentItem;
+        int itemSlot = findUsableSlot(player);
+        if (itemSlot < 0) return;
+
+        int original = player.inventory.currentItem;
+        ItemStack originalStack = player.inventory.getStackInSlot(original);
+        if (requireWeapon.getValue() && (originalStack == null
+                || !(originalStack.getItem() instanceof net.minecraft.item.ItemSword)
+                && !(originalStack.getItem() instanceof net.minecraft.item.ItemAxe))) return;
+
+        previousSlot = original;
         selectedSlot = itemSlot;
         playerEntityId = player.getEntityId();
-
-        if (selectedSlot != previousSlot) {
+        if (selectedSlot != original) {
             player.inventory.currentItem = selectedSlot;
             mc.playerController.updateController();
         }
 
         ItemStack stack = player.inventory.getStackInSlot(selectedSlot);
-        boolean used = stack != null && mc.playerController.sendUseItem(player, mc.theWorld, stack);
-        if (!used) {
-            restoreIfSafe(mc);
-            clearPending();
+        if (stack == null || !mc.playerController.sendUseItem(player, mc.theWorld, stack)) {
+            restoreIfSafe();
+            resetCycle();
             return;
         }
 
-        lastActionAt = now;
-        ticksRemaining = (int) Math.round(returnDelay.getValue());
-        pending = true;
-        MinecraftForge.EVENT_BUS.register(this);
+        state = State.WAIT_RETRACT;
+        ticksRemaining = (int) Math.round(retractDelay.getValue());
+        lastCycleAt = now;
     }
 
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (!pending || event.phase != TickEvent.Phase.END) return;
-        Minecraft mc = Minecraft.getMinecraft();
-
-        if (mc.thePlayer == null || mc.theWorld == null
-                || mc.thePlayer.getEntityId() != playerEntityId) {
-            clearPending();
-            return;
-        }
-
-        if (--ticksRemaining <= 0) {
-            restoreIfSafe(mc);
-            clearPending();
-        }
+    private boolean isValidTarget(Minecraft mc) {
+        if (mc.objectMouseOver == null
+                || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
+                || !(mc.objectMouseOver.entityHit instanceof EntityPlayer)) return false;
+        EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
+        return target != mc.thePlayer && target.isEntityAlive()
+                && !TargetFilters.isFriend(target.getName())
+                && mc.thePlayer.getDistanceToEntity(target) <= 6.0F;
     }
 
     private int findUsableSlot(EntityPlayerSP player) {
-        int rodSlot = -1;
-        int throwableSlot = -1;
+        int throwable = -1;
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = player.inventory.getStackInSlot(slot);
             if (stack == null) continue;
-            if (stack.getItem() instanceof ItemFishingRod) {
-                rodSlot = slot;
-                break;
-            }
-            if (throwableSlot < 0 && allowThrowables.getValue()
+            if (stack.getItem() instanceof ItemFishingRod) return slot;
+            if (throwable < 0 && allowThrowables.getValue()
                     && (stack.getItem() instanceof ItemSnowball
-                    || stack.getItem() instanceof ItemEgg)) {
-                throwableSlot = slot;
-            }
+                    || stack.getItem() instanceof ItemEgg)) throwable = slot;
         }
-        return rodSlot >= 0 ? rodSlot : throwableSlot;
+        return throwable;
     }
 
-    private void restoreIfSafe(Minecraft mc) {
+    private void restoreIfSafe() {
+        Minecraft mc = Minecraft.getMinecraft();
         if (!restoreSlot.getValue() || mc.thePlayer == null) return;
-        // Never steal the hotbar back if the player changed it during the action.
         if (mc.thePlayer.getEntityId() == playerEntityId
+                && selectedSlot >= 0
                 && mc.thePlayer.inventory.currentItem == selectedSlot
                 && previousSlot >= 0 && previousSlot < 9) {
             mc.thePlayer.inventory.currentItem = previousSlot;
@@ -126,12 +177,11 @@ public final class AutoRodModule extends ClientModule {
         }
     }
 
-    private void clearPending() {
-        if (pending) MinecraftForge.EVENT_BUS.unregister(this);
-        pending = false;
-        ticksRemaining = 0;
-        selectedSlot = -1;
+    private void resetCycle() {
+        state = State.IDLE;
         previousSlot = -1;
+        selectedSlot = -1;
         playerEntityId = -1;
+        ticksRemaining = 0;
     }
 }
