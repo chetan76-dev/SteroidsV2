@@ -13,7 +13,7 @@ public final class TargetAreaModule extends ClientModule {
 
     public TargetAreaModule(ModuleSource source) {
         super("Target Area", "Draws a visual FOV guide around the crosshair.",
-                ModuleCategory.RENDER, source);
+                ModuleCategory.COMBAT, source);
     }
 
     @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }

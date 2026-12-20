@@ -212,7 +212,7 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
-        if (category == ModuleCategory.RENDER && "Target Area".equals(name) && source == ModuleSource.A) {
+        if (category == ModuleCategory.COMBAT && "Target Area".equals(name) && source == ModuleSource.A) {
             manager.register(new TargetAreaModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "More KB".equals(name) && source == ModuleSource.A) {
