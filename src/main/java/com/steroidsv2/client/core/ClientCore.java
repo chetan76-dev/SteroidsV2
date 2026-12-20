@@ -6,6 +6,7 @@ import com.steroidsv2.client.gui.ClickGuiScreen;
 import com.steroidsv2.client.module.ModuleManager;
 import com.steroidsv2.client.module.ModuleCatalogue;
 import com.steroidsv2.client.module.ClientModule;
+import com.steroidsv2.client.network.PacketHook;
 
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
@@ -68,6 +69,7 @@ public final class ClientCore {
         keybindManager.setClickGuiKey(configManager.getGuiKeyCode());
 
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(PacketHook.INSTANCE);
 
         System.out.println("[SteroidsV2] Core initialized for Minecraft 1.8.9");
     }
