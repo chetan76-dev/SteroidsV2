@@ -153,6 +153,14 @@ public final class ModuleCatalogue {
                 manager.register(new IndicatorsModule(source));
             } else if (category == ModuleCategory.MISC && "Debug".equals(entry[0])) {
                 manager.register(new DebugModule(source));
+            } else if (category == ModuleCategory.RENDER && "Block ESP".equals(entry[0])) {
+                manager.register(new BlockEspModule(source));
+            } else if (category == ModuleCategory.RENDER && "Chest ESP".equals(entry[0])) {
+                manager.register(new ChestEspModule(source));
+            } else if (category == ModuleCategory.RENDER && "Name Tags".equals(entry[0])) {
+                manager.register(new NameTagsModule(source));
+            } else if (category == ModuleCategory.RENDER && "Anti Invisibles".equals(entry[0])) {
+                manager.register(new AntiInvisiblesModule(source));
             } else if (category == ModuleCategory.RENDER && "Notifications".equals(entry[0])) {
                 manager.register(new NotificationsModule(source));
             } else if (category == ModuleCategory.RENDER && "Anti Debuff".equals(entry[0]) && source == ModuleSource.S) {

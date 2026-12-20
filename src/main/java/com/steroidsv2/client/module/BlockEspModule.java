@@ -1,5 +1,4 @@
 package com.steroidsv2.client.module;
-
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.block.BlockOre;
 import net.minecraft.client.Minecraft;
@@ -12,88 +11,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
 import java.util.ArrayList;
 import java.util.List;
-
 public final class BlockEspModule extends ClientModule {
-    private final NumberSetting range = addSetting(
-            new NumberSetting("Range", 16.0, 4.0, 32.0, 1.0));
-    private final List<BlockPos> ores = new ArrayList<BlockPos>();
-    private int updateTicks;
-
-    public BlockEspModule(ModuleSource source) {
-        super("Block ESP", "Highlights nearby ore blocks through the world.",
-                ModuleCategory.RENDER, source);
-    }
-
-    @Override public void onEnable() {
-        ores.clear();
-        updateTicks = 0;
-        MinecraftForge.EVENT_BUS.register(this);
-    }
-    @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
-        ores.clear();
-    }
-
-    @Override
-    public void onClientTick() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) return;
-        if (++updateTicks < 10) return;
-        updateTicks = 0;
-        ores.clear();
-        int r = range.getValue().intValue();
-        BlockPos center = new BlockPos(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ);
-        for (int x = -r; x <= r; x++) {
-            for (int y = -r; y <= r; y++) {
-                for (int z = -r; z <= r; z++) {
-                    if (x*x + y*y + z*z > r*r) continue;
-                    BlockPos pos = center.add(x, y, z);
-                    if (mc.theWorld.getBlockState(pos).getBlock() instanceof BlockOre) ores.add(pos);
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void onRenderWorld(RenderWorldLastEvent event) {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || ores.isEmpty()) return;
-        RenderManager render = mc.getRenderManager();
-        GL11.glPushMatrix();
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glLineWidth(1.25F);
-        GL11.glColor4f(0.25F, 0.85F, 1.0F, 0.9F);
-        for (BlockPos pos : ores) {
-            AxisAlignedBB b = new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(),
-                    pos.getX() + 1.0D, pos.getY() + 1.0D, pos.getZ() + 1.0D).offset(
-                    -render.viewerPosX, -render.viewerPosY, -render.viewerPosZ);
-            drawBox(b);
-        }
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glEnable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_BLEND);
-        GL11.glPopMatrix();
-    }
-
-    private void drawBox(AxisAlignedBB b) {
-        double x1=b.minX, y1=b.minY, z1=b.minZ, x2=b.maxX, y2=b.maxY, z2=b.maxZ;
-        GL11.glBegin(GL11.GL_LINES);
-        line(x1,y1,z1,x2,y1,z1); line(x1,y1,z1,x1,y1,z2);
-        line(x2,y1,z1,x2,y1,z2); line(x1,y1,z2,x2,y1,z2);
-        line(x1,y2,z1,x2,y2,z1); line(x1,y2,z1,x1,y2,z2);
-        line(x2,y2,z1,x2,y2,z2); line(x1,y2,z2,x2,y2,z2);
-        line(x1,y1,z1,x1,y2,z1); line(x2,y1,z1,x2,y2,z1);
-        line(x1,y1,z2,x1,y2,z2); line(x2,y1,z2,x2,y2,z2);
-        GL11.glEnd();
-    }
-
-    private void line(double x1,double y1,double z1,double x2,double y2,double z2) {
-        GL11.glVertex3d(x1,y1,z1);
-        GL11.glVertex3d(x2,y2,z2);
-    }
+ private final NumberSetting range=addSetting(new NumberSetting("Range",16,4,32,1));
+ private final List<BlockPos> ores=new ArrayList<BlockPos>(); private int ticks;
+ public BlockEspModule(ModuleSource s){super("Block ESP","Highlights nearby ore blocks through the world.",ModuleCategory.RENDER,s);}
+ @Override public void onEnable(){ores.clear();ticks=0;MinecraftForge.EVENT_BUS.register(this);}
+ @Override public void onDisable(){MinecraftForge.EVENT_BUS.unregister(this);ores.clear();}
+ @Override public void onClientTick(){Minecraft mc=Minecraft.getMinecraft();if(mc.thePlayer==null||mc.theWorld==null||++ticks<10)return;ticks=0;ores.clear();int r=range.getValue().intValue();BlockPos c=new BlockPos(mc.thePlayer.posX,mc.thePlayer.posY,mc.thePlayer.posZ);for(int x=-r;x<=r;x++)for(int y=-r;y<=r;y++)for(int z=-r;z<=r;z++){if(x*x+y*y+z*z>r*r)continue;BlockPos p=c.add(x,y,z);if(mc.theWorld.getBlockState(p).getBlock() instanceof BlockOre)ores.add(p);}}
+ @SubscribeEvent public void render(RenderWorldLastEvent e){Minecraft mc=Minecraft.getMinecraft();if(mc.thePlayer==null||mc.theWorld==null)return;RenderManager rm=mc.getRenderManager();GL11.glPushAttrib(GL11.GL_ENABLE_BIT|GL11.GL_LINE_BIT|GL11.GL_CURRENT_BIT|GL11.GL_DEPTH_BUFFER_BIT);GL11.glEnable(GL11.GL_BLEND);GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);GL11.glDisable(GL11.GL_TEXTURE_2D);GL11.glDisable(GL11.GL_LIGHTING);GL11.glDisable(GL11.GL_DEPTH_TEST);GL11.glLineWidth(1.25F);GL11.glColor4f(.25F,.85F,1F,.9F);for(BlockPos p:ores){double x=p.getX()-rm.viewerPosX,y=p.getY()-rm.viewerPosY,z=p.getZ()-rm.viewerPosZ;box(new AxisAlignedBB(x,y,z,x+1,y+1,z+1));}GL11.glPopAttrib();}
+ private void box(AxisAlignedBB b){double x=b.minX,y=b.minY,z=b.minZ,X=b.maxX,Y=b.maxY,Z=b.maxZ;GL11.glBegin(GL11.GL_LINES);edge(x,y,z,X,y,z);edge(x,y,z,x,y,Z);edge(X,y,z,X,y,Z);edge(x,y,Z,X,y,Z);edge(x,Y,z,X,Y,z);edge(x,Y,z,x,Y,Z);edge(X,Y,z,X,Y,Z);edge(x,Y,Z,X,Y,Z);edge(x,y,z,x,Y,z);edge(X,y,z,X,Y,z);edge(x,y,Z,x,Y,Z);edge(X,y,Z,X,Y,Z);GL11.glEnd();}
+ private void edge(double x,double y,double z,double X,double Y,double Z){GL11.glVertex3d(x,y,z);GL11.glVertex3d(X,Y,Z);}
 }
