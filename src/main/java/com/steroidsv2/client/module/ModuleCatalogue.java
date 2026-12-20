@@ -121,6 +121,8 @@ public final class ModuleCatalogue {
                 manager.register(new FastPlaceModule(source));
             } else if (category == ModuleCategory.FUN && "Auto Jump and Run".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoJumpRunModule(source));
+            } else if (category == ModuleCategory.RENDER && "Anti Debuff".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new AntiDebuffModule(source));
             } else if (category == ModuleCategory.RENDER && "Anti Blind".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AntiBlindModule(source));
             } else if (category == ModuleCategory.RENDER && "Mod Overlay".equals(entry[0]) && source == ModuleSource.S) {
