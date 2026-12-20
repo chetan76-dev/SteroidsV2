@@ -10,6 +10,7 @@ public final class AutoEatModule extends ClientModule {
             new NumberSetting("Eat below hunger", 14.0, 1.0, 20.0, 1.0));
     private int previousSlot = -1;
     private int eatingSlot = -1;
+    private int eatingPlayerId = -1;
 
     public AutoEatModule(ModuleSource source) {
         super("Auto Eat", "Automatically eats food from your hotbar when hungry.",
@@ -18,11 +19,14 @@ public final class AutoEatModule extends ClientModule {
 
     @Override public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (eatingSlot >= 0 && mc.thePlayer != null && previousSlot >= 0) {
+        // Never override a manual slot change or interrupt an active eating action.
+        if (eatingSlot >= 0 && mc.thePlayer != null
+                && mc.thePlayer.getEntityId() == eatingPlayerId
+                && mc.thePlayer.inventory.currentItem == eatingSlot
+                && !mc.thePlayer.isUsingItem() && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
         }
-        eatingSlot = -1;
-        previousSlot = -1;
+        clearSelection();
     }
 
     @Override
@@ -33,6 +37,12 @@ public final class AutoEatModule extends ClientModule {
             return;
         }
         if (eatingSlot >= 0) {
+            if (mc.thePlayer.getEntityId() != eatingPlayerId
+                    || mc.thePlayer.inventory.currentItem != eatingSlot) {
+                // User changed slots (or changed player); stop managing selection.
+                clearSelection();
+                return;
+            }
             if (!mc.thePlayer.isUsingItem()) restoreSlot();
             return;
         }
@@ -45,6 +55,7 @@ public final class AutoEatModule extends ClientModule {
             if (stack == null || !(stack.getItem() instanceof ItemFood)) continue;
             previousSlot = mc.thePlayer.inventory.currentItem;
             eatingSlot = slot;
+            eatingPlayerId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
             if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) {
                 restoreSlot();
@@ -55,10 +66,21 @@ public final class AutoEatModule extends ClientModule {
 
     private void restoreSlot() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (eatingSlot >= 0 && mc.thePlayer != null && !mc.thePlayer.isUsingItem()) {
-            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
-            eatingSlot = -1;
-            previousSlot = -1;
+        if (eatingSlot < 0) return;
+        if (mc.thePlayer == null || mc.thePlayer.getEntityId() != eatingPlayerId
+                || mc.thePlayer.inventory.currentItem != eatingSlot) {
+            clearSelection();
+            return;
         }
+        if (!mc.thePlayer.isUsingItem()) {
+            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
+            clearSelection();
+        }
+    }
+
+    private void clearSelection() {
+        eatingSlot = -1;
+        previousSlot = -1;
+        eatingPlayerId = -1;
     }
 }
