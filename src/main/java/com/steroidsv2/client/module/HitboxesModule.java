@@ -2,7 +2,6 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
 
@@ -10,7 +9,6 @@ import net.minecraft.util.AxisAlignedBB;
 public final class HitboxesModule extends ClientModule {
     private final NumberSetting expand = addSetting(
             new NumberSetting("Expand", 0.10, 0.0, 1.0, 0.01));
-    private double lastExpand;
 
     public HitboxesModule(ModuleSource source) {
         super("Hitboxes", "Expands other players' collision and targeting boxes.",
@@ -23,7 +21,6 @@ public final class HitboxesModule extends ClientModule {
         if (mc.theWorld == null || mc.thePlayer == null) return;
 
         double amount = expand.getValue();
-        lastExpand = amount;
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
@@ -55,7 +52,5 @@ public final class HitboxesModule extends ClientModule {
                     target.posX + half, target.posY + target.height,
                     target.posZ + half));
         }
-        lastExpand = 0.0D;
     }
-}
 }
