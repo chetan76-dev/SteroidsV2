@@ -142,7 +142,7 @@ public final class ModuleCatalogue {
                 manager.register(new AutoJumpRunModule(source));
             } else if (category == ModuleCategory.UTILITY && ("Keybind Manager".equals(entry[0])
                     || "Module Settings".equals(entry[0]) || "GUI Settings".equals(entry[0])
-                    || "Notifications Settings".equals(entry[0]))) {
+                    || "Notifications Settings".equals(entry[0]) || "Friends Manager".equals(entry[0]))) {
                 manager.register(new GuiShortcutModule(entry[0], "Opens the Click GUI to edit client settings."));
             } else if (category == ModuleCategory.UTILITY && "Search Modules".equals(entry[0]) && source == ModuleSource.CUSTOM) {
                 manager.register(new SearchModulesModule());
@@ -165,6 +165,8 @@ public final class ModuleCatalogue {
                 manager.register(new IndicatorsModule(source));
             } else if (category == ModuleCategory.FUN && "Auto Jump and Run".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoJumpRunModule(source));
+            } else if (category == ModuleCategory.MISC && "Friends".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new FriendsModule(source));
             } else if (category == ModuleCategory.MISC && "Debug".equals(entry[0])) {
                 manager.register(new DebugModule(source));
             } else if (category == ModuleCategory.RENDER && "Block ESP".equals(entry[0])) {
