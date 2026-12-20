@@ -212,6 +212,9 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
+        if (category == ModuleCategory.COMBAT && "Bow Aimbot".equals(name) && source == ModuleSource.A) {
+            manager.register(new BowAimbotModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Anti Bot".equals(name) && source == ModuleSource.A) {
             manager.register(new AntiBotModule(source)); return;
         }
