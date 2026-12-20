@@ -21,13 +21,16 @@ public final class HitSelectModule extends ClientModule {
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onEnable() { pendingTarget = null; pendingTicks = 0; }
+    @Override public void onEnable() {
+        pendingTarget = null;
+        pendingTicks = 0;
+        MinecraftForge.EVENT_BUS.register(this);
+    }
     @Override public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         pendingTarget = null;
         pendingTicks = 0;
     }
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
 
     @SubscribeEvent
     public void onAttack(AttackEntityEvent event) {
