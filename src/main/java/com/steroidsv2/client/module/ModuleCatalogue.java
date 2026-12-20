@@ -119,6 +119,8 @@ public final class ModuleCatalogue {
                 manager.register(new KeepSprintModule(source));
             } else if (category == ModuleCategory.WORLD && "Fast Place".equals(entry[0])) {
                 manager.register(new FastPlaceModule(source));
+            } else if (category == ModuleCategory.RENDER && "No Hurt Cam".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new NoHurtCamModule(source));
             } else if (category == ModuleCategory.RENDER && "Coordinates".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new CoordinatesModule(source));
             } else if (category == ModuleCategory.RENDER && "ArrayList".equals(entry[0]) && source == ModuleSource.A) {
