@@ -10,7 +10,11 @@ public final class SafeWalkModule extends ClientModule {
     private boolean forcedSneak;
 
     public SafeWalkModule(ModuleSource source) {
-        super("Safe Walk", "Automatically sneaks near unsupported edges.",
+        this("Safe Walk", source);
+    }
+
+    public SafeWalkModule(String name, ModuleSource source) {
+        super(name, "Automatically sneaks near unsupported edges.",
                 ModuleCategory.MOVEMENT, source);
     }
 

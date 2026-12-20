@@ -69,7 +69,7 @@ public final class ModuleCatalogue {
         addPairs(manager, ModuleCategory.RENDER, render);
 
         String[][] world = {
-            {"Fast Place","S"},{"Fast Place","A"},{"Fast Mine","S"},{"Bridge Assist","S"},{"AutoWater","A"},
+            {"Fast Place","S"},{"Fast Place","A"},{"Fast Mine","S"},{"Bridge Assist","S"},{"AutoWater","A"},{"AutoEagle","A"},
             {"Clutch","S"},{"No Place Delay","A"},{"No Mining Trace","A"},{"Scaffold","A"},
             {"Ghost Hand","S"}
         };
@@ -118,6 +118,8 @@ public final class ModuleCatalogue {
             } else if (category == ModuleCategory.MOVEMENT && "Keep Sprint".equals(entry[0])
                     && source == ModuleSource.S) {
                 manager.register(new KeepSprintModule(source));
+            } else if (category == ModuleCategory.WORLD && "AutoEagle".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new SafeWalkModule("AutoEagle", source));
             } else if (category == ModuleCategory.WORLD && "AutoWater".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new ClutchModule("AutoWater", source));
             } else if (category == ModuleCategory.WORLD && "Bridge Assist".equals(entry[0]) && source == ModuleSource.S) {
