@@ -123,7 +123,10 @@ public final class VelocityModule extends ClientModule {
         reduceToCached = reduceTo.getValue();
         jumpChanceCached = jumpChance.getValue();
         delayCached = (long) (reduceDelay.getValue() * 50.0);
-        if (jumpPendingTicks > 0) {\n            if (mc.thePlayer.onGround) mc.thePlayer.jump();\n            jumpPendingTicks = 0;\n        }
+        if (jumpPendingTicks > 0) {
+            if (mc.thePlayer.onGround) mc.thePlayer.jump();
+            jumpPendingTicks = 0;
+        }
     }
 
     @SubscribeEvent
