@@ -137,6 +137,8 @@ public final class ModuleCatalogue {
                 manager.register(new KeystrokesModule(source));
             } else if (category == ModuleCategory.RENDER && "Ping".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new PingModule(source));
+            } else if (category == ModuleCategory.PLAYER && "Refill".equals(entry[0])) {
+                manager.register(new RefillModule(source));
             } else if (category == ModuleCategory.PLAYER && "Chest Stealer".equals(entry[0])) {
                 manager.register(new ChestStealerModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Soup".equals(entry[0])) {
