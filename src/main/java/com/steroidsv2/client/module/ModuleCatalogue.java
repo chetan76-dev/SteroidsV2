@@ -83,7 +83,7 @@ public final class ModuleCatalogue {
             {"Auto Eat","A"},{"Auto Ender Pearl","A"},{"Auto Respawn","A"},{"No Fall","A"},{"Auto Extinguish","A"},
             {"Refill","S"},{"Refill","A"},{"Inventory Manager","S"},{"Inventory Manager","A"},
             {"Auto Tool","S"},{"Auto Tool","A"},{"Fast Use","A"},{"No Screen Closing","A"},
-            {"Auto Armor","A"},{"Auto Soup","S"},{"Auto Soup","A"},{"Auto Pot","S"},
+            {"Auto Armor","S"},{"Auto Armor","A"},{"Auto Soup","S"},{"Auto Soup","A"},{"Auto Pot","S"},
             {"Auto Pot","A"},{"Chest Stealer","S"},{"Chest Stealer","A"}
         };
         addPairs(manager, ModuleCategory.PLAYER, player);
@@ -221,7 +221,7 @@ public final class ModuleCatalogue {
                 manager.register(new PingModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Pot".equals(entry[0])) {
                 manager.register(new AutoPotModule(source));
-            } else if (category == ModuleCategory.PLAYER && "Auto Armor".equals(entry[0]) && source == ModuleSource.A) {
+            } else if (category == ModuleCategory.PLAYER && "Auto Armor".equals(entry[0])) {
                 manager.register(new AutoArmorModule(source));
             } else if (category == ModuleCategory.PLAYER && "Refill".equals(entry[0])) {
                 manager.register(new RefillModule(source));
