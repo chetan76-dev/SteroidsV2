@@ -156,8 +156,8 @@ public final class ConfigManager {
                     }
                 }
 
-                if (data.has("enabled") && data.get("enabled").getAsBoolean()) {
-                    module.setEnabled(true);
+                if (data.has("enabled")) {
+                    module.setEnabled(data.get("enabled").getAsBoolean());
                 }
             }
 
