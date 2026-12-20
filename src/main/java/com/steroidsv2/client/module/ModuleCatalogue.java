@@ -140,8 +140,7 @@ public final class ModuleCatalogue {
                 manager.register(new ProfilesModule());
             } else if (category == ModuleCategory.UTILITY && "Config Manager".equals(entry[0]) && source == ModuleSource.CUSTOM) {
                 manager.register(new ConfigManagerModule());
-            } else if (category == ModuleCategory.RENDER && "Scoreboard".equals(entry[0]) && source == ModuleSource.A) {
-                manager.register(new ScoreboardModule(source));
+
             } else if (category == ModuleCategory.RENDER && "Tab List".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new TabListModule(source));
             } else if (category == ModuleCategory.RENDER && "Ambiance".equals(entry[0]) && source == ModuleSource.A) {
