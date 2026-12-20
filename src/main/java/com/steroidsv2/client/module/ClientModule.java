@@ -2,6 +2,7 @@
 package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.Setting;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -85,6 +86,7 @@ public abstract class ClientModule {
 
         if (enabled) onEnable();
         else onDisable();
+        MinecraftForge.EVENT_BUS.post(new ModuleToggleEvent(this, enabled));
     }
 
     public final void toggle() {
