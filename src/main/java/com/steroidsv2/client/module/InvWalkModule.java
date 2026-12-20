@@ -17,6 +17,19 @@ public final class InvWalkModule extends ClientModule {
     }
 
     @Override
+    public void onDisable() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.gameSettings == null) return;
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindForward.getKeyCode(), false);
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindBack.getKeyCode(), false);
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindLeft.getKeyCode(), false);
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindRight.getKeyCode(), false);
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindJump.getKeyCode(), false);
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindSneak.getKeyCode(), false);
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), false);
+    }
+
+    @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.gameSettings == null || mc.thePlayer == null || mc.currentScreen == null) {
