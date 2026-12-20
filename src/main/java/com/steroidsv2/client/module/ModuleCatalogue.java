@@ -128,6 +128,8 @@ public final class ModuleCatalogue {
                 manager.register(new FastPlaceModule(source));
             } else if (category == ModuleCategory.FUN && "Auto Jump and Run".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoJumpRunModule(source));
+            } else if (category == ModuleCategory.UTILITY && "Save / Load Settings".equals(entry[0]) && source == ModuleSource.CUSTOM) {
+                manager.register(new ConfigManagerModule("Save / Load Settings"));
             } else if (category == ModuleCategory.UTILITY && "Profiles".equals(entry[0]) && source == ModuleSource.CUSTOM) {
                 manager.register(new ProfilesModule());
             } else if (category == ModuleCategory.UTILITY && "Config Manager".equals(entry[0]) && source == ModuleSource.CUSTOM) {
@@ -166,6 +168,8 @@ public final class ModuleCatalogue {
                 manager.register(new AutoSoupModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Tool".equals(entry[0])) {
                 manager.register(new AutoToolModule(source));
+            } else if (category == ModuleCategory.MISC && "Panic Key".equals(entry[0]) && source == ModuleSource.CUSTOM) {
+                manager.register(new PanicModule("Panic Key", source));
             } else if (category == ModuleCategory.MISC && "Panic".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new PanicModule(source));
             } else if (category == ModuleCategory.PLAYER && "No Screen Closing".equals(entry[0]) && source == ModuleSource.A) {

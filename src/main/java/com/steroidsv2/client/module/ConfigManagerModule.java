@@ -8,7 +8,11 @@ public final class ConfigManagerModule extends ClientModule {
             new ModeSetting("Action", "Save", "Save", "Load"));
 
     public ConfigManagerModule() {
-        super("Config Manager", "Saves or reloads the current SteroidsV2 configuration.",
+        this("Config Manager");
+    }
+
+    public ConfigManagerModule(String name) {
+        super(name, "Saves or reloads the current SteroidsV2 configuration.",
                 ModuleCategory.UTILITY, ModuleSource.CUSTOM);
         setBindType(ModuleBindType.ACTION);
     }

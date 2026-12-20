@@ -4,7 +4,11 @@ import com.steroidsv2.client.core.ClientCore;
 
 public final class PanicModule extends ClientModule {
     public PanicModule(ModuleSource source) {
-        super("Panic", "Disables all active modules immediately.",
+        this("Panic", source);
+    }
+
+    public PanicModule(String name, ModuleSource source) {
+        super(name, "Disables all active modules immediately.",
                 ModuleCategory.MISC, source);
         setBindType(ModuleBindType.ACTION);
     }
