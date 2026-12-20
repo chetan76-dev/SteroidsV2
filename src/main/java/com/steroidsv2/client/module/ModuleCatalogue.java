@@ -172,6 +172,8 @@ public final class ModuleCatalogue {
                 manager.register(new ParkourModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Fast Ladder".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastLadderModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Sneak".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new SneakModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Instant Stop".equals(entry[0]) && source == ModuleSource.S) {
                 manager.register(new InstantStopModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Auto Walk".equals(entry[0]) && source == ModuleSource.A) {
