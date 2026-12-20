@@ -267,6 +267,9 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Lag Range".equals(name)) {
             manager.register(new LagRangeModule(source)); return;
         }
+        if (category == ModuleCategory.COMBAT && "Hitboxes".equals(name) && source == ModuleSource.A) {
+            manager.register(new AugustusHitboxModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Auto Block".equals(name) && source == ModuleSource.A) {
             manager.register(new AugustusAutoBlockModule(source)); return;
         }
