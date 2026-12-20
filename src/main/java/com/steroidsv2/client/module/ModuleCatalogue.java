@@ -1,4 +1,3 @@
-
 package com.steroidsv2.client.module;
 
 public final class ModuleCatalogue {
@@ -9,9 +8,9 @@ public final class ModuleCatalogue {
 
         // COMBAT
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Catalogue placeholder", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Aim Assist", "Catalogue placeholder", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Aim Assist", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Catalogue placeholder", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "AutoClicker", "Catalogue placeholder", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "AutoClicker", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Hit Select", "Catalogue placeholder", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Catalogue placeholder", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Catalogue placeholder", ModuleSource.A);
@@ -190,14 +189,18 @@ public final class ModuleCatalogue {
             String description,
             ModuleSource source
     ) {
+        // Slinky reference is being ported first. Do not label the S
+        // implementation as an Augustus implementation.
         if (category == ModuleCategory.COMBAT
-                && "Aim Assist".equals(name)) {
+                && "Aim Assist".equals(name)
+                && source == ModuleSource.S) {
             manager.register(new AimAssistModule(source));
             return;
         }
 
         if (category == ModuleCategory.COMBAT
-                && "AutoClicker".equals(name)) {
+                && "AutoClicker".equals(name)
+                && source == ModuleSource.S) {
             manager.register(new AutoClickerModule(source));
             return;
         }
