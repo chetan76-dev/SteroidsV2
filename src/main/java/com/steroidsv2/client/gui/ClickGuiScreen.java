@@ -9,7 +9,6 @@ import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import com.steroidsv2.client.setting.Setting;
 import com.steroidsv2.client.util.DrawUtil;
-
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -18,17 +17,14 @@ import java.io.IOException;
 import java.util.List;
 
 public final class ClickGuiScreen extends GuiScreen {
-
     private static final int RED = 0xFFE34242;
     private static final int PANEL = 0xF21B1B22;
-    private static final int LIGHT = 0xFF292932;
+    private static final int PANEL_LIGHT = 0xFF292932;
 
     private ModuleCategory selected = ModuleCategory.COMBAT;
     private ClientModule selectedModule;
-
     private int panelX, panelY, panelWidth, panelHeight;
     private int scroll;
-
     private boolean capturingGuiKey;
     private boolean capturingModuleKey;
 
@@ -46,13 +42,15 @@ public final class ClickGuiScreen extends GuiScreen {
         drawDefaultBackground();
 
         DrawUtil.roundedRect(panelX, panelY, panelWidth, panelHeight, 10, PANEL);
-        DrawUtil.roundedRect(panelX, panelY, panelWidth, 36, 10, LIGHT);
+        DrawUtil.roundedRect(panelX, panelY, panelWidth, 36, 10, PANEL_LIGHT);
 
-        fontRendererObj.drawString("SteroidsV2",
-                panelX + 14, panelY + 13, 0xFFFFFFFF);
-
-        fontRendererObj.drawString("1.8.9 | ESC to close",
-                panelX + panelWidth - 150, panelY + 13, 0xFFB8B8C2);
+        fontRendererObj.drawString("SteroidsV2", panelX + 14, panelY + 13, 0xFFFFFFFF);
+        fontRendererObj.drawString(
+                "1.8.9  |  ESC to close",
+                panelX + panelWidth - 150,
+                panelY + 13,
+                0xFFB8B8C2
+        );
 
         drawCategories();
         drawModules();
@@ -62,78 +60,73 @@ public final class ClickGuiScreen extends GuiScreen {
     }
 
     private void drawCategories() {
-        int x = panelX + 14;
-        int y = panelY + 52;
+        int sideX = panelX + 14;
+        int sideY = panelY + 52;
 
         for (ModuleCategory category : ModuleCategory.values()) {
+            int color = category == selected ? RED : 0xFFB8B8C2;
+
             if (category == selected) {
-                DrawUtil.roundedRect(x - 5, y - 5, 112, 23, 5, 0x553F2222);
+                DrawUtil.roundedRect(
+                        sideX - 5, sideY - 5, 112, 23, 5, 0x553F2222
+                );
             }
 
             fontRendererObj.drawString(
-                    category.getDisplayName(),
-                    x, y + 3,
-                    category == selected ? RED : 0xFFB8B8C2
+                    category.getDisplayName(), sideX, sideY + 3, color
             );
 
-            y += 30;
+            sideY += 30;
         }
     }
 
     private void drawModules() {
-        int x = panelX + 145;
-        int top = panelY + 65;
-        int bottom = panelY + panelHeight - 18;
+        int listX = panelX + 145;
+        int listTop = panelY + 65;
+        int listBottom = panelY + panelHeight - 18;
 
         fontRendererObj.drawString(
                 selected.getDisplayName() + " Modules",
-                x, panelY + 49, RED
+                listX, panelY + 49, RED
         );
 
         fontRendererObj.drawString(
-                "Left click: toggle/action | Right click: settings",
-                x, panelY + 61, 0xFF9999A3
+                "Left click: toggle | Right click: settings",
+                listX, panelY + 61, 0xFF9999A3
         );
 
         List<ClientModule> entries =
                 ClientCore.get().getModuleManager().getModules(selected);
 
-        int visible = Math.max(1, (bottom - top) / 29);
+        int visible = Math.max(1, (listBottom - listTop) / 29);
         int maxScroll = Math.max(0, entries.size() - visible);
-
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         int end = Math.min(entries.size(), scroll + visible);
-        int y = top;
+        int y = listTop;
 
         for (int i = scroll; i < end; i++) {
             ClientModule module = entries.get(i);
 
-            int background = module == selectedModule
-                    ? 0xFF493039
-                    : module.isEnabled() ? 0xFF3A292D : 0xFF25252D;
-
-            DrawUtil.roundedRect(x - 5, y - 4, 270, 24, 5, background);
+            DrawUtil.roundedRect(
+                    listX - 5, y - 4, 270, 24, 5,
+                    module == selectedModule ? 0xFF493039
+                            : module.isEnabled() ? 0xFF3A292D : 0xFF25252D
+            );
 
             fontRendererObj.drawString(
-                    module.getName(), x + 4, y + 4, 0xFFFFFFFF
+                    module.getName(), listX + 4, y + 4, 0xFFFFFFFF
             );
 
             fontRendererObj.drawString(
                     "[" + module.getSource().name() + "]",
-                    x + 145, y + 4, 0xFFB8B8C2
+                    listX + 145, y + 4, 0xFFB8B8C2
             );
 
-            String state = module.isActionModule()
-                    ? "ACTION"
-                    : module.isEnabled() ? "ON" : "OFF";
-
-            int color = module.isActionModule()
-                    ? RED
-                    : module.isEnabled() ? 0xFF65D98A : 0xFF888892;
-
             fontRendererObj.drawString(
-                    state, x + 225, y + 4, color
+                    module.isEnabled() ? "ON" : "OFF",
+                    listX + 225, y + 4,
+                    module.isEnabled() ? 0xFF65D98A : 0xFF888892
             );
 
             y += 29;
@@ -141,56 +134,60 @@ public final class ClickGuiScreen extends GuiScreen {
 
         if (entries.isEmpty()) {
             fontRendererObj.drawString(
-                    "No entries", x, top + 4, 0xFF888892
+                    "No entries", listX, listTop + 4, 0xFF888892
             );
         }
     }
 
     private void drawSettings() {
-        int x = panelX + 435;
-        int right = panelX + panelWidth - 15;
+        int settingsX = panelX + 435;
+        int settingsWidth = panelWidth - 455;
 
         DrawUtil.roundedRect(
-                x - 10, panelY + 43,
-                right - x + 10, panelHeight - 58,
-                7, 0xFF202027
+                settingsX - 10, panelY + 43,
+                settingsWidth, panelHeight - 58, 7, 0xFF202027
         );
 
-        fontRendererObj.drawString("Settings", x, panelY + 49, RED);
+        fontRendererObj.drawString(
+                "Settings", settingsX, panelY + 49, RED
+        );
 
         String guiKey = capturingGuiKey
                 ? "Press a key..."
-                : keyName(ClientCore.get().getKeybindManager().getClickGuiKey());
+                : Keyboard.getKeyName(
+                        ClientCore.get().getKeybindManager().getClickGuiKey()
+                );
 
         fontRendererObj.drawString(
                 "GUI key: " + guiKey,
-                x, panelY + 70,
+                settingsX, panelY + 70,
                 capturingGuiKey ? RED : 0xFFFFFFFF
         );
 
         if (selectedModule == null) {
             fontRendererObj.drawString(
                     "Right-click a module",
-                    x, panelY + 112, 0xFFB8B8C2
+                    settingsX, panelY + 112, 0xFFB8B8C2
             );
             fontRendererObj.drawString(
-                    "to configure it.",
-                    x, panelY + 125, 0xFFB8B8C2
+                    "to view its settings.",
+                    settingsX, panelY + 125, 0xFFB8B8C2
             );
             return;
         }
 
         fontRendererObj.drawString(
                 selectedModule.getName(),
-                x, panelY + 94, 0xFFFFFFFF
+                settingsX, panelY + 94, 0xFFFFFFFF
         );
 
-        String bind = capturingModuleKey
+        String bindText = capturingModuleKey
                 ? "Bind: Press a key..."
                 : "Bind: " + keyName(selectedModule.getKeyCode());
 
         fontRendererObj.drawString(
-                bind, x, panelY + 111,
+                bindText,
+                settingsX, panelY + 111,
                 capturingModuleKey ? RED : 0xFF65D98A
         );
 
@@ -199,7 +196,7 @@ public final class ClickGuiScreen extends GuiScreen {
         if (settings.isEmpty()) {
             fontRendererObj.drawString(
                     "No settings registered.",
-                    x, panelY + 145, 0xFF888892
+                    settingsX, panelY + 145, 0xFF888892
             );
             return;
         }
@@ -208,17 +205,40 @@ public final class ClickGuiScreen extends GuiScreen {
 
         for (Setting<?> setting : settings) {
             fontRendererObj.drawString(
-                    setting.getName(), x, y, 0xFFFFFFFF
+                    setting.getName(), settingsX, y, 0xFFFFFFFF
             );
 
-            String value = setting.getValue() == null
-                    ? "?"
-                    : setting.getValue().toString();
+            if (setting instanceof NumberSetting) {
+                NumberSetting number = (NumberSetting) setting;
 
-            fontRendererObj.drawString(
-                    "< " + value + " >",
-                    x, y + 12, 0xFF65D98A
-            );
+                DrawUtil.roundedRect(
+                        settingsX, y + 11, 24, 16, 4, 0xFF493039
+                );
+                DrawUtil.roundedRect(
+                        settingsX + 103, y + 11, 24, 16, 4, 0xFF493039
+                );
+
+                fontRendererObj.drawString(
+                        "-", settingsX + 9, y + 15, 0xFFFFFFFF
+                );
+
+                fontRendererObj.drawString(
+                        number.getValue() + "",
+                        settingsX + 31, y + 15, 0xFF65D98A
+                );
+
+                fontRendererObj.drawString(
+                        "+", settingsX + 111, y + 15, 0xFFFFFFFF
+                );
+            } else {
+                String value = setting.getValue() == null
+                        ? "?"
+                        : setting.getValue().toString();
+
+                fontRendererObj.drawString(
+                        value, settingsX, y + 12, 0xFF65D98A
+                );
+            }
 
             y += 32;
 
@@ -228,27 +248,26 @@ public final class ClickGuiScreen extends GuiScreen {
         }
 
         fontRendererObj.drawString(
-                "Click a value to change it.",
-                x, panelY + panelHeight - 30, 0xFF888892
+                "Click - or + to change numbers.",
+                settingsX, panelY + panelHeight - 30, 0xFF888892
         );
     }
 
-    private String keyName(int code) {
-        return code == 0 ? "NONE" : Keyboard.getKeyName(code);
+    private String keyName(int keyCode) {
+        return keyCode == 0 ? "NONE" : Keyboard.getKeyName(keyCode);
     }
 
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int button)
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton)
             throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
 
-        super.mouseClicked(mouseX, mouseY, button);
+        if (mouseButton != 0 && mouseButton != 1) {
+            return;
+        }
 
-        if (button != 0 && button != 1) return;
-
-        int settingsX = panelX + 435;
-
-        if (button == 0
-                && mouseX >= settingsX
+        if (mouseButton == 0
+                && mouseX >= panelX + 435
                 && mouseX <= panelX + panelWidth - 15
                 && mouseY >= panelY + 63
                 && mouseY <= panelY + 83) {
@@ -268,45 +287,46 @@ public final class ClickGuiScreen extends GuiScreen {
                 scroll = 0;
                 return;
             }
+
             sideY += 30;
         }
 
         int listX = panelX + 140;
-        int top = panelY + 65;
-        int bottom = panelY + panelHeight - 18;
+        int listTop = panelY + 65;
+        int listBottom = panelY + panelHeight - 18;
 
-        if (mouseX >= listX - 5 && mouseX <= listX + 265
-                && mouseY >= top && mouseY < bottom) {
+        if (mouseX >= listX - 5
+                && mouseX <= listX + 265
+                && mouseY >= listTop
+                && mouseY < listBottom) {
 
             List<ClientModule> entries =
                     ClientCore.get().getModuleManager().getModules(selected);
 
-            int visible = Math.max(1, (bottom - top) / 29);
+            int visible = Math.max(1, (listBottom - listTop) / 29);
             int maxScroll = Math.max(0, entries.size() - visible);
+
             scroll = Math.max(0, Math.min(scroll, maxScroll));
+            int index = scroll + (mouseY - listTop) / 29;
 
-            int index = scroll + (mouseY - top) / 29;
-
-            if (index < entries.size()) {
+            if (index >= 0 && index < entries.size()) {
                 ClientModule module = entries.get(index);
 
-                if (button == 1) {
+                if (mouseButton == 1) {
                     selectedModule = module;
-                    capturingGuiKey = false;
                     capturingModuleKey = false;
+                    capturingGuiKey = false;
                 } else {
-                    if (module.isActionModule()) {
-                        module.onAction();
-                    } else {
-                        module.toggle();
-                    }
+                    module.toggle();
                     ClientCore.get().saveConfig();
                 }
             }
             return;
         }
 
-        if (button == 0 && selectedModule != null) {
+        if (mouseButton == 0 && selectedModule != null) {
+            int settingsX = panelX + 435;
+
             if (mouseX >= settingsX - 10
                     && mouseX <= panelX + panelWidth - 15
                     && mouseY >= panelY + 104
@@ -324,6 +344,7 @@ public final class ClickGuiScreen extends GuiScreen {
                     ClientCore.get().saveConfig();
                     return;
                 }
+
                 y += 32;
             }
         }
@@ -333,19 +354,36 @@ public final class ClickGuiScreen extends GuiScreen {
         if (setting instanceof BooleanSetting) {
             BooleanSetting value = (BooleanSetting) setting;
             value.setValue(!value.getValue());
-        } else if (setting instanceof ModeSetting) {
-            ModeSetting value = (ModeSetting) setting;
-            List<String> modes = value.getModes();
-            int index = modes.indexOf(value.getValue());
-            value.setValue(modes.get((index + 1) % modes.size()));
-        } else if (setting instanceof NumberSetting) {
-            NumberSetting value = (NumberSetting) setting;
+            return;
+        }
 
-            double direction = mouseX < settingsX + 95 ? -1.0 : 1.0;
+        if (setting instanceof ModeSetting) {
+            ModeSetting mode = (ModeSetting) setting;
+            List<String> modes = mode.getModes();
 
-            value.setValue(
-                    value.getValue() + value.getStep() * direction
-            );
+            if (modes.isEmpty()) {
+                return;
+            }
+
+            int index = modes.indexOf(mode.getValue());
+            index = (index + 1) % modes.size();
+            mode.setValue(modes.get(index));
+            return;
+        }
+
+        if (setting instanceof NumberSetting) {
+            NumberSetting number = (NumberSetting) setting;
+
+            if (mouseX >= settingsX && mouseX <= settingsX + 24) {
+                number.setValue(
+                        number.getValue() - number.getStep()
+                );
+            } else if (mouseX >= settingsX + 103
+                    && mouseX <= settingsX + 127) {
+                number.setValue(
+                        number.getValue() + number.getStep()
+                );
+            }
         }
     }
 
@@ -372,11 +410,11 @@ public final class ClickGuiScreen extends GuiScreen {
     @Override
     protected void keyTyped(char typedChar, int keyCode)
             throws IOException {
-
         if (capturingGuiKey) {
             if (keyCode != Keyboard.KEY_ESCAPE) {
                 ClientCore.get().setGuiKey(keyCode);
             }
+
             capturingGuiKey = false;
             return;
         }
@@ -385,8 +423,10 @@ public final class ClickGuiScreen extends GuiScreen {
             if (selectedModule != null && keyCode != Keyboard.KEY_ESCAPE) {
                 ClientCore.get().getKeybindManager()
                         .setModuleKey(selectedModule, keyCode);
+
                 ClientCore.get().saveConfig();
             }
+
             capturingModuleKey = false;
             return;
         }
