@@ -36,6 +36,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Awaiting implementation", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Auto Gapple", "Health-triggered golden apple use", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "AutoHeal", "Emergency splash healing and golden apple use", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Bow Aimbot", "Projectile-aware bow aiming", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Anti Fireball", "Incoming fireball interception", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "More KB", "Inbound velocity scaling", ModuleSource.A);
@@ -364,6 +365,9 @@ public final class ModuleCatalogue {
         }
         if (category == ModuleCategory.COMBAT && "Auto Gapple".equals(name) && source == ModuleSource.A) {
             manager.register(new AutoGappleModule(source)); return;
+        }
+        if (category == ModuleCategory.COMBAT && "AutoHeal".equals(name) && source == ModuleSource.S) {
+            manager.register(new AutoHealModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "Anti Fireball".equals(name) && source == ModuleSource.A) {
             manager.register(new AntiFireballModule(source)); return;
