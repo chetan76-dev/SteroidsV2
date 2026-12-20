@@ -1,4 +1,3 @@
-```java
 package com.steroidsv2.client.gui;
 
 import com.steroidsv2.client.core.ClientCore;
@@ -19,7 +18,10 @@ public final class ClickGuiScreen extends GuiScreen {
     private static final int PANEL_LIGHT = 0xFF292932;
 
     private ModuleCategory selected = ModuleCategory.COMBAT;
-    private int panelX, panelY, panelWidth, panelHeight;
+    private int panelX;
+    private int panelY;
+    private int panelWidth;
+    private int panelHeight;
     private int scroll;
 
     @Override
@@ -56,13 +58,7 @@ public final class ClickGuiScreen extends GuiScreen {
                 DrawUtil.roundedRect(sideX - 5, sideY - 5, 112, 23, 5, 0x553F2222);
             }
 
-            fontRendererObj.drawString(
-                    category.getDisplayName(),
-                    sideX,
-                    sideY + 3,
-                    color
-            );
-
+            fontRendererObj.drawString(category.getDisplayName(), sideX, sideY + 3, color);
             sideY += 30;
         }
 
@@ -89,7 +85,6 @@ public final class ClickGuiScreen extends GuiScreen {
 
         int visible = Math.max(1, (listBottom - listTop) / 29);
         int maxScroll = Math.max(0, entries.size() - visible);
-
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         int end = Math.min(entries.size(), scroll + visible);
@@ -185,7 +180,6 @@ public final class ClickGuiScreen extends GuiScreen {
 
         int visible = Math.max(1, (listBottom - listTop) / 29);
         int maxScroll = Math.max(0, entries.size() - visible);
-
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         int index = scroll + (mouseY - listTop) / 29;
@@ -233,4 +227,3 @@ public final class ClickGuiScreen extends GuiScreen {
         return false;
     }
 }
-```
