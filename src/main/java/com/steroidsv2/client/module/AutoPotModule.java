@@ -19,7 +19,16 @@ public final class AutoPotModule extends ClientModule {
                 ModuleCategory.PLAYER, source);
     }
 
-    @Override public void onDisable() { restore(); }
+    @Override public void onDisable() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (usingPotion) {
+            if (mc.thePlayer != null && previousSlot >= 0) {
+                mc.thePlayer.inventory.currentItem = previousSlot;
+            }
+            previousSlot = -1;
+            usingPotion = false;
+        }
+    }
 
     @Override
     public void onClientTick() {

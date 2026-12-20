@@ -16,7 +16,16 @@ public final class AutoGappleModule extends ClientModule {
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onDisable() { restore(); }
+    @Override public void onDisable() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (usingApple) {
+            if (mc.thePlayer != null && previousSlot >= 0) {
+                mc.thePlayer.inventory.currentItem = previousSlot;
+            }
+            previousSlot = -1;
+            usingApple = false;
+        }
+    }
 
     @Override
     public void onClientTick() {
