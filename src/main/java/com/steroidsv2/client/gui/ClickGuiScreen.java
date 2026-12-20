@@ -17,7 +17,9 @@ import java.io.IOException;
 import java.util.List;
 
 public final class ClickGuiScreen extends GuiScreen {
-    private static final int RED = 0xFFE34242;
+    private static int RED = 0xFFE34242;
+
+    public static void setAccentColor(int color) { RED = color; }
     private static final int PANEL = 0xF21B1B22;
     private static final int PANEL_LIGHT = 0xFF292932;
 
