@@ -74,7 +74,6 @@ public final class ModuleCatalogue {
             {"Ghost Hand","S"}
         };
         addPairs(manager, ModuleCategory.WORLD, world);
-        manager.register(new ClutchModule(ModuleSource.S));
         manager.register(new SilentLavaModule());
         manager.register(new PlacerModule());
 
@@ -119,6 +118,8 @@ public final class ModuleCatalogue {
             } else if (category == ModuleCategory.MOVEMENT && "Keep Sprint".equals(entry[0])
                     && source == ModuleSource.S) {
                 manager.register(new KeepSprintModule(source));
+            } else if (category == ModuleCategory.WORLD && "Clutch".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new ClutchModule(source));
             } else if (category == ModuleCategory.WORLD && "Fast Place".equals(entry[0])) {
                 manager.register(new FastPlaceModule(source));
             } else if (category == ModuleCategory.FUN && "Auto Jump and Run".equals(entry[0]) && source == ModuleSource.A) {
