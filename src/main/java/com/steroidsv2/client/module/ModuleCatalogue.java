@@ -212,6 +212,10 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
+        if (category == ModuleCategory.COMBAT && "AutoRod".equals(name)
+                && (source == ModuleSource.S || source == ModuleSource.A)) {
+            manager.register(new AutoRodModule(source)); return;
+        }
         if (category == ModuleCategory.PLAYER && "Auto Ender Pearl".equals(name) && source == ModuleSource.A) {
             manager.register(new AutoEnderPearlModule(source)); return;
         }
