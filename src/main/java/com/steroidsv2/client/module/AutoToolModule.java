@@ -1,0 +1,61 @@
+package com.steroidsv2.client.module;
+
+import com.steroidsv2.client.setting.BooleanSetting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.block.Block;
+import org.lwjgl.input.Mouse;
+
+public final class AutoToolModule extends ClientModule {
+    private final BooleanSetting restoreSlot = addSetting(
+            new BooleanSetting("Restore previous slot", true));
+    private int previousSlot = -1;
+    private int selectedSlot = -1;
+
+    public AutoToolModule(ModuleSource source) {
+        super("Auto Tool", "Selects the strongest hotbar tool for the block being mined.",
+                ModuleCategory.PLAYER, source);
+    }
+
+    @Override public void onDisable() { restore(); }
+
+    @Override
+    public void onClientTick() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
+                || !Mouse.isButtonDown(0) || mc.objectMouseOver == null
+                || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
+            restore();
+            return;
+        }
+        Block block = mc.theWorld.getBlockState(mc.objectMouseOver.getBlockPos()).getBlock();
+        int bestSlot = mc.thePlayer.inventory.currentItem;
+        float bestStrength = -1.0F;
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
+            if (stack == null) continue;
+            float strength = stack.getStrVsBlock(block);
+            if (strength > bestStrength) {
+                bestStrength = strength;
+                bestSlot = slot;
+            }
+        }
+        if (bestSlot != mc.thePlayer.inventory.currentItem) {
+            if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
+            selectedSlot = bestSlot;
+            mc.thePlayer.inventory.currentItem = bestSlot;
+        }
+    }
+
+    private void restore() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (selectedSlot >= 0 && mc.thePlayer != null && restoreSlot.getValue()) {
+            if (mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
+                mc.thePlayer.inventory.currentItem = previousSlot;
+            }
+        }
+        selectedSlot = -1;
+        previousSlot = -1;
+    }
+}
