@@ -28,23 +28,14 @@ public final class HitboxesModule extends ClientModule {
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
-            if (target == mc.thePlayer || target.isDead) continue;
-
-            Double previous = applied.get(target);
-            if (previous != null && previous.doubleValue() > 0.0) {
-                target.setEntityBoundingBox(target.getEntityBoundingBox().expand(
-                        -previous.doubleValue(), -previous.doubleValue(), -previous.doubleValue()));
-            }
+            if (target == mc.thePlayer || target.isDead || applied.containsKey(target)) continue;
 
             if (amount > 0.0) {
                 target.setEntityBoundingBox(target.getEntityBoundingBox().expand(amount, amount, amount));
                 applied.put(target, amount);
-            } else {
-                applied.remove(target);
             }
         }
 
-        // Remove entities which have left the world without retaining references.
         applied.keySet().retainAll(mc.theWorld.playerEntities);
     }
 
