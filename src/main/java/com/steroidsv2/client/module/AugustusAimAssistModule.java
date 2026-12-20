@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
-import org.lwjgl.input.Mouse;
 
 public final class AugustusAimAssistModule extends ClientModule {
     private final NumberSetting range = addSetting(
@@ -35,7 +34,7 @@ public final class AugustusAimAssistModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
-        if (requireClick.getValue() && !Mouse.isButtonDown(0)) return;
+        if (requireClick.getValue() && !mc.gameSettings.keyBindAttack.isKeyDown()) return;
         if (diggingCheck.getValue() && mc.objectMouseOver != null
                 && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) return;
 

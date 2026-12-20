@@ -71,8 +71,7 @@ public final class AutoClickerModule extends ClientModule {
         }
 
         int attackKey = mc.gameSettings.keyBindAttack.getKeyCode();
-        int mouseButton = attackKey == -99 ? 1 : 0;
-        if (!Mouse.isButtonDown(mouseButton)) {
+        if (!mc.gameSettings.keyBindAttack.isKeyDown()) {
             resetTiming();
             return;
         }

@@ -43,8 +43,7 @@ public final class AugustusAutoClickerModule extends ClientModule {
             return;
         }
         int key = mc.gameSettings.keyBindAttack.getKeyCode();
-        int mouse = key == -99 ? 1 : 0;
-        if (!Mouse.isButtonDown(mouse)) {
+        if (!mc.gameSettings.keyBindAttack.isKeyDown()) {
             nextClickNanos = 0L;
             return;
         }
