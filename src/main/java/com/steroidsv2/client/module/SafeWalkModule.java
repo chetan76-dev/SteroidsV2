@@ -14,8 +14,11 @@ public final class SafeWalkModule extends ClientModule {
     }
 
     public SafeWalkModule(String name, ModuleSource source) {
-        super(name, "Automatically sneaks near unsupported edges.",
-                ModuleCategory.MOVEMENT, source);
+        this(name, ModuleCategory.MOVEMENT, source);
+    }
+
+    public SafeWalkModule(String name, ModuleCategory category, ModuleSource source) {
+        super(name, "Automatically sneaks near unsupported edges.", category, source);
     }
 
     @Override public void onDisable() {

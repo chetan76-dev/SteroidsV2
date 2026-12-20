@@ -119,7 +119,7 @@ public final class ModuleCatalogue {
                     && source == ModuleSource.S) {
                 manager.register(new KeepSprintModule(source));
             } else if (category == ModuleCategory.WORLD && "AutoEagle".equals(entry[0]) && source == ModuleSource.A) {
-                manager.register(new SafeWalkModule("AutoEagle", source));
+                manager.register(new SafeWalkModule("AutoEagle", ModuleCategory.WORLD, source));
             } else if (category == ModuleCategory.WORLD && "AutoWater".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new ClutchModule("AutoWater", source));
             } else if (category == ModuleCategory.WORLD && "Bridge Assist".equals(entry[0]) && source == ModuleSource.S) {
