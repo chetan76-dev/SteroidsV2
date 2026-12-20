@@ -12,6 +12,8 @@ import com.steroidsv2.client.setting.Setting;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
 public final class ConfigManager {
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -80,6 +82,35 @@ public final class ConfigManager {
                 } catch (Exception ignored) { }
             }
         }
+    }
+
+    public void saveProfile(String name) {
+        if (configFile == null) return;
+        File profile = getProfileFile(name);
+        if (profile == null) return;
+        save();
+        try {
+            Files.copy(configFile.toPath(), profile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) {
+            System.err.println("[SteroidsV2] Could not save profile: " + e.getMessage());
+        }
+    }
+
+    public void loadProfile(String name) {
+        if (configFile == null) return;
+        File profile = getProfileFile(name);
+        if (profile == null || !profile.isFile()) return;
+        File previous = configFile;
+        configFile = profile;
+        load();
+        configFile = previous;
+    }
+
+    private File getProfileFile(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_-]{1,24}")) return null;
+        File folder = new File(configFile.getParentFile(), "profiles");
+        if (!folder.exists() && !folder.mkdirs()) return null;
+        return new File(folder, name + ".json");
     }
 
     public void load() {
