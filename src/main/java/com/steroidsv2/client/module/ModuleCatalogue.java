@@ -267,6 +267,8 @@ public final class ModuleCatalogue {
                 manager.register(new StepModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Auto Jump".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoJumpModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Fast Accel".equals(entry[0]) && source == ModuleSource.S) {
+                manager.register(new FastAccelModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Strafe".equals(entry[0])) {
                 manager.register(new StrafeModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Jesus".equals(entry[0]) && source == ModuleSource.A) {
