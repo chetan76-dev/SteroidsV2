@@ -6,7 +6,11 @@ import net.minecraft.item.ItemStack;
 
 public final class ClutchModule extends ClientModule {
     public ClutchModule(ModuleSource source) {
-        super("Clutch", "Uses a water bucket from the hotbar when its action bind is pressed.",
+        this("Clutch", source);
+    }
+
+    public ClutchModule(String name, ModuleSource source) {
+        super(name, "Uses a water bucket from the hotbar when its action bind is pressed.",
                 ModuleCategory.WORLD, source);
         setBindType(ModuleBindType.ACTION);
     }
