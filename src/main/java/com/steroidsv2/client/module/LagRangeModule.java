@@ -22,6 +22,7 @@ public final class LagRangeModule extends ClientModule {
     private final NumberSetting delay = addSetting(
             new NumberSetting("Delay (ms)", 80.0, 10.0, 300.0, 10.0));
     private volatile Set<Integer> targetIds = Collections.emptySet();
+    private volatile long cachedDelayMillis;
 
     public LagRangeModule(ModuleSource source) {
         super("Lag Range", "Delays nearby player updates inside a configurable range window.",
@@ -45,6 +46,7 @@ public final class LagRangeModule extends ClientModule {
             targetIds = Collections.emptySet();
             return;
         }
+        cachedDelayMillis = delay.getValue().longValue();
         Set<Integer> ids = new HashSet<Integer>();
         double min = minimum.getValue();
         double max = Math.max(min, maximum.getValue());
@@ -65,7 +67,7 @@ public final class LagRangeModule extends ClientModule {
                 && !(event.packet instanceof S18PacketEntityTeleport)) return;
         int entityId = PacketEntityId.get(event.packet);
         if (entityId >= 0 && targetIds.contains(entityId)) {
-            event.setDelayMillis(delay.getValue().longValue());
+            event.setDelayMillis(cachedDelayMillis);
         }
     }
 }

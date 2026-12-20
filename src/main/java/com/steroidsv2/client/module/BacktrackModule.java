@@ -20,6 +20,7 @@ public final class BacktrackModule extends ClientModule {
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 6.0, 2.0, 10.0, 0.25));
     private volatile Set<Integer> targetIds = Collections.emptySet();
+    private volatile long cachedDelayMillis;
 
     public BacktrackModule(ModuleSource source) {
         super("Backtrack", "Delays nearby player position updates to retain recent positions.",
@@ -43,6 +44,7 @@ public final class BacktrackModule extends ClientModule {
             targetIds = Collections.emptySet();
             return;
         }
+        cachedDelayMillis = delay.getValue().longValue();
         Set<Integer> ids = new HashSet<Integer>();
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
@@ -62,7 +64,7 @@ public final class BacktrackModule extends ClientModule {
                 && !(event.packet instanceof S18PacketEntityTeleport)) return;
         int entityId = PacketEntityId.get(event.packet);
         if (entityId >= 0 && targetIds.contains(entityId)) {
-            event.setDelayMillis(delay.getValue().longValue());
+            event.setDelayMillis(cachedDelayMillis);
         }
     }
 }
