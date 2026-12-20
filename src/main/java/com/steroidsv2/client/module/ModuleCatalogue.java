@@ -74,8 +74,8 @@ public final class ModuleCatalogue {
             {"Ghost Hand","S"}
         };
         addPairs(manager, ModuleCategory.WORLD, world);
-        addAction(manager, ModuleCategory.WORLD, "SilentLava", ModuleSource.CUSTOM);
-        addAction(manager, ModuleCategory.WORLD, "Placer", ModuleSource.CUSTOM);
+        manager.register(new SilentLavaModule());
+        manager.register(new PlacerModule());
 
         String[][] player = {
             {"Auto Eat","A"},{"Auto Ender Pearl","A"},{"Auto Respawn","A"},
