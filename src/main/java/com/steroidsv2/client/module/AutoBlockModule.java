@@ -11,7 +11,7 @@ import org.lwjgl.input.Mouse;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Slinky-style sword blocking with configurable activation conditions. */
+/** Slinky-inspired sword blocking for the Forge 1.8.9 client. */
 public final class AutoBlockModule extends ClientModule {
     private final NumberSetting maxHoldTime = addSetting(
             new NumberSetting("Maximum hold duration", 5.0, 1.0, 10.0, 1.0));
@@ -33,14 +33,11 @@ public final class AutoBlockModule extends ClientModule {
             new BooleanSetting("Only within range", false));
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 3.1, 2.0, 6.0, 0.1));
-    private final BooleanSetting preventAttackDelay = addSetting(
-            new BooleanSetting("Prevent delaying attacks", true));
-    private final BooleanSetting reblock = addSetting(
-            new BooleanSetting("Block again immediately", false));
 
     private long blockStarted;
     private long pauseUntil;
-    private boolean blocking;\n    private boolean fakeBlockActive;
+    private boolean blocking;
+    private boolean fakeBlockActive;
 
     public AutoBlockModule(ModuleSource source) {
         super("Auto Block", "Automatically blocks with a sword during combat.",
@@ -49,7 +46,7 @@ public final class AutoBlockModule extends ClientModule {
 
     @Override
     public void onDisable() {
-        setUseKey(false);
+        releaseBlock();
         blocking = false;
         blockStarted = 0L;
         pauseUntil = 0L;
@@ -59,14 +56,14 @@ public final class AutoBlockModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            setUseKey(false);
+            releaseBlock();
             blocking = false;
             return;
         }
 
         ItemStack held = mc.thePlayer.getHeldItem();
         if (held == null || !(held.getItem() instanceof ItemSword)) {
-            setUseKey(false);
+            releaseBlock();
             blocking = false;
             return;
         }
@@ -74,40 +71,65 @@ public final class AutoBlockModule extends ClientModule {
         EntityPlayer target = mc.objectMouseOver != null
                 && mc.objectMouseOver.entityHit instanceof EntityPlayer
                 ? (EntityPlayer) mc.objectMouseOver.entityHit : null;
-        boolean inRange = target != null && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
+        boolean inRange = target != null
+                && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
         boolean conditions = (!requireLeftMouse.getValue() || Mouse.isButtonDown(0))
                 && (!requireRightMouse.getValue() || Mouse.isButtonDown(1))
-                && (!requireDamage.getValue() || (mc.thePlayer.hurtTime > 0 && mc.thePlayer.hurtTime <= maxHurtTime.getValue()))
-                && (!fakeAnimationRange.getValue() || inRange);
+                && (!requireDamage.getValue()
+                    || (mc.thePlayer.hurtTime > 0
+                        && mc.thePlayer.hurtTime <= maxHurtTime.getValue()));
 
         long now = System.nanoTime();
         if (now < pauseUntil) {
-            setUseKey(false);
+            releaseBlock();
             blocking = false;
             return;
         }
 
-        if (conditions && inRange) {
-            if (!blocking) {
-                blockStarted = now;
-                blocking = true;
-            }
-            long heldMs = (now - blockStarted) / 1_000_000L;
-            if (heldMs >= maxHoldTime.getValue() * 50.0) {
-                if (ThreadLocalRandom.current().nextDouble(100.0) < lagChance.getValue()) {
-                    pauseUntil = now + (long) (lagDuration.getValue() * 50_000_000.0);
-                    setUseKey(false);
-                    blocking = false;
-                    return;
-                }
-                blockStarted = now;
-            }
-            setUseKey(true);
-        } else {
-            setUseKey(false);
+        if (!conditions || !inRange) {
+            releaseBlock();
             blocking = false;
-            if (reblock.getValue() && conditions && inRange) setUseKey(true);
+            return;
         }
+
+        if (!blocking) {
+            blockStarted = now;
+            blocking = true;
+        }
+
+        long heldMs = (now - blockStarted) / 1_000_000L;
+        if (heldMs >= maxHoldTime.getValue() * 50.0) {
+            if (ThreadLocalRandom.current().nextDouble(100.0) < lagChance.getValue()) {
+                pauseUntil = now + (long) (lagDuration.getValue() * 50_000_000.0);
+                releaseBlock();
+                blocking = false;
+                return;
+            }
+            blockStarted = now;
+        }
+
+        if (fakeBlockAnimation.getValue()
+                && (!fakeAnimationRange.getValue() || inRange)) {
+            mc.thePlayer.setItemInUse(held, 72000);
+            fakeBlockActive = true;
+            setUseKey(false);
+        } else {
+            releaseFakeAnimation();
+            setUseKey(true);
+        }
+    }
+
+    private void releaseBlock() {
+        setUseKey(false);
+        releaseFakeAnimation();
+    }
+
+    private void releaseFakeAnimation() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (fakeBlockActive && mc.thePlayer != null) {
+            mc.thePlayer.clearItemInUse();
+        }
+        fakeBlockActive = false;
     }
 
     private void setUseKey(boolean down) {
