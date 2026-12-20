@@ -132,6 +132,8 @@ public final class ModuleCatalogue {
                 manager.register(new ClutchModule(source));
             } else if (category == ModuleCategory.WORLD && "Fast Place".equals(entry[0])) {
                 manager.register(new FastPlaceModule(source));
+            } else if (category == ModuleCategory.FUN && "Murderer Finder".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new MurdererFinderModule(source));
             } else if (category == ModuleCategory.FUN && "Kill Message".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new KillMessageModule(source));
             } else if (category == ModuleCategory.FUN && "Kill Effects".equals(entry[0]) && source == ModuleSource.A) {
