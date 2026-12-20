@@ -80,7 +80,7 @@ public final class VelocityModule extends ClientModule {
         handledHurtWindow = true;
         hurtTicks = 0;
 
-        if (requireForward.getValue() && !mc.thePlayer.movementInput.moveForwardIsKeyDown()) return;
+        if (requireForward.getValue() && !mc.gameSettings.keyBindForward.isKeyDown()) return;
         if (requireMouse.getValue() && !Mouse.isButtonDown(0)) return;
         if (requireWeapon.getValue() && !isHoldingWeapon(mc.thePlayer.getHeldItem())) return;
         if (requireTarget.getValue()) {
