@@ -1,19 +1,18 @@
 package com.steroidsv2.client.module;
 
-import com.steroidsv2.client.network.PacketEvent;
 import com.steroidsv2.client.network.PacketEntityId;
+import com.steroidsv2.client.network.PacketEvent;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.play.server.S14PacketEntity;
 import net.minecraft.network.play.server.S18PacketEntityTeleport;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class LagRangeModule extends ClientModule {
     private final NumberSetting minimum = addSetting(
@@ -22,6 +21,7 @@ public final class LagRangeModule extends ClientModule {
             new NumberSetting("Maximum range", 6.0, 1.0, 12.0, 0.25));
     private final NumberSetting delay = addSetting(
             new NumberSetting("Delay (ms)", 80.0, 10.0, 300.0, 10.0));
+    private volatile Set<Integer> targetIds = Collections.emptySet();
 
     public LagRangeModule(ModuleSource source) {
         super("Lag Range", "Delays nearby player updates inside a configurable range window.",
@@ -46,12 +46,14 @@ public final class LagRangeModule extends ClientModule {
             return;
         }
         Set<Integer> ids = new HashSet<Integer>();
+        double min = minimum.getValue();
+        double max = Math.max(min, maximum.getValue());
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
             if (target == mc.thePlayer || target.isDead) continue;
             double distance = mc.thePlayer.getDistanceToEntity(target);
-            if (distance >= minimum.getValue() && distance <= maximum.getValue()) ids.add(target.getEntityId());
+            if (distance >= min && distance <= max) ids.add(target.getEntityId());
         }
         targetIds = ids;
     }
@@ -59,13 +61,11 @@ public final class LagRangeModule extends ClientModule {
     @SubscribeEvent
     public void onPacket(PacketEvent event) {
         if (event.direction != PacketEvent.Direction.INBOUND) return;
-        int entityId = -1;
-        if (event.packet instanceof S14PacketEntity) {
-            entityId = PacketEntityId.get(event.packet);
-        } else if (event.packet instanceof S18PacketEntityTeleport) {
-            entityId = PacketEntityId.get(event.packet);
+        if (!(event.packet instanceof S14PacketEntity)
+                && !(event.packet instanceof S18PacketEntityTeleport)) return;
+        int entityId = PacketEntityId.get(event.packet);
+        if (entityId >= 0 && targetIds.contains(entityId)) {
+            event.setDelayMillis(delay.getValue().longValue());
         }
-        if (entityId < 0) return;
-        if (targetIds.contains(entityId)) event.setDelayMillis(delay.getValue().longValue());
     }
 }
