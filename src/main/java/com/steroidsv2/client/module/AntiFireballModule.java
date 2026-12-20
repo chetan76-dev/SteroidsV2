@@ -1,34 +1,41 @@
 package com.steroidsv2.client.module;
 
+import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.util.MovingObjectPosition;
+import org.lwjgl.input.Mouse;
 
 public final class AntiFireballModule extends ClientModule {
     private final NumberSetting range = addSetting(
-            new NumberSetting("Range", 4.0, 1.0, 6.0, 0.25));
-    private final NumberSetting cooldown = addSetting(
-            new NumberSetting("Attack cooldown (ticks)", 4.0, 1.0, 20.0, 1.0));
-    private int ticks;
+            new NumberSetting("Range", 5.0, 1.0, 8.0, 0.25));
+    private final NumberSetting delay = addSetting(
+            new NumberSetting("Delay (ticks)", 2.0, 0.0, 10.0, 1.0));
+    private final BooleanSetting requireClick = addSetting(
+            new BooleanSetting("Require left click", false));
+    private int cooldown;
 
     public AntiFireballModule(ModuleSource source) {
-        super("Anti Fireball", "Automatically attacks a fireball directly under your crosshair.",
+        super("Anti Fireball", "Automatically hits fireballs aimed at you.",
                 ModuleCategory.COMBAT, source);
     }
+
+    @Override public void onEnable() { cooldown = 0; }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
-        if (ticks > 0) ticks--;
-        if (ticks > 0 || mc.objectMouseOver == null
-                || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY) return;
-        if (!(mc.objectMouseOver.entityHit instanceof EntityFireball)) return;
+        if (cooldown > 0) cooldown--;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
+                || mc.objectMouseOver == null
+                || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
+                || !(mc.objectMouseOver.entityHit instanceof EntityFireball)
+                || cooldown > 0 || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
         EntityFireball fireball = (EntityFireball) mc.objectMouseOver.entityHit;
         if (mc.thePlayer.getDistanceToEntity(fireball) > range.getValue()) return;
         mc.playerController.attackEntity(mc.thePlayer, fireball);
         mc.thePlayer.swingItem();
-        ticks = cooldown.getValue().intValue();
+        cooldown = delay.getValue().intValue();
     }
 }

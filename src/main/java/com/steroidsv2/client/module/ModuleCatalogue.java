@@ -256,6 +256,9 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Knockback Displace".equals(name) && source == ModuleSource.S) {
             manager.register(new KnockbackDisplaceModule(source)); return;
         }
+        if (category == ModuleCategory.COMBAT && "Anti Fireball".equals(name) && source == ModuleSource.A) {
+            manager.register(new AntiFireballModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "More KB".equals(name) && source == ModuleSource.A) {
             manager.register(new MoreKBModule(source)); return;
         }
