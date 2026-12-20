@@ -29,6 +29,8 @@ public final class AutoRodModule extends ClientModule {
             new NumberSetting("Retract delay (ticks)", 8.0, 2.0, 20.0, 1.0));
     private final NumberSetting cooldown = addSetting(
             new NumberSetting("Cooldown (ms)", 250.0, 0.0, 1500.0, 25.0));
+    private final NumberSetting targetRange = addSetting(
+            new NumberSetting("Target range", 6.0, 1.0, 8.0, 0.25));
 
     private enum State { IDLE, WAIT_RETRACT }
     private State state = State.IDLE;
@@ -81,7 +83,9 @@ public final class AutoRodModule extends ClientModule {
         }
 
         if (state == State.WAIT_RETRACT) {
-            if (mc.thePlayer.getEntityId() != playerEntityId) {
+            if (mc.thePlayer.getEntityId() != playerEntityId
+                    || mc.thePlayer.inventory.currentItem != selectedSlot) {
+                // A manual slot change takes priority over the automation.
                 resetCycle();
                 return;
             }
@@ -149,7 +153,7 @@ public final class AutoRodModule extends ClientModule {
         EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
         return target != mc.thePlayer && target.isEntityAlive()
                 && !TargetFilters.isFriend(target.getName())
-                && mc.thePlayer.getDistanceToEntity(target) <= 6.0F;
+                && mc.thePlayer.getDistanceToEntity(target) <= targetRange.getValue().floatValue();
     }
 
     private int findUsableSlot(EntityPlayerSP player) {
