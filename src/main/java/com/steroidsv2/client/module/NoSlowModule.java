@@ -31,11 +31,7 @@ public final class NoSlowModule extends ClientModule {
         }
         // 1.8 applies a 0.2 multiplier after InputUpdateEvent is posted.
         // Pre-compensate here so the later vanilla multiplier restores input.
-        event.movementInput.moveForward = clamp(event.getMovementInput().moveForward * 5.0F);
-        event.getMovementInput().moveStrafe = clamp(event.getMovementInput().moveStrafe * 5.0F);
-    }
-
-    private static float clamp(float value) {
-        return Math.max(-1.0F, Math.min(1.0F, value));
+        event.movementInput.moveForward *= 5.0F;
+        event.movementInput.moveStrafe *= 5.0F;
     }
 }
