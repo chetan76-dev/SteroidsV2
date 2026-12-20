@@ -61,7 +61,7 @@ public final class ModuleCatalogue {
             {"Trajectories","A"},{"Block ESP","S"},{"Block ESP","A"},{"Chest ESP","S"},
             {"GUI","S"},{"Item ESP","S"},{"Item ESP","A"},{"Name Tags","S"},
             {"Name Tags","A"},{"Notifications","S"},{"Notifications","A"},{"FullBright","A"},
-            {"Crosshair","A"},{"Keystrokes","A"},{"Coordinates","A"},{"ArrayList","A"},
+            {"Crosshair","A"},{"Keystrokes","A"},{"Coordinates","A"},{"ArrayList","A"},{"Ping","A"},
             {"Scoreboard","A"},{"Tab List","A"},{"Ambiance","A"},{"Anti Blind","A"},
             {"Anti Debuff","S"},{"Indicators","S"}
         };
@@ -125,6 +125,10 @@ public final class ModuleCatalogue {
                 manager.register(new ArrayListModule(source));
             } else if (category == ModuleCategory.RENDER && "Crosshair".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new CrosshairModule(source));
+            } else if (category == ModuleCategory.RENDER && "Keystrokes".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new KeystrokesModule(source));
+            } else if (category == ModuleCategory.RENDER && "Ping".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new PingModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
