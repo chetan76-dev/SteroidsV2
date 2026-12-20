@@ -27,7 +27,14 @@ public final class AutoWeaponModule extends ClientModule {
             restore();
             return;
         }
+        if (selectedSlot >= 0 && mc.thePlayer.inventory.currentItem != selectedSlot) {
+            // The user changed slots manually; relinquish control immediately.
+            selectedSlot = -1;
+            previousSlot = -1;
+            return;
+        }
         EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
+        if (target.isDead || target.getHealth() <= 0.0F) { restore(); return; }
         if ((TargetFilters.ignoreInvisible && target.isInvisible())
                 || TargetFilters.isFriend(target.getName())) { restore(); return; }
         if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) { restore(); return; }
