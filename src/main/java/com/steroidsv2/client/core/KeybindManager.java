@@ -3,15 +3,18 @@ package com.steroidsv2.client.core;
 
 import com.steroidsv2.client.module.ClientModule;
 import com.steroidsv2.client.module.ModuleManager;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
+
 import org.lwjgl.input.Keyboard;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public final class KeybindManager {
+
     private final ModuleManager modules;
 
     private final Map<ClientModule, KeyBinding> bindings =
@@ -78,6 +81,7 @@ public final class KeybindManager {
         module.setKeyCode(keyCode);
 
         KeyBinding binding = bindings.get(module);
+
         if (binding != null) {
             binding.setKeyCode(keyCode);
             KeyBinding.resetKeyBindingArrayAndHash();
@@ -87,9 +91,19 @@ public final class KeybindManager {
     public boolean poll() {
         boolean changed = false;
 
-        for (Map.Entry<ClientModule, KeyBinding> entry : bindings.entrySet()) {
-            while (entry.getValue().isPressed()) {
-                entry.getKey().toggle();
+        for (Map.Entry<ClientModule, KeyBinding> entry
+                : bindings.entrySet()) {
+
+            ClientModule module = entry.getKey();
+            KeyBinding binding = entry.getValue();
+
+            while (binding.isPressed()) {
+                if (module.isActionModule()) {
+                    module.onAction();
+                } else {
+                    module.toggle();
+                }
+
                 changed = true;
             }
         }
