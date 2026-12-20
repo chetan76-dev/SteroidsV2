@@ -40,6 +40,7 @@ public final class BridgeAssistModule extends ClientModule {
             mc.thePlayer.inventory.currentItem = slot;
             return;
         }
+        restore();
     }
 
     private void restore() {
