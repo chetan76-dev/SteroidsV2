@@ -9,6 +9,8 @@ public final class AutoGappleModule extends ClientModule {
     private final NumberSetting health = addSetting(
             new NumberSetting("Eat below health", 12.0, 1.0, 20.0, 1.0));
     private int previousSlot = -1;
+    private int selectedSlot = -1;
+    private int playerEntityId = -1;
     private boolean usingApple;
 
     public AutoGappleModule(ModuleSource source) {
@@ -17,14 +19,11 @@ public final class AutoGappleModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (usingApple) {
-            if (mc.thePlayer != null && previousSlot >= 0) {
-                mc.thePlayer.inventory.currentItem = previousSlot;
-            }
-            previousSlot = -1;
-            usingApple = false;
-        }
+        restore();
+        previousSlot = -1;
+        selectedSlot = -1;
+        playerEntityId = -1;
+        usingApple = false;
     }
 
     @Override
@@ -35,7 +34,13 @@ public final class AutoGappleModule extends ClientModule {
             return;
         }
         if (usingApple) {
-            if (!mc.thePlayer.isUsingItem()) restore();
+            // Respect manual hotbar changes instead of fighting the player.
+            if (mc.thePlayer.getEntityId() != playerEntityId
+                    || mc.thePlayer.inventory.currentItem != selectedSlot) {
+                clearCycle();
+            } else if (!mc.thePlayer.isUsingItem()) {
+                restore();
+            }
             return;
         }
         if (mc.thePlayer.getHealth() > health.getValue()
@@ -44,6 +49,8 @@ public final class AutoGappleModule extends ClientModule {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null || !(stack.getItem() instanceof ItemAppleGold)) continue;
             previousSlot = mc.thePlayer.inventory.currentItem;
+            selectedSlot = slot;
+            playerEntityId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
             usingApple = true;
             if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) restore();
@@ -54,9 +61,19 @@ public final class AutoGappleModule extends ClientModule {
     private void restore() {
         Minecraft mc = Minecraft.getMinecraft();
         if (usingApple && mc.thePlayer != null && !mc.thePlayer.isUsingItem()) {
-            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
-            previousSlot = -1;
-            usingApple = false;
+            if (mc.thePlayer.getEntityId() == playerEntityId
+                    && mc.thePlayer.inventory.currentItem == selectedSlot
+                    && previousSlot >= 0) {
+                mc.thePlayer.inventory.currentItem = previousSlot;
+            }
+            clearCycle();
         }
+    }
+
+    private void clearCycle() {
+        previousSlot = -1;
+        selectedSlot = -1;
+        playerEntityId = -1;
+        usingApple = false;
     }
 }
