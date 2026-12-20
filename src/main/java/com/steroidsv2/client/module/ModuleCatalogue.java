@@ -256,6 +256,9 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Knockback Displace".equals(name) && source == ModuleSource.S) {
             manager.register(new KnockbackDisplaceModule(source)); return;
         }
+        if (category == ModuleCategory.COMBAT && "Lag Range".equals(name)) {
+            manager.register(new LagRangeModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Backtrack".equals(name)) {
             manager.register(new BacktrackModule(source)); return;
         }
