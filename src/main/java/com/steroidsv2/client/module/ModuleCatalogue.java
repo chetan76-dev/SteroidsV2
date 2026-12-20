@@ -141,6 +141,8 @@ public final class ModuleCatalogue {
                 manager.register(new KeystrokesModule(source));
             } else if (category == ModuleCategory.RENDER && "Ping".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new PingModule(source));
+            } else if (category == ModuleCategory.PLAYER && "Auto Pot".equals(entry[0])) {
+                manager.register(new AutoPotModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Armor".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoArmorModule(source));
             } else if (category == ModuleCategory.PLAYER && "Refill".equals(entry[0])) {
