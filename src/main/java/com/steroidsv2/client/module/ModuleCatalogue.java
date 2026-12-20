@@ -46,7 +46,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "AutoRod New", "Awaiting implementation", ModuleSource.CUSTOM);
 
         String[][] movement = {
-            {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},
+            {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},{"Auto Jump","A"},
             {"Inv Walk","S"},{"GUI Move","A"},{"No Jump Delay","S"},{"No Jump Delay","A"},
             {"Null Move","S"},{"Sprint","S"},{"Sprint","A"},{"Instant Stop","S"},
             {"No Slow","S"},{"No Slow","A"},{"Safe Walk","S"},{"Safe Walk","A"},
@@ -213,6 +213,8 @@ public final class ModuleCatalogue {
                 manager.register(new SprintModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Step".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new StepModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Auto Jump".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new AutoJumpModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Strafe".equals(entry[0])) {
                 manager.register(new StrafeModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Jesus".equals(entry[0]) && source == ModuleSource.A) {
