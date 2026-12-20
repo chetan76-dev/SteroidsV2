@@ -37,6 +37,7 @@ public final class TimerRangeModule extends ClientModule {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
             if (target == mc.thePlayer || target.isDead || target.getHealth() <= 0.0F) continue;
+            if (TargetFilters.ignoreInvisible && target.isInvisible()) continue;
             if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) continue;
             if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
                     || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null)) continue;
