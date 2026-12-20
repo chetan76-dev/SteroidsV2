@@ -31,7 +31,7 @@ public final class BacktrackModule extends ClientModule {
         if (mc.thePlayer == null || mc.theWorld == null) return;
         int entityId = -1;
         if (event.packet instanceof S14PacketEntity) {
-            entityId = ((S14PacketEntity) event.packet).getEntityId();
+            entityId = ((S14PacketEntity) event.packet).getEntityID();
         } else if (event.packet instanceof S18PacketEntityTeleport) {
             entityId = ((S18PacketEntityTeleport) event.packet).getEntityId();
         }
