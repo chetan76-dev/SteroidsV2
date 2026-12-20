@@ -165,6 +165,8 @@ public final class ModuleCatalogue {
                 manager.register(new ParkourModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Fast Ladder".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastLadderModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Speed".equals(entry[0])) {
+                manager.register(new SpeedModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Sprint".equals(entry[0])) {
                 manager.register(new SprintModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Step".equals(entry[0]) && source == ModuleSource.A) {
