@@ -49,7 +49,7 @@ public final class BacktrackModule extends ClientModule {
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
-            if (target == mc.thePlayer || target.isDead) continue;
+            if (target == mc.thePlayer || target.isDead || TargetFilters.isFriend(target.getName())) continue;
             if (mc.thePlayer.getDistanceToEntity(target) <= range.getValue()) {
                 ids.add(target.getEntityId());
             }

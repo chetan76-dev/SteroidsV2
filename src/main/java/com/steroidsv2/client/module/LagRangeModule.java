@@ -53,7 +53,7 @@ public final class LagRangeModule extends ClientModule {
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
-            if (target == mc.thePlayer || target.isDead) continue;
+            if (target == mc.thePlayer || target.isDead || TargetFilters.isFriend(target.getName())) continue;
             double distance = mc.thePlayer.getDistanceToEntity(target);
             if (distance >= min && distance <= max) ids.add(target.getEntityId());
         }

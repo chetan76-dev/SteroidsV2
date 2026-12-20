@@ -96,7 +96,8 @@ public final class KnockbackDelayModule extends ClientModule {
                 && mc.objectMouseOver.entityHit instanceof EntityPlayer
                 && mc.objectMouseOver.entityHit != mc.thePlayer) {
             EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
-            validTarget = mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
+            validTarget = !TargetFilters.isFriend(target.getName())
+                    && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
         }
     }
 
