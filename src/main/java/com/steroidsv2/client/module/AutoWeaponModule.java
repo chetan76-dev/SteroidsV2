@@ -28,7 +28,8 @@ public final class AutoWeaponModule extends ClientModule {
             return;
         }
         EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
-        if (TargetFilters.ignoreInvisible && target.isInvisible()) { restore(); return; }
+        if ((TargetFilters.ignoreInvisible && target.isInvisible())
+                || TargetFilters.isFriend(target.getName())) { restore(); return; }
         if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) { restore(); return; }
         if (TargetFilters.ignoreBots && target instanceof net.minecraft.entity.player.EntityPlayer
                 && (mc.getNetHandler() == null || mc.getNetHandler().getPlayerInfo(
