@@ -11,7 +11,6 @@ import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
-import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -172,21 +171,34 @@ public final class VelocityModule extends ClientModule {
     }
 
     private boolean isLookingAtPlayer(Minecraft mc) {
-        if (mc.objectMouseOver == null
-                || !(mc.objectMouseOver.entityHit instanceof EntityPlayer)) return false;
-        EntityPlayer targetPlayer = (EntityPlayer) mc.objectMouseOver.entityHit;
-        if (targetPlayer == mc.thePlayer || !targetPlayer.isEntityAlive()
-                || TargetFilters.isFriend(targetPlayer.getName())) return false;
-        double dx = targetPlayer.posX - mc.thePlayer.posX;
-        double dz = targetPlayer.posZ - mc.thePlayer.posZ;
-        double dy = targetPlayer.posY + targetPlayer.getEyeHeight()
-                - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
-        double horizontal = Math.sqrt(dx * dx + dz * dz);
-        float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
-        float pitch = (float) (-Math.atan2(dy, horizontal) * 180.0 / Math.PI);
-        float yawDiff = Math.abs(MathHelper.wrapAngleTo180_float(yaw - mc.thePlayer.rotationYaw));
-        float pitchDiff = Math.abs(pitch - mc.thePlayer.rotationPitch);
-        return Math.sqrt(yawDiff * yawDiff + pitchDiff * pitchDiff) <= fov.getValue();
+        // Treat FOV as the full cone angle, rather than requiring the exact
+        // crosshair ray to hit an entity. This makes the setting useful for
+        // nearby targets inside the player's view while avoiding angle-wrap bugs.
+        double halfAngle = Math.toRadians(fov.getValue() * 0.5D);
+        double minimumDot = Math.cos(halfAngle);
+        net.minecraft.util.Vec3 look = mc.thePlayer.getLookVec();
+        double lookLength = Math.sqrt(look.xCoord * look.xCoord
+                + look.yCoord * look.yCoord + look.zCoord * look.zCoord);
+        if (lookLength < 1.0E-6D) return false;
+
+        for (Object object : mc.theWorld.playerEntities) {
+            if (!(object instanceof EntityPlayer)) continue;
+            EntityPlayer candidate = (EntityPlayer) object;
+            if (candidate == mc.thePlayer || !candidate.isEntityAlive()
+                    || TargetFilters.isFriend(candidate.getName())
+                    || mc.thePlayer.getDistanceToEntity(candidate) > 12.0D) continue;
+
+            double dx = candidate.posX - mc.thePlayer.posX;
+            double dy = candidate.posY + candidate.getEyeHeight()
+                    - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
+            double dz = candidate.posZ - mc.thePlayer.posZ;
+            double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (length < 1.0E-6D) continue;
+            double dot = (look.xCoord * dx + look.yCoord * dy + look.zCoord * dz)
+                    / (lookLength * length);
+            if (dot >= minimumDot) return true;
+        }
+        return false;
     }
 
     private boolean isWeapon(ItemStack stack) {
