@@ -12,13 +12,14 @@ public final class AutoToolModule extends ClientModule {
             new BooleanSetting("Restore previous slot", true));
     private int previousSlot = -1;
     private int selectedSlot = -1;
+    private boolean manualOverride;
 
     public AutoToolModule(ModuleSource source) {
         super("Auto Tool", "Selects the strongest hotbar tool for the block being mined.",
                 ModuleCategory.PLAYER, source);
     }
 
-    @Override public void onDisable() { restore(); }
+    @Override public void onDisable() { restore(); manualOverride = false; }
 
     @Override
     public void onClientTick() {
@@ -27,6 +28,15 @@ public final class AutoToolModule extends ClientModule {
                 || !Mouse.isButtonDown(0) || mc.objectMouseOver == null
                 || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
             restore();
+            manualOverride = false;
+            return;
+        }
+        if (manualOverride) return;
+        if (selectedSlot >= 0 && mc.thePlayer.inventory.currentItem != selectedSlot) {
+            // Respect the player's choice until this mining action ends.
+            selectedSlot = -1;
+            previousSlot = -1;
+            manualOverride = true;
             return;
         }
         Block block = mc.theWorld.getBlockState(mc.objectMouseOver.getBlockPos()).getBlock();
@@ -50,10 +60,9 @@ public final class AutoToolModule extends ClientModule {
 
     private void restore() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (selectedSlot >= 0 && mc.thePlayer != null && restoreSlot.getValue()) {
-            if (mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
-                mc.thePlayer.inventory.currentItem = previousSlot;
-            }
+        if (selectedSlot >= 0 && mc.thePlayer != null && restoreSlot.getValue()
+                && mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
+            mc.thePlayer.inventory.currentItem = previousSlot;
         }
         selectedSlot = -1;
         previousSlot = -1;
