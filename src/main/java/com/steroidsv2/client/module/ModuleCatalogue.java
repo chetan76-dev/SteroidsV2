@@ -78,7 +78,7 @@ public final class ModuleCatalogue {
         manager.register(new PlacerModule());
 
         String[][] player = {
-            {"Auto Eat","A"},{"Auto Ender Pearl","A"},{"Auto Respawn","A"},{"No Fall","A"},
+            {"Auto Eat","A"},{"Auto Ender Pearl","A"},{"Auto Respawn","A"},{"No Fall","A"},{"Auto Extinguish","A"},
             {"Refill","S"},{"Refill","A"},{"Inventory Manager","S"},{"Inventory Manager","A"},
             {"Auto Tool","S"},{"Auto Tool","A"},{"Fast Use","A"},{"No Screen Closing","A"},
             {"Auto Armor","A"},{"Auto Soup","S"},{"Auto Soup","A"},{"Auto Pot","S"},
