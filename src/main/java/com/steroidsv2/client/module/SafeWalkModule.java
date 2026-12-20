@@ -26,7 +26,8 @@ public final class SafeWalkModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
+        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (mc.currentScreen != null) { releaseIfNeeded(mc); return; }
         if (!mc.thePlayer.onGround || mc.thePlayer.isRiding()
                 || (!mc.gameSettings.keyBindForward.isKeyDown()
                 && !mc.gameSettings.keyBindBack.isKeyDown()
