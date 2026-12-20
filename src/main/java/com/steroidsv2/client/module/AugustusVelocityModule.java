@@ -7,7 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import java.util.Random;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class AugustusVelocityModule extends ClientModule {
     private final ModeSetting mode = addSetting(
@@ -18,34 +19,57 @@ public final class AugustusVelocityModule extends ClientModule {
             new NumberSetting("Vertical", 0.0, 0.0, 100.0, 1.0));
     private final NumberSetting chance = addSetting(
             new NumberSetting("Chance", 100.0, 0.0, 100.0, 1.0));
-    private final Random random = new Random();
+
+    private volatile int localEntityId = -1;
+    private volatile double cachedHorizontal;
+    private volatile double cachedVertical;
+    private volatile double cachedChance = 100.0D;
+    private volatile boolean cancelVelocity;
 
     public AugustusVelocityModule(ModuleSource source) {
         super("Velocity", "Augustus-style packet velocity reduction.",
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
-    @Override public void onDisable() { MinecraftForge.EVENT_BUS.unregister(this); }
+    @Override public void onEnable() {
+        localEntityId = -1;
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+    @Override public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
+        localEntityId = -1;
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+            localEntityId = -1;
+            return;
+        }
+        localEntityId = mc.thePlayer.getEntityId();
+        cachedHorizontal = horizontal.getValue() / 100.0D;
+        cachedVertical = vertical.getValue() / 100.0D;
+        cachedChance = chance.getValue();
+        cancelVelocity = "Cancel".equals(mode.getValue());
+    }
 
     @SubscribeEvent
     public void onPacket(PacketEvent event) {
         if (event.direction != PacketEvent.Direction.INBOUND
                 || !(event.packet instanceof S12PacketEntityVelocity)) return;
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null) return;
         S12PacketEntityVelocity packet = (S12PacketEntityVelocity) event.packet;
-        if (packet.getEntityID() != mc.thePlayer.getEntityId()
-                || random.nextDouble() * 100.0D > chance.getValue()) return;
-        if ("Cancel".equals(mode.getValue())) {
+        int playerId = localEntityId;
+        if (playerId < 0 || packet.getEntityID() != playerId
+                || ThreadLocalRandom.current().nextDouble(100.0D) >= cachedChance) return;
+        if (cancelVelocity) {
             event.setCanceled(true);
             return;
         }
-        double h = horizontal.getValue() / 100.0D;
-        double v = vertical.getValue() / 100.0D;
         event.setPacket(new S12PacketEntityVelocity(packet.getEntityID(),
-                packet.getMotionX() / 8000.0D * h,
-                packet.getMotionY() / 8000.0D * v,
-                packet.getMotionZ() / 8000.0D * h));
+                packet.getMotionX() / 8000.0D * cachedHorizontal,
+                packet.getMotionY() / 8000.0D * cachedVertical,
+                packet.getMotionZ() / 8000.0D * cachedHorizontal));
     }
 }
