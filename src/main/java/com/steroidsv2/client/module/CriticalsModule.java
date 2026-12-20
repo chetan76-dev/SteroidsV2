@@ -1,0 +1,41 @@
+package com.steroidsv2.client.module;
+
+import com.steroidsv2.client.setting.BooleanSetting;
+import com.steroidsv2.client.setting.NumberSetting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.network.play.client.C03PacketPlayer;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+public final class CriticalsModule extends ClientModule {
+    private final BooleanSetting onlyGround = addSetting(
+            new BooleanSetting("Only on ground", true));
+    private final BooleanSetting requireJump = addSetting(
+            new BooleanSetting("Require jump key", false));
+    private final NumberSetting offset = addSetting(
+            new NumberSetting("Packet offset", 0.0, 0.0, 0.1, 0.001));
+
+    public CriticalsModule(ModuleSource source) {
+        super("Criticals", "Sends a small airborne movement sequence before eligible attacks.",
+                ModuleCategory.COMBAT, source);
+    }
+
+    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
+    @Override public void onDisable() { MinecraftForge.EVENT_BUS.unregister(this); }
+
+    @SubscribeEvent
+    public void onAttack(AttackEntityEvent event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (event.entityPlayer != mc.thePlayer || !(event.target instanceof EntityLivingBase)
+                || mc.thePlayer == null || mc.getNetHandler() == null) return;
+        if (onlyGround.getValue() && !mc.thePlayer.onGround) return;
+        if (requireJump.getValue() && !mc.gameSettings.keyBindJump.isKeyDown()) return;
+        double y = mc.thePlayer.posY + offset.getValue();
+        mc.getNetHandler().addToSendQueue(new C03PacketPlayer.C04PacketPlayerPosition(
+                mc.thePlayer.posX, y, mc.thePlayer.posZ, false));
+        mc.getNetHandler().addToSendQueue(new C03PacketPlayer(false));
+    }
+}
