@@ -36,6 +36,7 @@ public final class AimAssistModule extends ClientModule {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer candidate = (EntityPlayer) object;
             if (candidate == player || candidate.isDead || candidate.getHealth() <= 0.0F) continue;
+            if (TargetFilters.isFriend(candidate.getName())) continue;
             if (TargetFilters.ignoreInvisible && candidate.isInvisible()) continue;
             if (TargetFilters.ignoreTeams && player.isOnSameTeam(candidate)) continue;
             if (TargetFilters.ignoreBots && (mc.getNetHandler() == null

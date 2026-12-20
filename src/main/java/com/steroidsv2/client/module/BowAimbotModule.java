@@ -35,7 +35,8 @@ public final class BowAimbotModule extends ClientModule {
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer candidate = (EntityPlayer) object;
-            if (candidate == mc.thePlayer || candidate.isDead || candidate.getHealth() <= 0.0F) continue;
+            if (candidate == mc.thePlayer || candidate.isDead || candidate.getHealth() <= 0.0F
+                    || TargetFilters.isFriend(candidate.getName())) continue;
             if (TargetFilters.ignoreInvisible && candidate.isInvisible()) continue;
             if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(candidate)) continue;
             if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
