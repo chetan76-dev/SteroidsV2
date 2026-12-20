@@ -1,9 +1,44 @@
 package com.steroidsv2.client.module;
 
-/** Placeholder until Forge 1.8.9 exposes a scoreboard-specific overlay event. */
+import net.minecraft.client.Minecraft;
+import net.minecraft.scoreboard.ScoreObjective;
+import net.minecraft.scoreboard.Scoreboard;
+
 public final class ScoreboardModule extends ClientModule {
+    private Scoreboard activeScoreboard;
+    private ScoreObjective savedObjective;
+
     public ScoreboardModule(ModuleSource source) {
-        super("Scoreboard", "Awaiting a safe scoreboard render hook.",
+        super("Scoreboard", "Hides the sidebar scoreboard while enabled.",
                 ModuleCategory.RENDER, source);
+    }
+
+    @Override public void onEnable() {
+        activeScoreboard = null;
+        savedObjective = null;
+    }
+
+    @Override
+    public void onClientTick() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null) return;
+        Scoreboard scoreboard = mc.theWorld.getScoreboard();
+        if (activeScoreboard != scoreboard) {
+            activeScoreboard = scoreboard;
+            savedObjective = scoreboard.getObjectiveInDisplaySlot(1);
+        }
+        ScoreObjective current = scoreboard.getObjectiveInDisplaySlot(1);
+        if (current != null) {
+            if (savedObjective == null) savedObjective = current;
+            scoreboard.setObjectiveInDisplaySlot(1, null);
+        }
+    }
+
+    @Override public void onDisable() {
+        if (activeScoreboard != null && savedObjective != null) {
+            activeScoreboard.setObjectiveInDisplaySlot(1, savedObjective);
+        }
+        activeScoreboard = null;
+        savedObjective = null;
     }
 }
