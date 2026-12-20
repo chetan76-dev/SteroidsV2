@@ -40,7 +40,7 @@ public final class AutoBlockModule extends ClientModule {
 
     private long blockStarted;
     private long pauseUntil;
-    private boolean blocking;
+    private boolean blocking;\n    private boolean fakeBlockActive;
 
     public AutoBlockModule(ModuleSource source) {
         super("Auto Block", "Automatically blocks with a sword during combat.",
@@ -77,7 +77,7 @@ public final class AutoBlockModule extends ClientModule {
         boolean inRange = target != null && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
         boolean conditions = (!requireLeftMouse.getValue() || Mouse.isButtonDown(0))
                 && (!requireRightMouse.getValue() || Mouse.isButtonDown(1))
-                && (!requireDamage.getValue() || mc.thePlayer.hurtTime > 0)
+                && (!requireDamage.getValue() || (mc.thePlayer.hurtTime > 0 && mc.thePlayer.hurtTime <= maxHurtTime.getValue()))
                 && (!fakeAnimationRange.getValue() || inRange);
 
         long now = System.nanoTime();
