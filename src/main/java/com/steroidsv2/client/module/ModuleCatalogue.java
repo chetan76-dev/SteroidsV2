@@ -123,6 +123,8 @@ public final class ModuleCatalogue {
                 manager.register(new CoordinatesModule(source));
             } else if (category == ModuleCategory.RENDER && "ArrayList".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new ArrayListModule(source));
+            } else if (category == ModuleCategory.RENDER && "Crosshair".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new CrosshairModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
