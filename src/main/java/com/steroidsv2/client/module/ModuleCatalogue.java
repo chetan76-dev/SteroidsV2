@@ -267,6 +267,9 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Lag Range".equals(name)) {
             manager.register(new LagRangeModule(source)); return;
         }
+        if (category == ModuleCategory.COMBAT && "Velocity".equals(name) && source == ModuleSource.A) {
+            manager.register(new AugustusVelocityModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Backtrack".equals(name)) {
             manager.register(new BacktrackModule(source)); return;
         }
