@@ -16,7 +16,7 @@ public final class CriticalsModule extends ClientModule {
     private final BooleanSetting requireJump = addSetting(
             new BooleanSetting("Require jump key", false));
     private final NumberSetting offset = addSetting(
-            new NumberSetting("Packet offset", 0.0, 0.0, 0.1, 0.001));
+            new NumberSetting("Packet offset", 0.0625, 0.001, 0.1, 0.001));
 
     public CriticalsModule(ModuleSource source) {
         super("Criticals", "Sends a small airborne movement sequence before eligible attacks.",
@@ -33,9 +33,13 @@ public final class CriticalsModule extends ClientModule {
                 || mc.thePlayer == null || mc.getNetHandler() == null) return;
         if (onlyGround.getValue() && !mc.thePlayer.onGround) return;
         if (requireJump.getValue() && !mc.gameSettings.keyBindJump.isKeyDown()) return;
-        double y = mc.thePlayer.posY + offset.getValue();
+        // The two positional packets create a tiny airborne movement sequence;
+        // a position-less packet here would not communicate the return movement.
+        double y = mc.thePlayer.posY;
+        double spoofOffset = offset.getValue();
+        mc.getNetHandler().addToSendQueue(new C03PacketPlayer.C04PacketPlayerPosition(
+                mc.thePlayer.posX, y + spoofOffset, mc.thePlayer.posZ, false));
         mc.getNetHandler().addToSendQueue(new C03PacketPlayer.C04PacketPlayerPosition(
                 mc.thePlayer.posX, y, mc.thePlayer.posZ, false));
-        mc.getNetHandler().addToSendQueue(new C03PacketPlayer(false));
     }
 }
