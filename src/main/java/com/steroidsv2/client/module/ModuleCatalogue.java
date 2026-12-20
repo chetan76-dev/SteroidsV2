@@ -183,6 +183,9 @@ public final class ModuleCatalogue {
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
                             String description, ModuleSource source) {
+        if (category == ModuleCategory.PLAYER && "Auto Ender Pearl".equals(name) && source == ModuleSource.A) {
+            manager.register(new AutoEnderPearlModule(source)); return;
+        }
         if (category == ModuleCategory.COMBAT && "Auto Gapple".equals(name) && source == ModuleSource.A) {
             manager.register(new AutoGappleModule(source)); return;
         }
