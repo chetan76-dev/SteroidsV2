@@ -12,12 +12,14 @@ public final class AntiFireballModule extends ClientModule {
             new NumberSetting("Range", 5.0, 1.0, 8.0, 0.25));
     private final NumberSetting delay = addSetting(
             new NumberSetting("Delay (ticks)", 2.0, 0.0, 10.0, 1.0));
+    private final NumberSetting pathTolerance = addSetting(
+            new NumberSetting("Path tolerance", 1.5, 0.5, 3.0, 0.25));
     private final BooleanSetting requireClick = addSetting(
             new BooleanSetting("Require left click", false));
     private int cooldown;
 
     public AntiFireballModule(ModuleSource source) {
-        super("Anti Fireball", "Automatically hits fireballs aimed at you.",
+        super("Anti Fireball", "Automatically hits incoming fireballs whose path is aimed near you.",
                 ModuleCategory.COMBAT, source);
     }
 
@@ -32,10 +34,39 @@ public final class AntiFireballModule extends ClientModule {
                 || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
                 || !(mc.objectMouseOver.entityHit instanceof EntityFireball)
                 || cooldown > 0 || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
+
         EntityFireball fireball = (EntityFireball) mc.objectMouseOver.entityHit;
-        if (mc.thePlayer.getDistanceToEntity(fireball) > range.getValue()) return;
+        if (mc.thePlayer.getDistanceToEntity(fireball) > range.getValue()
+                || !isIncomingPath(fireball, mc.thePlayer.posX,
+                mc.thePlayer.posY + mc.thePlayer.getEyeHeight() * 0.5D,
+                mc.thePlayer.posZ)) return;
+
         mc.playerController.attackEntity(mc.thePlayer, fireball);
         mc.thePlayer.swingItem();
         cooldown = delay.getValue().intValue();
+    }
+
+    private boolean isIncomingPath(EntityFireball fireball, double targetX,
+                                   double targetY, double targetZ) {
+        double dx = targetX - fireball.posX;
+        double dy = targetY - fireball.posY;
+        double dz = targetZ - fireball.posZ;
+        double mx = fireball.motionX;
+        double my = fireball.motionY;
+        double mz = fireball.motionZ;
+        double speedSquared = mx * mx + my * my + mz * mz;
+        if (speedSquared < 1.0E-6D) return false;
+
+        // Project the player onto the fireball's forward motion ray. A positive
+        // projection means the projectile is moving toward, not away from, us.
+        double projection = (dx * mx + dy * my + dz * mz) / speedSquared;
+        if (projection <= 0.0D) return false;
+
+        double closestX = dx - mx * projection;
+        double closestY = dy - my * projection;
+        double closestZ = dz - mz * projection;
+        double tolerance = pathTolerance.getValue();
+        return closestX * closestX + closestY * closestY + closestZ * closestZ
+                <= tolerance * tolerance;
     }
 }
