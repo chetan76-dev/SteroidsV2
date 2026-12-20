@@ -85,7 +85,7 @@ public final class ModuleCatalogue {
             {"Auto Pot","A"},{"Chest Stealer","S"},{"Chest Stealer","A"}
         };
         addPairs(manager, ModuleCategory.PLAYER, player);
-        addAction(manager, ModuleCategory.PLAYER, "Silent Boots", ModuleSource.CUSTOM);
+        manager.register(new SilentBootsModule());
 
         String[][] misc = {
             {"Friends","S"},{"Command Prefix","A"},{"Debug","S"},
