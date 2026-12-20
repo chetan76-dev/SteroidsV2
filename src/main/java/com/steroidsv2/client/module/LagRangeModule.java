@@ -4,7 +4,11 @@ import com.steroidsv2.client.network.PacketEvent;
 import com.steroidsv2.client.network.PacketEntityId;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.play.server.S14PacketEntity;
 import net.minecraft.network.play.server.S18PacketEntityTeleport;
@@ -24,14 +28,37 @@ public final class LagRangeModule extends ClientModule {
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
-    @Override public void onDisable() { MinecraftForge.EVENT_BUS.unregister(this); }
+    @Override public void onEnable() {
+        targetIds = Collections.emptySet();
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+    @Override public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
+        targetIds = Collections.emptySet();
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+            targetIds = Collections.emptySet();
+            return;
+        }
+        Set<Integer> ids = new HashSet<Integer>();
+        for (Object object : mc.theWorld.playerEntities) {
+            if (!(object instanceof EntityPlayer)) continue;
+            EntityPlayer target = (EntityPlayer) object;
+            if (target == mc.thePlayer || target.isDead) continue;
+            double distance = mc.thePlayer.getDistanceToEntity(target);
+            if (distance >= minimum.getValue() && distance <= maximum.getValue()) ids.add(target.getEntityId());
+        }
+        targetIds = ids;
+    }
 
     @SubscribeEvent
     public void onPacket(PacketEvent event) {
         if (event.direction != PacketEvent.Direction.INBOUND) return;
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) return;
         int entityId = -1;
         if (event.packet instanceof S14PacketEntity) {
             entityId = PacketEntityId.get(event.packet);
@@ -39,11 +66,6 @@ public final class LagRangeModule extends ClientModule {
             entityId = PacketEntityId.get(event.packet);
         }
         if (entityId < 0) return;
-        Entity entity = mc.theWorld.getEntityByID(entityId);
-        if (!(entity instanceof EntityPlayer) || entity == mc.thePlayer) return;
-        double distance = mc.thePlayer.getDistanceToEntity(entity);
-        if (distance >= minimum.getValue() && distance <= maximum.getValue()) {
-            event.setDelayMillis(delay.getValue().longValue());
-        }
+        if (targetIds.contains(entityId)) event.setDelayMillis(delay.getValue().longValue());
     }
 }
