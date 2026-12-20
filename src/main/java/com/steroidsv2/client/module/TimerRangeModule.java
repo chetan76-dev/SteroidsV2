@@ -3,11 +3,14 @@ package com.steroidsv2.client.module;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Timer;
+import java.lang.reflect.Field;
 
 public final class TimerRangeModule extends ClientModule {
+    private static Field timerField;
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 4.0, 1.0, 8.0, 0.25));
-    private final NumberSetting timer = addSetting(
+    private final NumberSetting timerSpeed = addSetting(
             new NumberSetting("Timer speed", 1.1, 1.0, 1.5, 0.01));
 
     public TimerRangeModule(String name, ModuleSource source) {
@@ -16,16 +19,17 @@ public final class TimerRangeModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.timer != null) mc.timer.timerSpeed = 1.0F;
+        Timer timer = getTimer(Minecraft.getMinecraft());
+        if (timer != null) timer.timerSpeed = 1.0F;
     }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.timer == null) return;
+        Timer timer = getTimer(mc);
+        if (timer == null) return;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            mc.timer.timerSpeed = 1.0F;
+            timer.timerSpeed = 1.0F;
             return;
         }
         boolean targetNearby = false;
@@ -41,6 +45,21 @@ public final class TimerRangeModule extends ClientModule {
                 break;
             }
         }
-        mc.timer.timerSpeed = targetNearby ? timer.getValue().floatValue() : 1.0F;
+        timer.timerSpeed = targetNearby ? timerSpeed.getValue().floatValue() : 1.0F;
+    }
+
+    private static Timer getTimer(Minecraft mc) {
+        try {
+            if (timerField == null) {
+                try { timerField = Minecraft.class.getDeclaredField("timer"); }
+                catch (NoSuchFieldException ignored) {
+                    timerField = Minecraft.class.getDeclaredField("field_71428_T");
+                }
+                timerField.setAccessible(true);
+            }
+            return (Timer) timerField.get(mc);
+        } catch (ReflectiveOperationException ignored) {
+            return null;
+        }
     }
 }
