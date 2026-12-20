@@ -129,6 +129,8 @@ public final class ModuleCatalogue {
                 manager.register(new KeystrokesModule(source));
             } else if (category == ModuleCategory.RENDER && "Ping".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new PingModule(source));
+            } else if (category == ModuleCategory.PLAYER && "Auto Eat".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new AutoEatModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
