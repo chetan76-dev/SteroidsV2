@@ -4,11 +4,12 @@ import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
-import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.MathHelper;
 import org.lwjgl.input.Mouse;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -45,7 +46,7 @@ public final class VelocityModule extends ClientModule {
             new BooleanSetting("Sprinting", true));
 
     private boolean handledHurtWindow;
-    private int hurtTicks;
+    private int pendingDelayTicks = -1;
 
     public VelocityModule(ModuleSource source) {
         super("Velocity", "Reduces incoming player knockback.",
@@ -55,7 +56,13 @@ public final class VelocityModule extends ClientModule {
     @Override
     public void onEnable() {
         handledHurtWindow = false;
-        hurtTicks = 0;
+        pendingDelayTicks = -1;
+    }
+
+    @Override
+    public void onDisable() {
+        handledHurtWindow = false;
+        pendingDelayTicks = -1;
     }
 
     @Override
@@ -63,40 +70,52 @@ public final class VelocityModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             handledHurtWindow = false;
-            hurtTicks = 0;
+            pendingDelayTicks = -1;
             return;
         }
 
         if (mc.thePlayer.hurtTime <= 0) {
             handledHurtWindow = false;
-            hurtTicks = 0;
+            pendingDelayTicks = -1;
             return;
         }
 
-        if (handledHurtWindow) {
-            hurtTicks++;
+        if (pendingDelayTicks >= 0) {
+            if (pendingDelayTicks > 0) {
+                pendingDelayTicks--;
+                return;
+            }
+            pendingDelayTicks = -1;
+            applyVelocity(mc);
             return;
         }
+
+        if (handledHurtWindow) return;
         handledHurtWindow = true;
-        hurtTicks = 0;
 
         if (requireForward.getValue() && !mc.gameSettings.keyBindForward.isKeyDown()) return;
         if (requireMouse.getValue() && !Mouse.isButtonDown(0)) return;
         if (requireWeapon.getValue() && !isHoldingWeapon(mc.thePlayer.getHeldItem())) return;
-        if (requireTarget.getValue()) {
-            if (mc.objectMouseOver == null
-                    || !(mc.objectMouseOver.entityHit instanceof net.minecraft.entity.player.EntityPlayer)) return;
-        }
+        if (requireTarget.getValue() && !isLookingAtPlayer(mc)) return;
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
         if (random.nextDouble(100.0) > chance.getValue()) return;
 
+        if ("Reduce".equals(mode.getValue())) {
+            if (random.nextDouble(100.0) > reduceChance.getValue()) return;
+            pendingDelayTicks = (int) Math.round(reduceDelay.getValue());
+            if (pendingDelayTicks > 0) return;
+        }
+
+        applyVelocity(mc);
+    }
+
+    private void applyVelocity(Minecraft mc) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         double horizontalFactor;
         if ("Ignore".equals(mode.getValue())) {
             horizontalFactor = 0.0;
         } else if ("Reduce".equals(mode.getValue())) {
-            if (random.nextDouble(100.0) > reduceChance.getValue()) return;
-            if (reduceDelay.getValue() > 0.0 && hurtTicks < reduceDelay.getValue()) return;
             horizontalFactor = reduceTo.getValue() / 100.0;
         } else if ("Jump".equals(mode.getValue())) {
             if (requireSprintingJump.getValue() && !mc.thePlayer.isSprinting()) return;
@@ -114,6 +133,28 @@ public final class VelocityModule extends ClientModule {
         boolean ignoreY = "Always".equals(ignoreVertical.getValue())
                 || ("Only in air".equals(ignoreVertical.getValue()) && !mc.thePlayer.onGround);
         if (ignoreY) mc.thePlayer.motionY = 0.0;
+
+        // This setting allows repeated reduction during the same hurt window.
+        if (reduceMultiple.getValue() && "Reduce".equals(mode.getValue())) {
+            mc.thePlayer.motionX *= horizontalFactor;
+            mc.thePlayer.motionZ *= horizontalFactor;
+        }
+    }
+
+    private boolean isLookingAtPlayer(Minecraft mc) {
+        if (mc.objectMouseOver == null || !(mc.objectMouseOver.entityHit instanceof EntityPlayer)) {
+            return false;
+        }
+        EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
+        double dx = target.posX - mc.thePlayer.posX;
+        double dz = target.posZ - mc.thePlayer.posZ;
+        double dy = target.posY + target.getEyeHeight() - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
+        float pitch = (float) (-Math.atan2(dy, horizontal) * 180.0 / Math.PI);
+        float yawDiff = Math.abs(MathHelper.wrapAngleTo180_float(yaw - mc.thePlayer.rotationYaw));
+        float pitchDiff = Math.abs(pitch - mc.thePlayer.rotationPitch);
+        return Math.sqrt(yawDiff * yawDiff + pitchDiff * pitchDiff) <= fov.getValue();
     }
 
     private boolean isHoldingWeapon(ItemStack stack) {
