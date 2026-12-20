@@ -74,7 +74,7 @@ public final class VelocityModule extends ClientModule {
     private volatile double reduceToCached = 35.0;
     private volatile double jumpChanceCached = 100.0;
     private volatile long delayCached;
-    private volatile boolean jumpPending;
+    private volatile int jumpPendingTicks;
 
     public VelocityModule(ModuleSource source) {
         super("Velocity", "Controls incoming player knockback at packet level.",
@@ -83,7 +83,7 @@ public final class VelocityModule extends ClientModule {
 
     @Override public void onEnable() {
         localEntityId = -1;
-        jumpPending = false;
+        jumpPendingTicks = 0;
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -158,7 +158,7 @@ public final class VelocityModule extends ClientModule {
         if ("Jump".equals(modeCached)) {
             if ((!sprintRequiredCached || sprinting)
                     && random.nextDouble(100.0) < jumpChanceCached && onGround) {
-                jumpPending = true;
+                jumpPendingTicks = 1;
             }
         }
         if (allowDoubleCached && "Reduce".equals(modeCached)) {
