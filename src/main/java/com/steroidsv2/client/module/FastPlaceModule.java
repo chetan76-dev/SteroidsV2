@@ -3,9 +3,11 @@ package com.steroidsv2.client.module;
 import com.steroidsv2.client.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.input.Mouse;
+import java.lang.reflect.Field;
 
-/** Removes the vanilla right-click placement cooldown while the feature is enabled. */
+/** Removes the vanilla right-click placement cooldown while enabled. */
 public final class FastPlaceModule extends ClientModule {
+    private static Field delayField;
     private final BooleanSetting requireRightMouse = addSetting(
             new BooleanSetting("Require right mouse", true));
 
@@ -18,8 +20,20 @@ public final class FastPlaceModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
-        if (!requireRightMouse.getValue() || Mouse.isButtonDown(1)) {
-            mc.rightClickDelayTimer = 0;
-        }
+        if (requireRightMouse.getValue() && !Mouse.isButtonDown(1)) return;
+        setDelay(mc);
+    }
+
+    private static void setDelay(Minecraft mc) {
+        try {
+            if (delayField == null) {
+                try { delayField = Minecraft.class.getDeclaredField("rightClickDelayTimer"); }
+                catch (NoSuchFieldException ignored) {
+                    delayField = Minecraft.class.getDeclaredField("field_71467_ac");
+                }
+                delayField.setAccessible(true);
+            }
+            delayField.setInt(mc, 0);
+        } catch (ReflectiveOperationException ignored) { }
     }
 }
