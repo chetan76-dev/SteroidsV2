@@ -17,7 +17,12 @@ public final class AutoEatModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        restoreSlot();
+        Minecraft mc = Minecraft.getMinecraft();
+        if (eatingSlot >= 0 && mc.thePlayer != null && previousSlot >= 0) {
+            mc.thePlayer.inventory.currentItem = previousSlot;
+        }
+        eatingSlot = -1;
+        previousSlot = -1;
     }
 
     @Override
