@@ -15,14 +15,20 @@ public final class AutoEnderPearlModule extends ClientModule {
     public void onAction() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || mc.thePlayer.isUsingItem()) return;
+                || mc.thePlayer.isUsingItem() || mc.playerController == null) return;
         int previous = mc.thePlayer.inventory.currentItem;
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null || !(stack.getItem() instanceof ItemEnderPearl)) continue;
-            mc.thePlayer.inventory.currentItem = slot;
+            if (slot != previous) {
+                mc.thePlayer.inventory.currentItem = slot;
+                mc.playerController.updateController();
+            }
             mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack);
-            mc.thePlayer.inventory.currentItem = previous;
+            if (slot != previous) {
+                mc.thePlayer.inventory.currentItem = previous;
+                mc.playerController.updateController();
+            }
             return;
         }
     }
