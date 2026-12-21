@@ -24,6 +24,8 @@ public final class TargetFilters {
             new IdentityHashMap<Object, Boolean>());
     private static final Set<Object> friendFilterOwners = Collections.newSetFromMap(
             new IdentityHashMap<Object, Boolean>());
+    private static final Set<Object> friendIgnoreOwners = Collections.newSetFromMap(
+            new IdentityHashMap<Object, Boolean>());
     private static final Map<Object, Set<String>> friendLists =
             new IdentityHashMap<Object, Set<String>>();
 
@@ -42,15 +44,18 @@ public final class TargetFilters {
         ignoreInvisible = !invisibleOwners.isEmpty();
     }
 
-    public static synchronized void setFriendFilter(Object owner, Set<String> names, boolean enabled) {
+    public static synchronized void setFriendFilter(Object owner, Set<String> names,
+            boolean active, boolean ignore) {
         if (owner == null) return;
-        if (enabled) {
+        if (active) {
             friendLists.put(owner, names == null ? Collections.<String>emptySet()
                     : new HashSet<String>(names));
             friendFilterOwners.add(owner);
+            if (ignore) friendIgnoreOwners.add(owner); else friendIgnoreOwners.remove(owner);
         } else {
             friendLists.remove(owner);
             friendFilterOwners.remove(owner);
+            friendIgnoreOwners.remove(owner);
         }
         refreshFriends();
     }
@@ -59,7 +64,7 @@ public final class TargetFilters {
         Set<String> merged = new HashSet<String>();
         for (Set<String> list : friendLists.values()) merged.addAll(list);
         friends = Collections.unmodifiableSet(merged);
-        ignoreFriends = !friendFilterOwners.isEmpty();
+        ignoreFriends = !friendIgnoreOwners.isEmpty();
     }
 
     private static void updateOwner(Set<Object> owners, Object owner, boolean enabled) {
