@@ -61,6 +61,13 @@ public final class ModuleSubscriptionScope implements AutoCloseable {
         }
     }
 
+    public void unsubscribe(Object listener) {
+        if (listener == null) return;
+        Subscription subscription;
+        synchronized (this) { subscription = byListener.get(listener); }
+        if (subscription != null) subscription.close();
+    }
+
     @Override
     public void close() {
         List<Subscription> closing;
