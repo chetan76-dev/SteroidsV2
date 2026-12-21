@@ -390,7 +390,10 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Aim Assist".equals(name) && source == ModuleSource.S) {
             manager.register(new AimAssistModule(source)); return;
         }
-        if (category == ModuleCategory.COMBAT && "Weapons".equals(name) && source == ModuleSource.S) {\n            manager.register(new WeaponsModule(source)); return;\n        }\n        if (category == ModuleCategory.COMBAT && "Auto Weapon".equals(name) && source == ModuleSource.S) {
+        if (category == ModuleCategory.COMBAT && "Weapons".equals(name) && source == ModuleSource.S) {
+            manager.register(new WeaponsModule(source)); return;
+        }
+        if (category == ModuleCategory.COMBAT && "Auto Weapon".equals(name) && source == ModuleSource.S) {
             manager.register(new AutoWeaponModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "AutoClicker".equals(name) && source == ModuleSource.S) {
