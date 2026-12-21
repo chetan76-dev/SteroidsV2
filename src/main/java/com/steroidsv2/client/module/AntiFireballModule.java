@@ -43,9 +43,12 @@ public final class AntiFireballModule extends ClientModule {
             playerEntityId = mc.thePlayer.getEntityId();
             cooldown = 0;
         }
-        if (cooldown > 0) cooldown--;
+        if (cooldown > 0) {
+            cooldown--;
+            return;
+        }
         if (mc.currentScreen != null
-                || cooldown > 0 || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
+                || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
 
         EntityFireball best = null;
         double bestDistance = Double.MAX_VALUE;
@@ -67,7 +70,11 @@ public final class AntiFireballModule extends ClientModule {
         if (best == null) return;
         mc.playerController.attackEntity(mc.thePlayer, best);
         mc.thePlayer.swingItem();
-        cooldown = Math.max(1, delay.getValue().intValue());
+        cooldown = cooldownTicksForDelay(delay.getValue());
+    }
+
+    static int cooldownTicksForDelay(double configuredDelay) {
+        return Math.max(0, (int) Math.round(configuredDelay));
     }
 
     private boolean isIncomingPath(EntityFireball fireball, double targetX,
