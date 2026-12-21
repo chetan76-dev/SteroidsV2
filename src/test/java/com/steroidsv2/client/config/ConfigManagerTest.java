@@ -30,15 +30,19 @@ public class ConfigManagerTest {
         module.setEnabled(true);
         config.save();
 
+        module.value.setValue(8.0D);
+        module.setKeyCode(43);
+        module.setEnabled(false);
+        config.save();
+
         module.value.setValue(2.0D);
         module.setKeyCode(0);
-        module.setEnabled(false);
+        module.setEnabled(true);
         config.load();
 
-        assertEquals(Double.valueOf(7.0D), module.value.getValue());
-        assertEquals(42, module.getKeyCode());
-        assertTrue(module.isEnabled());
-        assertFalse(module.value.getValue().isNaN());
+        assertEquals(Double.valueOf(8.0D), module.value.getValue());
+        assertEquals(43, module.getKeyCode());
+        assertFalse(module.isEnabled());
     }
 
     private static final class TestModule extends ClientModule {
