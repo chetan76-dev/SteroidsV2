@@ -19,8 +19,8 @@ public final class CoordinatesModule extends ClientModule {
                 ModuleCategory.RENDER, source);
     }
 
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
-    @Override public void onDisable() { MinecraftForge.EVENT_BUS.unregister(this); }
+    @Override public void onEnable() { registerEventListener(this); }
+    @Override public void onDisable() { unregisterEventListener(this); }
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Text event) {
