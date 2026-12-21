@@ -13,7 +13,6 @@ public final class NotificationsModule extends ClientModule {
     private final NumberSetting duration = addSetting(
             new NumberSetting("Duration (seconds)", 2.5, 0.5, 8.0, 0.5));
     private final List<Notice> notices = new ArrayList<Notice>();
-    private boolean legacyEventBusRegistration;
 
     public NotificationsModule(ModuleSource source) {
         super("Notifications", "Shows short on-screen messages when modules are toggled.",
@@ -22,22 +21,12 @@ public final class NotificationsModule extends ClientModule {
 
     @Override
     public void onEnable() {
-        ModuleContext context = getContext();
-        if (context == null) {
-            // Preserve support for direct construction outside ModuleManager.
-            MinecraftForge.EVENT_BUS.register(this);
-            legacyEventBusRegistration = true;
-        } else {
-            context.getSubscriptions().subscribe(this);
-        }
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        if (legacyEventBusRegistration) {
-            MinecraftForge.EVENT_BUS.unregister(this);
-            legacyEventBusRegistration = false;
-        }
+        unregisterEventListener(this);
         notices.clear();
     }
 
