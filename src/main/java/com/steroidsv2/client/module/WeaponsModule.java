@@ -116,8 +116,8 @@ public final class WeaponsModule extends ClientModule {
             }
         }
         // The player's base attack damage is shared by every candidate, so it
-        // cancels for ranking. Keep the item modifier's own effective amount.
-        double result = (additive + additive * baseScaled) * multiplier;
+        // cancels for ranking. Apply modifier operations in vanilla order.
+        double result = (1.0D + additive) * (1.0D + baseScaled) * multiplier - 1.0D;
         return Double.isNaN(result) || Double.isInfinite(result)
                 ? Float.NaN : (float) result;
     }
