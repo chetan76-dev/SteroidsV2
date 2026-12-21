@@ -18,6 +18,8 @@ public final class AugustusAimAssistModule extends ClientModule {
             new NumberSetting("Yaw strength", 0.5, 0.0, 1.0, 0.05));
     private final NumberSetting pitchStrength = addSetting(
             new NumberSetting("Pitch strength", 0.5, 0.0, 1.0, 0.05));
+    private final ModeSetting aimPoint = addSetting(
+            new ModeSetting("Aim point", "Head", "Head", "Chest"));
     private final BooleanSetting requireClick = addSetting(
             new BooleanSetting("Require attack click", true));
     private final BooleanSetting diggingCheck = addSetting(
@@ -28,6 +30,11 @@ public final class AugustusAimAssistModule extends ClientModule {
     public AugustusAimAssistModule(ModuleSource source) {
         super("Aim Assist", "Augustus-style smooth mouse aim assistance.",
                 ModuleCategory.COMBAT, source);
+    }
+
+    private double getAimHeight(EntityPlayer target) {
+        double heightFactor = "Chest".equals(aimPoint.getValue()) ? 0.55D : 0.90D;
+        return target.getEyeHeight() * heightFactor;
     }
 
     @Override
@@ -55,7 +62,7 @@ public final class AugustusAimAssistModule extends ClientModule {
 
             double dx = candidate.posX - mc.thePlayer.posX;
             double dz = candidate.posZ - mc.thePlayer.posZ;
-            double dy = candidate.posY + candidate.getEyeHeight() * 0.85D
+            double dy = candidate.posY + getAimHeight(candidate)
                     - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
             double horizontal = Math.sqrt(dx * dx + dz * dz);
             float desiredYaw = (float) (Math.atan2(dz, dx) * 180.0D / Math.PI) - 90.0F;
