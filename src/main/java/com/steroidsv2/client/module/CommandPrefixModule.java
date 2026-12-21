@@ -1,18 +1,20 @@
 package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.core.ClientCore;
+import com.steroidsv2.client.network.PacketEvent;
 import com.steroidsv2.client.setting.ModeSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.event.ClientChatEvent;
+import net.minecraft.network.play.client.C01PacketChatMessage;
+import net.minecraft.util.ChatComponentText;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-/** Local client commands; unrecognised prefixed messages are sent normally. */
+/** Local client commands intercepted from outgoing 1.8.9 chat packets. */
 public final class CommandPrefixModule extends ClientModule {
     private final ModeSetting prefix = addSetting(new ModeSetting("Prefix", ".", ".", "!", ";"));
 
     public CommandPrefixModule(ModuleSource source) {
-        super("Command Prefix", "Adds local .toggle, .panic and .modules client commands.",
+        super("Command Prefix", "Adds local toggle, panic, modules and help chat commands.",
                 ModuleCategory.MISC, source);
     }
 
@@ -20,8 +22,10 @@ public final class CommandPrefixModule extends ClientModule {
     @Override public void onDisable() { MinecraftForge.EVENT_BUS.unregister(this); }
 
     @SubscribeEvent
-    public void onChat(ClientChatEvent event) {
-        String message = event.getMessage();
+    public void onPacket(PacketEvent event) {
+        if (event.direction != PacketEvent.Direction.OUTBOUND
+                || !(event.packet instanceof C01PacketChatMessage)) return;
+        String message = ((C01PacketChatMessage) event.packet).getMessage();
         String marker = prefix.getValue();
         if (message == null || !message.startsWith(marker)) return;
         String command = message.substring(marker.length()).trim();
@@ -32,7 +36,7 @@ public final class CommandPrefixModule extends ClientModule {
             ClientModule target = findModule(parts[1]);
             if (target != null) {
                 target.toggle();
-                reply(target.getName() + (target.isEnabled() ? " enabled" : " toggled"));
+                reply(target.getName() + (target.isEnabled() ? " enabled" : " disabled"));
             } else reply("Module not found: " + parts[1]);
             event.setCanceled(true);
         } else if ("panic".equals(name)) {
@@ -73,6 +77,6 @@ public final class CommandPrefixModule extends ClientModule {
     private void reply(String text) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer != null) mc.thePlayer.addChatMessage(
-                new net.minecraft.util.ChatComponentText("§c[SteroidsV2] §f" + text));
+                new ChatComponentText("§c[SteroidsV2] §f" + text));
     }
 }
