@@ -3,6 +3,9 @@ package com.steroidsv2.client.module;
 import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import com.steroidsv2.client.setting.ModeSetting;
+import com.steroidsv2.client.network.PacketEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
@@ -31,7 +34,8 @@ public final class AugustusAutoBlockModule extends ClientModule {
             new BooleanSetting("ForceHit", true));
     private final BooleanSetting interactAutoBlock = addSetting(
             new BooleanSetting("InteractAutoBlock", true));
-    private long lagUntilNanos;
+    private volatile long lagUntilNanos;
+    private volatile boolean lagModeCached;
 
     private boolean ownsBlockUse;
 
@@ -40,8 +44,15 @@ public final class AugustusAutoBlockModule extends ClientModule {
                 ModuleCategory.COMBAT, source);
     }
 
+    @Override public void onEnable() {
+        lagUntilNanos = 0L;
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
     @Override public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
         releaseOwnedBlock();
+        lagUntilNanos = 0L;
     }
 
     @Override
@@ -84,11 +95,12 @@ public final class AugustusAutoBlockModule extends ClientModule {
         }
 
         long now = System.nanoTime();
-        if ("Lag".equals(mode.getValue()) && now < lagUntilNanos) {
+        lagModeCached = "Lag".equals(mode.getValue());
+        if (lagModeCached && now < lagUntilNanos) {
             releaseOwnedBlock();
             return;
         }
-        if ("Lag".equals(mode.getValue()) && !ownsBlockUse) {
+        if (lagModeCached && !ownsBlockUse) {
             double min = Math.min(maximumLagDurationMin.getValue(), maximumLagDurationMax.getValue());
             double max = Math.max(maximumLagDurationMin.getValue(), maximumLagDurationMax.getValue());
             lagUntilNanos = now + (long) ((min + Math.random() * (max - min)) * 1_000_000.0);
@@ -99,6 +111,15 @@ public final class AugustusAutoBlockModule extends ClientModule {
         } else {
             releaseOwnedBlock();
         }
+    }
+
+    @SubscribeEvent
+    public void onPacket(PacketEvent event) {
+        if (event.direction != PacketEvent.Direction.OUTBOUND || !lagModeCached) return;
+        long remainingNanos = lagUntilNanos - System.nanoTime();
+        if (remainingNanos <= 0L) return;
+        long remainingMillis = (remainingNanos + 999_999L) / 1_000_000L;
+        event.setDelayMillis(remainingMillis);
     }
 
     private void releaseOwnedBlock() {
