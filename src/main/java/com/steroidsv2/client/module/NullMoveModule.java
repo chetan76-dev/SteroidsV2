@@ -2,11 +2,14 @@ package com.steroidsv2.client.module;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Keyboard;
 
 /**
- * Resolves opposing movement keys by keeping the direction pressed most recently.
- * This prevents forward+back and left+right from cancelling each other.
+ * Resolves opposing movement keys after vanilla has sampled physical input.
+ * LivingUpdateEvent is used because Forge 1.8.9 has no InputUpdateEvent.
  */
 public final class NullMoveModule extends ClientModule {
     private boolean previousForward;
@@ -22,8 +25,21 @@ public final class NullMoveModule extends ClientModule {
     }
 
     @Override
-    public void onClientTick() {
+    public void onEnable() {
+        resetTracking();
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @Override
+    public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
+        resetTracking();
+    }
+
+    @SubscribeEvent
+    public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
+        if (event.entityLiving != mc.thePlayer) return;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             resetTracking();
             return;
@@ -52,14 +68,9 @@ public final class NullMoveModule extends ClientModule {
         }
     }
 
-    @Override
-    public void onDisable() {
-        resetTracking();
-    }
-
     private boolean down(KeyBinding binding) {
         int code = binding.getKeyCode();
-        if (code >= 0) return Keyboard.isKeyDown(code);
+        if (code >= 0) return code != 0 && Keyboard.isKeyDown(code);
         return org.lwjgl.input.Mouse.isButtonDown(code + 100);
     }
 
