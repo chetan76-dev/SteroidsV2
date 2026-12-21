@@ -130,7 +130,7 @@ public final class ModuleCatalogue {
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0])) {
                 manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Keep Sprint".equals(entry[0])
-                    && (source == ModuleSource.S || source == ModuleSource.A)) {
+                    && (source == ModuleSource.S || source == ModuleSource.A || source == ModuleSource.V)) {
                 manager.register(new KeepSprintModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Fast Ladder".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastLadderModule(source));
