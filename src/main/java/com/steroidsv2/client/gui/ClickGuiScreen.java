@@ -224,7 +224,7 @@ public final class ClickGuiScreen extends GuiScreen {
         settingsScroll = Math.max(0, Math.min(settingsScroll, settingsMaxScroll));
         int y = panelY + 139 - settingsScroll * 32;
 
-        ScaledResolution resolution = new ScaledResolution(mc);
+        ScaledResolution resolution = new ScaledResolution(this.mc);
         int scaleFactor = resolution.getScaleFactor();
         int clipTop = panelY + 132;
         int clipBottom = panelY + panelHeight - 43;
