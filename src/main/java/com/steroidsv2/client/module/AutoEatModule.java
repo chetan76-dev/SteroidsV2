@@ -20,11 +20,11 @@ public final class AutoEatModule extends ClientModule {
 
     @Override public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
-        // Never override a manual slot change or interrupt an active eating action.
-        if (eatingSlot >= 0 && mc.thePlayer != null
+        // Disabling the module ends its managed eating cycle and restores the slot it selected.
+        if (eatingSlot >= 0 && mc.thePlayer != null && mc.playerController != null
                 && mc.thePlayer.getEntityId() == eatingPlayerId
                 && mc.thePlayer.inventory.currentItem == eatingSlot
-                && !mc.thePlayer.isUsingItem() && previousSlot >= 0) {
+                && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
             mc.playerController.updateController();
         }
