@@ -3,7 +3,6 @@ package com.steroidsv2.client.module;
 import com.steroidsv2.client.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
-import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 
 /** Removes the vanilla delay between consecutive block-damage updates. */
@@ -22,7 +21,7 @@ public final class FastMineModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
                 || mc.thePlayer.capabilities.isCreativeMode) return;
-        if (requireLeftMouse.getValue() && !Mouse.isButtonDown(0)) return;
+        if (requireLeftMouse.getValue() && !KeyBindingState.isPressed(mc.gameSettings.keyBindAttack)) return;
         try {
             if (delayField == null) {
                 try { delayField = PlayerControllerMP.class.getDeclaredField("blockHitDelay"); }
