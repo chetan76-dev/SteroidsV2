@@ -4,7 +4,7 @@ public final class ModuleCatalogue {
     private ModuleCatalogue() { }
 
     public static void register(ModuleManager manager) {
-        // COMBAT: the six working S ports are registered as real modules.
+        // Register only concrete implementations that are safe to expose.
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Augustus-style smooth mouse aim assistance", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Slinky-inspired Java port", ModuleSource.S);
@@ -24,8 +24,6 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Weapons", "Selects the strongest sword or axe with enchantment-aware scoring", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Block", "Automatically blocks with a sword during combat", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Block", "Augustus-style conditional sword blocking", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Criticals", "Sends a small airborne position sequence before attacks", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Criticals", "Java critical-hit packet port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Configurable player hitbox expansion with safe restoration", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Knockback Displace", "Applies configurable horizontal displacement when hurt", ModuleSource.S);
@@ -351,9 +349,6 @@ public final class ModuleCatalogue {
         }
         if (category == ModuleCategory.COMBAT && "Hit Select".equals(name) && source == ModuleSource.S) {
             manager.register(new HitSelectModule(source)); return;
-        }
-        if (category == ModuleCategory.COMBAT && "Criticals".equals(name)) {
-            manager.register(new CriticalsModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "Anti Fireball".equals(name) && source == ModuleSource.A) {
             manager.register(new AntiFireballModule(source)); return;
