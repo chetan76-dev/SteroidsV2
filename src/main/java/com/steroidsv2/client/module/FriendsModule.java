@@ -32,7 +32,7 @@ public final class FriendsModule extends ClientModule {
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        TargetFilters.setFriendFilter(this, parseNames(), ignore.getValue());
+        TargetFilters.setFriendFilter(this, parseNames(), true, ignore.getValue());
     }
 
     private Set<String> parseNames() {
