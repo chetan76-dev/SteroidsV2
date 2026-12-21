@@ -28,48 +28,68 @@ public final class PacketHook {
                         || channel.pipeline().get("packet_handler") == null) return;
                 channel.pipeline().addBefore("packet_handler", HANDLER_NAME,
                         new ChannelDuplexHandler() {
-                    private final Queue<Object> delayedInbound = new ArrayDeque<Object>();
-                    private boolean inboundHeld;
+                    private final Queue<DelayedRead> delayedInbound =
+                            new ArrayDeque<DelayedRead>();
+                    private long lastInboundReleaseNanos;
+                    private boolean inboundDrainScheduled;
 
                     @Override
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
                             throws Exception {
                         if (!(msg instanceof Packet)) {
-                            if (inboundHeld) {
-                                delayedInbound.add(msg);
+                            if (!delayedInbound.isEmpty()) {
+                                enqueueInbound(ctx, msg, 0L);
                                 return;
                             }
                             super.channelRead(ctx, msg);
                             return;
                         }
 
-                        // Dispatch every packet event at arrival time, even while an
-                        // earlier packet is held. Queue the modified packet so modules
-                        // retain their normal interception opportunity.
+                        // Let every packet be inspected at arrival time. Delayed packets
+                        // are then released in arrival order, each respecting its own delay.
                         PacketEvent packetEvent = new PacketEvent((Packet<?>) msg,
                                 PacketEvent.Direction.INBOUND);
                         MinecraftForge.EVENT_BUS.post(packetEvent);
                         if (packetEvent.isCanceled()) return;
 
                         final Object forwarded = packetEvent.packet;
-                        if (inboundHeld) {
-                            delayedInbound.add(forwarded);
-                            return;
-                        }
-                        if (packetEvent.getDelayMillis() > 0L) {
-                            inboundHeld = true;
-                            delayedInbound.add(forwarded);
-                            ctx.executor().schedule(new Runnable() {
-                                @Override public void run() {
-                                    inboundHeld = false;
-                                    while (!delayedInbound.isEmpty()) {
-                                        ctx.fireChannelRead(delayedInbound.poll());
-                                    }
-                                }
-                            }, packetEvent.getDelayMillis(), TimeUnit.MILLISECONDS);
+                        if (!delayedInbound.isEmpty() || packetEvent.getDelayMillis() > 0L) {
+                            enqueueInbound(ctx, forwarded, packetEvent.getDelayMillis());
                             return;
                         }
                         super.channelRead(ctx, forwarded);
+                    }
+
+                    private void enqueueInbound(final ChannelHandlerContext ctx,
+                                                final Object message, long delayMillis) {
+                        long now = System.nanoTime();
+                        long requestedRelease = now + TimeUnit.MILLISECONDS.toNanos(delayMillis);
+                        long releaseAt = Math.max(requestedRelease, lastInboundReleaseNanos);
+                        lastInboundReleaseNanos = releaseAt;
+                        delayedInbound.add(new DelayedRead(message, releaseAt));
+                        scheduleInboundDrain(ctx);
+                    }
+
+                    private void scheduleInboundDrain(final ChannelHandlerContext ctx) {
+                        if (inboundDrainScheduled || delayedInbound.isEmpty()) return;
+                        inboundDrainScheduled = true;
+                        long waitNanos = Math.max(0L,
+                                delayedInbound.peek().releaseAtNanos - System.nanoTime());
+                        ctx.executor().schedule(new Runnable() {
+                            @Override public void run() {
+                                inboundDrainScheduled = false;
+                                long now = System.nanoTime();
+                                while (!delayedInbound.isEmpty()
+                                        && delayedInbound.peek().releaseAtNanos <= now) {
+                                    ctx.fireChannelRead(delayedInbound.poll().message);
+                                }
+                                if (delayedInbound.isEmpty()) {
+                                    lastInboundReleaseNanos = 0L;
+                                } else {
+                                    scheduleInboundDrain(ctx);
+                                }
+                            }
+                        }, waitNanos, TimeUnit.NANOSECONDS);
                     }
 
                     @Override
@@ -98,6 +118,16 @@ public final class PacketHook {
                 });
             }
         });
+    }
+
+    private static final class DelayedRead {
+        private final Object message;
+        private final long releaseAtNanos;
+
+        private DelayedRead(Object message, long releaseAtNanos) {
+            this.message = message;
+            this.releaseAtNanos = releaseAtNanos;
+        }
     }
 
     @SubscribeEvent
