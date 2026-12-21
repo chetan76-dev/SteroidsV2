@@ -24,10 +24,13 @@ public final class AutoEnderPearlModule extends ClientModule {
                 mc.thePlayer.inventory.currentItem = slot;
                 mc.playerController.updateController();
             }
-            mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack);
-            if (slot != previous) {
-                mc.thePlayer.inventory.currentItem = previous;
-                mc.playerController.updateController();
+            try {
+                mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack);
+            } finally {
+                if (slot != previous) {
+                    mc.thePlayer.inventory.currentItem = previous;
+                    mc.playerController.updateController();
+                }
             }
             return;
         }
