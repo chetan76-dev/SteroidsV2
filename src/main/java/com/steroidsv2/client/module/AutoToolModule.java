@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.block.Block;
-import org.lwjgl.input.Mouse;
 
 public final class AutoToolModule extends ClientModule {
     private final BooleanSetting restoreSlot = addSetting(
@@ -26,7 +25,7 @@ public final class AutoToolModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || !Mouse.isButtonDown(0) || mc.objectMouseOver == null
+                || !KeyBindingState.isPressed(mc.gameSettings.keyBindAttack) || mc.objectMouseOver == null
                 || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
             restore();
             manualOverride = false;
