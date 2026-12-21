@@ -69,17 +69,25 @@ public final class ConfigManager {
 
         root.add("modules", moduleRoot);
 
-        FileWriter writer = null;
+        File temporaryFile = null;
         try {
-            writer = new FileWriter(configFile);
-            gson.toJson(root, writer);
+            temporaryFile = File.createTempFile("config-", ".tmp", configFile.getParentFile());
+            try (FileWriter writer = new FileWriter(temporaryFile)) {
+                gson.toJson(root, writer);
+            }
+            try {
+                Files.move(temporaryFile.toPath(), configFile.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temporaryFile.toPath(), configFile.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
+            temporaryFile = null;
         } catch (Exception e) {
             System.err.println("[SteroidsV2] Could not save config: " + e.getMessage());
         } finally {
-            if (writer != null) {
-                try {
-                    writer.close();
-                } catch (Exception ignored) { }
+            if (temporaryFile != null && temporaryFile.exists()) {
+                temporaryFile.delete();
             }
         }
     }
