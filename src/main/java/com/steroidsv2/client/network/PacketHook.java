@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
+import java.nio.channels.ClosedChannelException;
 import java.util.concurrent.TimeUnit;
 
 public final class PacketHook {
@@ -33,6 +34,11 @@ public final class PacketHook {
                     private long lastInboundReleaseNanos;
                     private boolean inboundDrainScheduled;
                     private io.netty.util.concurrent.ScheduledFuture<?> inboundDrainFuture;
+                    private final Queue<DelayedWrite> delayedOutbound =
+                            new ArrayDeque<DelayedWrite>();
+                    private long lastOutboundReleaseNanos;
+                    private boolean outboundDrainScheduled;
+                    private io.netty.util.concurrent.ScheduledFuture<?> outboundDrainFuture;
 
                     @Override
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
@@ -103,13 +109,81 @@ public final class PacketHook {
                             inboundDrainFuture.cancel(false);
                             inboundDrainFuture = null;
                         }
+                        failDelayedOutbound();
                         super.channelInactive(ctx);
+                    }
+
+                    @Override
+                    public void handlerRemoved(ChannelHandlerContext ctx) throws Exception {
+                        failDelayedOutbound();
+                        delayedInbound.clear();
+                        if (inboundDrainFuture != null) {
+                            inboundDrainFuture.cancel(false);
+                            inboundDrainFuture = null;
+                        }
+                        super.handlerRemoved(ctx);
+                    }
+
+                    private void enqueueOutbound(final ChannelHandlerContext ctx,
+                                                 Object message, ChannelPromise promise,
+                                                 long delayMillis) {
+                        long now = System.nanoTime();
+                        long requestedRelease = now + TimeUnit.MILLISECONDS.toNanos(delayMillis);
+                        long releaseAt = Math.max(requestedRelease, lastOutboundReleaseNanos);
+                        lastOutboundReleaseNanos = releaseAt;
+                        delayedOutbound.add(new DelayedWrite(message, promise, releaseAt));
+                        scheduleOutboundDrain(ctx);
+                    }
+
+                    private void scheduleOutboundDrain(final ChannelHandlerContext ctx) {
+                        if (outboundDrainScheduled || delayedOutbound.isEmpty()) return;
+                        outboundDrainScheduled = true;
+                        long waitNanos = Math.max(0L,
+                                delayedOutbound.peek().releaseAtNanos - System.nanoTime());
+                        outboundDrainFuture = ctx.executor().schedule(new Runnable() {
+                            @Override public void run() {
+                                outboundDrainScheduled = false;
+                                outboundDrainFuture = null;
+                                long now = System.nanoTime();
+                                while (!delayedOutbound.isEmpty()
+                                        && delayedOutbound.peek().releaseAtNanos <= now) {
+                                    DelayedWrite write = delayedOutbound.poll();
+                                    if (!write.promise.isCancelled()) {
+                                        ctx.writeAndFlush(write.message, write.promise);
+                                    }
+                                }
+                                if (delayedOutbound.isEmpty()) {
+                                    lastOutboundReleaseNanos = 0L;
+                                } else {
+                                    scheduleOutboundDrain(ctx);
+                                }
+                            }
+                        }, waitNanos, TimeUnit.NANOSECONDS);
+                    }
+
+                    private void failDelayedOutbound() {
+                        while (!delayedOutbound.isEmpty()) {
+                            DelayedWrite write = delayedOutbound.poll();
+                            if (!write.promise.isDone()) {
+                                write.promise.tryFailure(new ClosedChannelException());
+                            }
+                        }
+                        lastOutboundReleaseNanos = 0L;
+                        outboundDrainScheduled = false;
+                        if (outboundDrainFuture != null) {
+                            outboundDrainFuture.cancel(false);
+                            outboundDrainFuture = null;
+                        }
                     }
 
                     @Override
                     public void write(final ChannelHandlerContext ctx, final Object msg,
                                       final ChannelPromise promise) throws Exception {
                         if (!(msg instanceof Packet)) {
+                            if (!delayedOutbound.isEmpty()) {
+                                enqueueOutbound(ctx, msg, promise, 0L);
+                                return;
+                            }
                             super.write(ctx, msg, promise);
                             return;
                         }
@@ -120,11 +194,10 @@ public final class PacketHook {
                             promise.setSuccess();
                             return;
                         }
-                        final Object forwarded = packetEvent.packet;
-                        if (packetEvent.getDelayMillis() > 0L) {
-                            ctx.executor().schedule(new Runnable() {
-                                @Override public void run() { ctx.write(forwarded, promise); }
-                            }, packetEvent.getDelayMillis(), TimeUnit.MILLISECONDS);
+                        Object forwarded = packetEvent.packet;
+                        long delayMillis = packetEvent.getDelayMillis();
+                        if (!delayedOutbound.isEmpty() || delayMillis > 0L) {
+                            enqueueOutbound(ctx, forwarded, promise, delayMillis);
                             return;
                         }
                         super.write(ctx, forwarded, promise);
@@ -140,6 +213,18 @@ public final class PacketHook {
 
         private DelayedRead(Object message, long releaseAtNanos) {
             this.message = message;
+            this.releaseAtNanos = releaseAtNanos;
+        }
+    }
+
+    private static final class DelayedWrite {
+        private final Object message;
+        private final ChannelPromise promise;
+        private final long releaseAtNanos;
+
+        private DelayedWrite(Object message, ChannelPromise promise, long releaseAtNanos) {
+            this.message = message;
+            this.promise = promise;
             this.releaseAtNanos = releaseAtNanos;
         }
     }
