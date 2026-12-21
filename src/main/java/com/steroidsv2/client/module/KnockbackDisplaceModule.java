@@ -33,11 +33,10 @@ public final class KnockbackDisplaceModule extends ClientModule {
                 if (!(object instanceof EntityPlayer)) continue;
                 EntityPlayer candidate = (EntityPlayer) object;
                 if (candidate == mc.thePlayer || candidate.isDead || !candidate.isEntityAlive()) continue;
-                if (TargetFilters.isFriend(candidate.getName())) continue;
-                if (TargetFilters.ignoreInvisible && candidate.isInvisible()) continue;
-                if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(candidate)) continue;
-                if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
-                        || mc.getNetHandler().getPlayerInfo(candidate.getUniqueID()) == null)) continue;
+                if (TargetFilters.isFriend(candidate.getName())
+                        || TargetFilters.isTeammate(candidate)
+                        || TargetFilters.isBot(candidate)
+                        || (TargetFilters.ignoreInvisible && candidate.isInvisible())) continue;
                 if (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(candidate)) continue;
                 double d = mc.thePlayer.getDistanceToEntity(candidate);
                 if (d < distance) { distance = d; nearest = candidate; }
