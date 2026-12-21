@@ -21,11 +21,11 @@ public final class FriendsModule extends ClientModule {
 
     @Override public void onEnable() {
         TargetFilters.setFriendFilter(this, parseNames(), true, ignore.getValue());
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         TargetFilters.setFriendFilter(this, Collections.<String>emptySet(), false, false);
     }
 
