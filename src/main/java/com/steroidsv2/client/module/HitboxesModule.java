@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 /** Slinky-inspired player hitbox expansion for Forge 1.8.9. */
@@ -22,7 +23,7 @@ public final class HitboxesModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null || mc.thePlayer == null) {
+        if (mc.theWorld == null || mc.thePlayer == null || mc.currentScreen != null) {
             restoreApplied();
             return;
         }
@@ -57,26 +58,33 @@ public final class HitboxesModule extends ClientModule {
                 applied.remove(target);
             }
         }
-        applied.keySet().removeIf(target -> target == null || target.isDead
-                || target.worldObj != mc.theWorld);
+        Iterator<Map.Entry<EntityPlayer, Double>> iterator = applied.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<EntityPlayer, Double> entry = iterator.next();
+            EntityPlayer target = entry.getKey();
+            if (target == null || target.isDead || target.worldObj != mc.theWorld
+                    || !mc.theWorld.playerEntities.contains(target)) {
+                restoreBox(target, entry.getValue());
+                iterator.remove();
+            }
+        }
     }
 
     private void restoreTarget(EntityPlayer target) {
-        Double previous = applied.remove(target);
-        if (previous != null && target != null) {
+        restoreBox(target, applied.remove(target));
+    }
+
+    private void restoreBox(EntityPlayer target, Double amount) {
+        if (target != null && amount != null) {
             target.setEntityBoundingBox(target.getEntityBoundingBox()
-                    .expand(-previous.doubleValue(), 0.0D, -previous.doubleValue()));
+                    .expand(-amount.doubleValue(), 0.0D, -amount.doubleValue()));
         }
     }
 
     private void restoreApplied() {
         for (Map.Entry<EntityPlayer, Double> entry : applied.entrySet()) {
             EntityPlayer target = entry.getKey();
-            if (target != null && entry.getValue() != null) {
-                double amount = entry.getValue().doubleValue();
-                target.setEntityBoundingBox(target.getEntityBoundingBox()
-                        .expand(-amount, 0.0D, -amount));
-            }
+            restoreBox(target, entry.getValue());
         }
         applied.clear();
     }
