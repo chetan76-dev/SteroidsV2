@@ -21,6 +21,10 @@ public final class AugustusAutoClickerModule extends ClientModule {
             new NumberSetting("Maximum CPS", 14.0, 1.0, 25.0, 0.5));
     private final BooleanSetting randomize = addSetting(
             new BooleanSetting("Randomize CPS", true));
+    private final BooleanSetting requireLeftMouse = addSetting(
+            new BooleanSetting("Require left mouse", true));
+    private final BooleanSetting pauseWhileRightMouse = addSetting(
+            new BooleanSetting("Pause while right mouse", false));
     private final BooleanSetting onlyOnTarget = addSetting(
             new BooleanSetting("Only on target", true));
     private final BooleanSetting requireWeapon = addSetting(
@@ -61,7 +65,11 @@ public final class AugustusAutoClickerModule extends ClientModule {
             return;
         }
         int key = mc.gameSettings.keyBindAttack.getKeyCode();
-        if (!mc.gameSettings.keyBindAttack.isKeyDown()) {
+        if (requireLeftMouse.getValue() && !mc.gameSettings.keyBindAttack.isKeyDown()) {
+            nextClickNanos = 0L;
+            return;
+        }
+        if (pauseWhileRightMouse.getValue() && org.lwjgl.input.Mouse.isButtonDown(1)) {
             nextClickNanos = 0L;
             return;
         }
