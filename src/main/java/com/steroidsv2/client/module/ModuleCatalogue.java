@@ -121,6 +121,8 @@ public final class ModuleCatalogue {
             if (category == ModuleCategory.RENDER && "FullBright".equals(entry[0])
                     && source == ModuleSource.A) {
                 manager.register(new FullBrightModule());
+            } else if (category == ModuleCategory.MOVEMENT && "Instant Stop".equals(entry[0])) {
+                manager.register(new InstantStopModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
                 manager.register(new NoJumpDelayModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0])) {
