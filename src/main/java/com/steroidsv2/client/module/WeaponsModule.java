@@ -14,6 +14,7 @@ public final class WeaponsModule extends ClientModule {
     private final BooleanSetting restoreSlot = addSetting(new BooleanSetting("Restore previous slot", true));
     private int previousSlot = -1;
     private int selectedSlot = -1;
+    private boolean manualOverride;
 
     public WeaponsModule(ModuleSource source) {
         super("Weapons", "Selects the strongest sword or axe using 1.8.9 item damage values.",
@@ -30,13 +31,16 @@ public final class WeaponsModule extends ClientModule {
                 || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
                 || !(mc.objectMouseOver.entityHit instanceof EntityLivingBase)) {
             restore();
+            manualOverride = false;
             return;
         }
         if (selectedSlot >= 0 && mc.thePlayer.inventory.currentItem != selectedSlot) {
             selectedSlot = -1;
             previousSlot = -1;
+            manualOverride = true;
             return;
         }
+        if (manualOverride) return;
         EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
         if (target.isDead || target.getHealth() <= 0.0F
                 || TargetFilters.isFriend(target.getName())
