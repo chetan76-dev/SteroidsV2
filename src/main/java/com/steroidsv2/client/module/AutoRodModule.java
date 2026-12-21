@@ -31,6 +31,8 @@ public final class AutoRodModule extends ClientModule {
             new NumberSetting("Cooldown (ms)", 250.0, 0.0, 1500.0, 25.0));
     private final NumberSetting targetRange = addSetting(
             new NumberSetting("Target range", 6.0, 1.0, 8.0, 0.25));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     private enum State { IDLE, WAIT_RETRACT }
     private State state = State.IDLE;
@@ -153,9 +155,13 @@ public final class AutoRodModule extends ClientModule {
                 || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
                 || !(mc.objectMouseOver.entityHit instanceof EntityPlayer)) return false;
         EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
-        return target != mc.thePlayer && target.isEntityAlive()
-                && !TargetFilters.isFriend(target.getName())
-                && mc.thePlayer.getDistanceToEntity(target) <= targetRange.getValue().floatValue();
+        if (target == mc.thePlayer || !target.isEntityAlive() || target.getHealth() <= 0.0F
+                || TargetFilters.isFriend(target.getName())
+                || (TargetFilters.ignoreInvisible && target.isInvisible())
+                || (TargetFilters.ignoreTeams && TargetFilters.isTeammate(target))
+                || (TargetFilters.ignoreBots && TargetFilters.isBot(target))) return false;
+        return mc.thePlayer.getDistanceToEntity(target) <= targetRange.getValue().floatValue()
+                && (!visibleOnly.getValue() || mc.thePlayer.canEntityBeSeen(target));
     }
 
     private int findUsableSlot(EntityPlayerSP player) {
