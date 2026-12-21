@@ -93,7 +93,11 @@ public final class SprintResetModule extends ClientModule {
         if (resetPending && now >= resetAt
                 && (!waitForDamage.getValue() || mc.thePlayer.hurtTime > 0)) {
             String selectedMode = mode.getValue();
-            long stopNanos = (long) (duration.getValue() * 50_000_000.0D);
+            double stopTicks = duration.getValue();
+            if (randomize.getValue()) {
+                stopTicks *= ThreadLocalRandom.current().nextDouble(0.75D, 1.26D);
+            }
+            long stopNanos = (long) (stopTicks * 50_000_000.0D);
             if ("WTap".equals(selectedMode)) {
                 forwardKeyCode = mc.gameSettings.keyBindForward.getKeyCode();
                 if (mc.gameSettings.keyBindForward.isKeyDown()) {
