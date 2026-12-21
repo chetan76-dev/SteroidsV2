@@ -167,7 +167,7 @@ public final class ModuleCatalogue {
             } else if (category == ModuleCategory.MISC && "Client Settings".equals(entry[0])
                     && source == ModuleSource.A) {
                 manager.register(new GuiShortcutModule(entry[0],
-                        "Opens the Click GUI for client settings.", ModuleSource.CUSTOM));
+                        "Opens the Click GUI for client settings.", category, source));
             } else if (category == ModuleCategory.UTILITY && "Search Modules".equals(entry[0]) && source == ModuleSource.CUSTOM) {
                 manager.register(new SearchModulesModule());
             } else if (category == ModuleCategory.UTILITY && "Theme / Colors".equals(entry[0]) && source == ModuleSource.CUSTOM) {
