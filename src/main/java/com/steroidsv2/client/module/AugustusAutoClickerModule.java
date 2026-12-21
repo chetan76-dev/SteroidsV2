@@ -45,12 +45,12 @@ public final class AugustusAutoClickerModule extends ClientModule {
     @Override
     public void onEnable() {
         nextClickNanos = 0L;
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         nextClickNanos = 0L;
     }
 
