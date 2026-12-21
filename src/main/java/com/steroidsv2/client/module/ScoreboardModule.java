@@ -21,20 +21,32 @@ public final class ScoreboardModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null) return;
+        if (mc.theWorld == null) {
+            restoreActiveScoreboard();
+            return;
+        }
+
         Scoreboard scoreboard = mc.theWorld.getScoreboard();
         if (activeScoreboard != scoreboard) {
+            restoreActiveScoreboard();
             activeScoreboard = scoreboard;
             savedObjective = scoreboard.getObjectiveInDisplaySlot(1);
         }
+
         ScoreObjective current = scoreboard.getObjectiveInDisplaySlot(1);
         if (current != null) {
-            if (savedObjective == null) savedObjective = current;
+            // Keep the latest server-provided objective so disable restores
+            // the current sidebar rather than an obsolete earlier objective.
+            savedObjective = current;
             scoreboard.setObjectiveInDisplaySlot(1, null);
         }
     }
 
     @Override public void onDisable() {
+        restoreActiveScoreboard();
+    }
+
+    private void restoreActiveScoreboard() {
         if (activeScoreboard != null && savedObjective != null) {
             activeScoreboard.setObjectiveInDisplaySlot(1, savedObjective);
         }
