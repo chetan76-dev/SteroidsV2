@@ -20,7 +20,8 @@ public final class FastMineModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
+                || mc.thePlayer.capabilities.isCreativeMode) return;
         if (requireLeftMouse.getValue() && !Mouse.isButtonDown(0)) return;
         try {
             if (delayField == null) {
