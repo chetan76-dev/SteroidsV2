@@ -56,11 +56,27 @@ public final class BowAimbotModule extends ClientModule {
         double dy = target.posY + target.getEyeHeight() * 0.8D
                 - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
         double horizontal = Math.sqrt(dx * dx + dz * dz);
+        if (horizontal < 0.001D || velocity <= 0.001D) return;
+
+        // Estimate flight time, then account for the target's vertical movement.
+        // Re-solve the ballistic arc once using the adjusted target height.
         double gravity = 0.05D;
         double v2 = velocity * velocity;
-        double discriminant = v2 * v2 - gravity * (gravity * horizontal * horizontal + 2.0D * dy * v2);
-        if (discriminant < 0.0D || horizontal < 0.001D) return;
-        double angle = Math.atan((v2 - Math.sqrt(discriminant)) / (gravity * horizontal));
+        double initialDiscriminant = v2 * v2
+                - gravity * (gravity * horizontal * horizontal + 2.0D * dy * v2);
+        if (initialDiscriminant < 0.0D) return;
+        double initialAngle = Math.atan((v2 - Math.sqrt(initialDiscriminant))
+                / (gravity * horizontal));
+        double horizontalSpeed = velocity * Math.cos(initialAngle);
+        if (horizontalSpeed <= 0.001D) return;
+        double flightTicks = horizontal / horizontalSpeed;
+        dy += target.motionY * flightTicks;
+
+        double discriminant = v2 * v2
+                - gravity * (gravity * horizontal * horizontal + 2.0D * dy * v2);
+        if (discriminant < 0.0D) return;
+        double angle = Math.atan((v2 - Math.sqrt(discriminant))
+                / (gravity * horizontal));
         float targetYaw = (float) (Math.atan2(dz, dx) * 180.0D / Math.PI) - 90.0F;
         float targetPitch = (float) (-angle * 180.0D / Math.PI);
         float factor = (float) (smooth.getValue() / 100.0D * 0.6D);
