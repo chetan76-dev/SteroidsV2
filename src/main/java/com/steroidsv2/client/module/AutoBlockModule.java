@@ -30,8 +30,6 @@ public final class AutoBlockModule extends ClientModule {
             new BooleanSetting("Damaged", false));
     private final BooleanSetting fakeBlockAnimation = addSetting(
             new BooleanSetting("Fake block animation", false));
-    private final BooleanSetting fakeAnimationRange = addSetting(
-            new BooleanSetting("Only within range", false));
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 3.1, 2.0, 6.0, 0.1));
     private final BooleanSetting visibleOnly = addSetting(
@@ -118,8 +116,7 @@ public final class AutoBlockModule extends ClientModule {
             blockStarted = now;
         }
 
-        if (fakeBlockAnimation.getValue()
-                && (!fakeAnimationRange.getValue() || inRange)) {
+        if (fakeBlockAnimation.getValue()) {
             mc.thePlayer.setItemInUse(held, 72000);
             fakeBlockActive = true;
             setUseKey(false);
