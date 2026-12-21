@@ -25,8 +25,14 @@ public final class ClutchModule extends ClientModule {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null || stack.getItem() != Items.water_bucket) continue;
             mc.thePlayer.inventory.currentItem = slot;
-            mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack);
-            mc.thePlayer.inventory.currentItem = previous;
+            try {
+                // Synchronize the temporary hotbar selection before sending the use packet.
+                mc.playerController.updateController();
+                mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack);
+            } finally {
+                mc.thePlayer.inventory.currentItem = previous;
+                mc.playerController.updateController();
+            }
             return;
         }
     }
