@@ -58,8 +58,8 @@ public final class BowAimbotModule extends ClientModule {
         }
         if (target == null) return;
 
-        double dx = target.posX - mc.thePlayer.posX + target.motionX * bestDistance / velocity;
-        double dz = target.posZ - mc.thePlayer.posZ + target.motionZ * bestDistance / velocity;
+        double dx = target.posX - mc.thePlayer.posX;
+        double dz = target.posZ - mc.thePlayer.posZ;
         double dy = target.posY + target.getEyeHeight() * 0.8D
                 - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
         double horizontal = Math.sqrt(dx * dx + dz * dz);
@@ -77,7 +77,13 @@ public final class BowAimbotModule extends ClientModule {
         double horizontalSpeed = velocity * Math.cos(initialAngle);
         if (horizontalSpeed <= 0.001D) return;
         double flightTicks = horizontal / horizontalSpeed;
+
+        // Predict all three target axes using the estimated flight duration.
+        dx += target.motionX * flightTicks;
+        dz += target.motionZ * flightTicks;
         dy += target.motionY * flightTicks;
+        horizontal = Math.sqrt(dx * dx + dz * dz);
+        if (horizontal < 0.001D) return;
 
         double discriminant = v2 * v2
                 - gravity * (gravity * horizontal * horizontal + 2.0D * dy * v2);
