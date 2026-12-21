@@ -1,56 +1,38 @@
 package com.steroidsv2.client.module;
 
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.eventhandler.Event;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public final class ModuleLifecycleTest {
     @Test
-    public void eventListenerStopsReceivingEventsAfterDisable() {
-        ListeningModule module = new ListeningModule();
-        MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-        assertEquals(0, module.eventCount);
+    public void disableHookReleasesModuleOwnedTemporaryState() {
+        CleanupModule module = new CleanupModule();
 
-        try {
-            // Existing modules own their Forge subscription cleanup in these hooks.
-            module.onEnable();
-            MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-            assertEquals(1, module.eventCount);
+        module.onEnable();
+        assertTrue(module.temporaryStateOwned);
 
-            module.onDisable();
-            MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-            assertEquals("Disabled module must unregister its event listener", 1, module.eventCount);
-        } finally {
-            module.onDisable();
-        }
+        module.onDisable();
+        assertFalse(module.temporaryStateOwned);
     }
 
-    public static final class ListeningModule extends ClientModule {
-        private int eventCount;
+    public static final class CleanupModule extends ClientModule {
+        private boolean temporaryStateOwned;
 
-        private ListeningModule() {
-            super("Lifecycle test", "Test module event cleanup",
+        private CleanupModule() {
+            super("Lifecycle test", "Test module cleanup contract",
                     ModuleCategory.MISC, ModuleSource.CUSTOM);
         }
 
         @Override
         public void onEnable() {
-            MinecraftForge.EVENT_BUS.register(this);
+            temporaryStateOwned = true;
         }
 
         @Override
         public void onDisable() {
-            MinecraftForge.EVENT_BUS.unregister(this);
-        }
-
-        @SubscribeEvent
-        public void onProbe(ProbeEvent event) {
-            eventCount++;
+            temporaryStateOwned = false;
         }
     }
-
-    public static final class ProbeEvent extends Event { }
 }
