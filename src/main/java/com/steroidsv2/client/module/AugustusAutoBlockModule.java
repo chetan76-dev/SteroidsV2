@@ -77,8 +77,8 @@ public final class AugustusAutoBlockModule extends ClientModule {
             releaseOwnedBlock();
             return;
         }
-        if (target.maxHurtTime > maximumPlayerHurtTime.getValue()
-                || target.hurtTime > maximumHurtTime.getValue()) {
+        if (mc.thePlayer.hurtTime == maximumPlayerHurtTime.getValue()
+                || target.maxHurtTime == maximumHurtTime.getValue()) {
             releaseOwnedBlock();
             return;
         }
