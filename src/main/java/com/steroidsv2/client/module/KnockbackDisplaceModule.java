@@ -13,18 +13,30 @@ public final class KnockbackDisplaceModule extends ClientModule {
     private final BooleanSetting visibleOnly = addSetting(
             new BooleanSetting("Visible only", true));
     private int previousHurtTime;
+    private int playerEntityId = -1;
 
     public KnockbackDisplaceModule(ModuleSource source) {
         super("Knockback Displace", "Adjusts horizontal knockback away from the nearest player.",
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onEnable() { previousHurtTime = 0; }
+    @Override public void onEnable() {
+        previousHurtTime = 0;
+        playerEntityId = -1;
+    }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (mc.thePlayer == null || mc.theWorld == null) {
+            previousHurtTime = 0;
+            playerEntityId = -1;
+            return;
+        }
+        if (playerEntityId != mc.thePlayer.getEntityId()) {
+            playerEntityId = mc.thePlayer.getEntityId();
+            previousHurtTime = 0;
+        }
         int hurt = mc.thePlayer.hurtTime;
         if (hurt > 0 && previousHurtTime == 0) {
             EntityPlayer nearest = null;
