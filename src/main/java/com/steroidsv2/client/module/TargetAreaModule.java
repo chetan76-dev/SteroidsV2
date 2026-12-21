@@ -1,6 +1,7 @@
 package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.NumberSetting;
+import com.steroidsv2.client.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -10,6 +11,12 @@ import org.lwjgl.opengl.GL11;
 public final class TargetAreaModule extends ClientModule {
     private final NumberSetting fov = addSetting(
             new NumberSetting("FOV", 90.0, 10.0, 180.0, 5.0));
+    private final NumberSetting opacity = addSetting(
+            new NumberSetting("Opacity", 75.0, 10.0, 100.0, 5.0));
+    private final NumberSetting lineWidth = addSetting(
+            new NumberSetting("Line width", 1.0, 1.0, 4.0, 0.5));
+    private final BooleanSetting showInDebug = addSetting(
+            new BooleanSetting("Show with debug HUD", false));
 
     public TargetAreaModule(ModuleSource source) {
         super("Target Area", "Draws a visual FOV guide around the crosshair.",
@@ -22,11 +29,12 @@ public final class TargetAreaModule extends ClientModule {
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Text event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.gameSettings.showDebugInfo) return;
+        if (mc.thePlayer == null || (mc.gameSettings.showDebugInfo && !showInDebug.getValue())) return;
         float radius = (float) (Math.min(event.resolution.getScaledWidth(),
                 event.resolution.getScaledHeight()) * fov.getValue() / 360.0D);
         float cx = event.resolution.getScaledWidth() / 2.0F;
         float cy = event.resolution.getScaledHeight() / 2.0F;
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_LINE_BIT);
         GL11.glPushMatrix();
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
@@ -43,5 +51,6 @@ public final class TargetAreaModule extends ClientModule {
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glPopMatrix();
+        GL11.glPopAttrib();
     }
 }
