@@ -38,7 +38,7 @@ public final class AutoHealModule extends ClientModule {
 
     @Override
     public void onDisable() {
-        finishCycle();
+        finishCycle(true);
     }
 
     @Override
@@ -114,15 +114,19 @@ public final class AutoHealModule extends ClientModule {
     }
 
     private void finishCycle() {
+        finishCycle(false);
+    }
+
+    private void finishCycle(boolean force) {
         Minecraft mc = Minecraft.getMinecraft();
         if (selectedSlot >= 0 && mc.thePlayer != null
                 && mc.thePlayer.getEntityId() == playerEntityId
                 && mc.thePlayer.inventory.currentItem == selectedSlot) {
             if (restoreSlot.getValue() && previousSlot >= 0
-                    && (!usingApple || !mc.thePlayer.isUsingItem())) {
+                    && (force || !usingApple || !mc.thePlayer.isUsingItem())) {
                 mc.thePlayer.inventory.currentItem = previousSlot;
                 mc.playerController.updateController();
-            } else if (usingApple && mc.thePlayer.isUsingItem()) {
+            } else if (!force && usingApple && mc.thePlayer.isUsingItem()) {
                 return;
             }
         }
