@@ -75,11 +75,11 @@ public final class AutoArmorModule extends ClientModule {
         // Base armor remains the primary factor; Protection enchantments break
         // close ties and can make an otherwise equal piece a genuine upgrade.
         int fire = EnchantmentHelper.getEnchantmentLevel(
-                Enchantment.fire_protection.effectId, stack);
+                1 /* Protection enchantment ID: Fire Protection */, stack);
         int blast = EnchantmentHelper.getEnchantmentLevel(
-                Enchantment.blast_protection.effectId, stack);
+                3 /* Blast Protection enchantment ID */, stack);
         int projectile = EnchantmentHelper.getEnchantmentLevel(
-                Enchantment.projectile_protection.effectId, stack);
+                4 /* Projectile Protection enchantment ID */, stack);
         return armor.damageReduceAmount * 100 + protection * 5
                 + (fire + blast + projectile) * 2;
     }
