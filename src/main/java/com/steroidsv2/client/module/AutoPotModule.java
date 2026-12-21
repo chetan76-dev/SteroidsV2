@@ -22,7 +22,7 @@ public final class AutoPotModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        restoreIfOwnedAndFinished();
+        restoreIfOwnedAndFinished(true);
         clearSelection();
         manualOverride = false;
     }
@@ -78,6 +78,10 @@ public final class AutoPotModule extends ClientModule {
     }
 
     private void restoreIfOwnedAndFinished() {
+        restoreIfOwnedAndFinished(false);
+    }
+
+    private void restoreIfOwnedAndFinished(boolean force) {
         Minecraft mc = Minecraft.getMinecraft();
         if (usingSlot < 0) return;
         if (mc.thePlayer == null || mc.thePlayer.getEntityId() != usingPlayerId
@@ -85,7 +89,7 @@ public final class AutoPotModule extends ClientModule {
             clearSelection();
             return;
         }
-        if (!mc.thePlayer.isUsingItem()) {
+        if (force || !mc.thePlayer.isUsingItem()) {
             if (previousSlot >= 0) {
                 mc.thePlayer.inventory.currentItem = previousSlot;
                 mc.playerController.updateController();
