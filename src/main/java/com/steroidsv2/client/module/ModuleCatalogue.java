@@ -20,7 +20,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Timer Range", "Adjusts client timer around configured target range", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Timer Range", "Java timer-range port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Timer Range V2", "Java timer-range port", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Weapons", "Awaiting weapon-rule implementation", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "Weapons", "Selects the strongest sword or axe with enchantment-aware scoring", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Block", "Automatically blocks with a sword during combat", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Criticals", "Sends a small airborne position sequence before attacks", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Criticals", "Java critical-hit packet port", ModuleSource.A);
@@ -390,7 +390,7 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Aim Assist".equals(name) && source == ModuleSource.S) {
             manager.register(new AimAssistModule(source)); return;
         }
-        if (category == ModuleCategory.COMBAT && "Auto Weapon".equals(name) && source == ModuleSource.S) {
+        if (category == ModuleCategory.COMBAT && "Weapons".equals(name) && source == ModuleSource.S) {\n            manager.register(new WeaponsModule(source)); return;\n        }\n        if (category == ModuleCategory.COMBAT && "Auto Weapon".equals(name) && source == ModuleSource.S) {
             manager.register(new AutoWeaponModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "AutoClicker".equals(name) && source == ModuleSource.S) {
