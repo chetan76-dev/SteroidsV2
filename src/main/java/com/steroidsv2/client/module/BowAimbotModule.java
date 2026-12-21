@@ -11,6 +11,8 @@ public final class BowAimbotModule extends ClientModule {
             new NumberSetting("Range", 30.0, 5.0, 60.0, 1.0));
     private final NumberSetting smooth = addSetting(
             new NumberSetting("Smoothness", 35.0, 1.0, 100.0, 1.0));
+    private final NumberSetting fov = addSetting(
+            new NumberSetting("FOV", 120.0, 10.0, 360.0, 5.0));
 
     public BowAimbotModule(ModuleSource source) {
         super("Bow Aimbot", "Aims toward nearby players while drawing a bow.",
@@ -44,10 +46,15 @@ public final class BowAimbotModule extends ClientModule {
                     || (TargetFilters.ignoreInvisible && candidate.isInvisible())
                     || !mc.thePlayer.canEntityBeSeen(candidate)) continue;
             double distance = mc.thePlayer.getDistanceToEntity(candidate);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                target = candidate;
-            }
+            if (distance >= bestDistance) continue;
+            double aimX = candidate.posX - mc.thePlayer.posX;
+            double aimZ = candidate.posZ - mc.thePlayer.posZ;
+            float candidateYaw = (float) (Math.atan2(aimZ, aimX) * 180.0D / Math.PI) - 90.0F;
+            float yawDifference = Math.abs(MathHelper.wrapAngleTo180_float(
+                    candidateYaw - mc.thePlayer.rotationYaw));
+            if (yawDifference > fov.getValue() * 0.5D) continue;
+            bestDistance = distance;
+            target = candidate;
         }
         if (target == null) return;
 
