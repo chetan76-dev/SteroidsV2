@@ -41,7 +41,6 @@ public final class KnockbackDelayModule extends ClientModule {
     private volatile boolean holdingWeapon;
     private volatile boolean attackPressed;
     private volatile boolean validTarget;
-    private volatile boolean sprinting;
     private volatile boolean cachedRequireAir;
     private volatile boolean cachedRequireWeapon;
     private volatile boolean cachedRequireMouse;
@@ -67,7 +66,6 @@ public final class KnockbackDelayModule extends ClientModule {
         airborne = false;
         holdingWeapon = false;
         attackPressed = false;
-        sprinting = false;
     }
 
     @SubscribeEvent
@@ -92,7 +90,6 @@ public final class KnockbackDelayModule extends ClientModule {
         airborne = !mc.thePlayer.onGround;
         holdingWeapon = isWeapon(mc.thePlayer.getHeldItem());
         attackPressed = Mouse.isButtonDown(0);
-        sprinting = mc.thePlayer.isSprinting();
 
         validTarget = false;
         if (mc.objectMouseOver != null
