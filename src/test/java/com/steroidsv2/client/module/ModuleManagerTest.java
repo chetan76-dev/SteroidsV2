@@ -9,6 +9,20 @@ import static org.junit.Assert.fail;
 
 public final class ModuleManagerTest {
     @Test
+    public void existingVSourceIdRemainsSupported() {
+        ModuleManager manager = new ModuleManager();
+        ModuleDescriptor descriptor = new ModuleDescriptor("V provenance", ModuleCategory.MISC,
+                ModuleSource.V, new ModuleFactory() {
+            @Override public ClientModule create(ModuleContext context) {
+                return new ClientModule("V provenance", "Existing source id", ModuleCategory.MISC, ModuleSource.V) { };
+            }
+        });
+        ClientModule module = manager.register(descriptor);
+        assertEquals("V provenance@V", descriptor.getId());
+        assertEquals(descriptor.getId(), module.getModuleId());
+    }
+
+    @Test
     public void sameModuleNameCanHaveIndependentSourceVariants() {
         ModuleManager manager = new ModuleManager();
         manager.register(module("Aim Assist", ModuleSource.S));
