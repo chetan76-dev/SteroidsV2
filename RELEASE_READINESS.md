@@ -2,7 +2,7 @@
 
 Current branch: `codex/steroidsv2-development`
 
-Last verified build: GitHub Actions run #543 passed for the catalogue regression update; the latest Criticals removal regression build is pending in run #546. Run #539 produced a `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`) before the latest catalogue changes. CI does not confirm that Minecraft launches or that module behavior works in-game.
+Last verified build: GitHub Actions run #548 passed for the current progress report; code and catalogue checks passed in runs #542–#546, and this checklist passed in #547. Run #539 produced a `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`) before the latest catalogue changes. CI does not confirm that Minecraft launches or that module behavior works in-game.
 
 ## Before launch
 
