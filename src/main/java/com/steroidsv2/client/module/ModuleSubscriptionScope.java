@@ -45,7 +45,15 @@ public final class ModuleSubscriptionScope implements AutoCloseable {
             if (byListener.containsKey(listener)) {
                 throw new IllegalArgumentException("Listener is already subscribed in this scope");
             }
-            registrar.register(listener);
+            try {
+                registrar.register(listener);
+            } catch (Throwable registrationFailure) {
+                try { registrar.unregister(listener); }
+                catch (Throwable cleanupFailure) { registrationFailure.addSuppressed(cleanupFailure); }
+                if (registrationFailure instanceof RuntimeException) throw (RuntimeException) registrationFailure;
+                if (registrationFailure instanceof Error) throw (Error) registrationFailure;
+                throw new IllegalStateException("Event subscription failed", registrationFailure);
+            }
             Subscription subscription = new Subscription(listener);
             subscriptions.add(subscription);
             byListener.put(listener, subscription);
