@@ -25,12 +25,12 @@ public final class NullMoveModule extends ClientModule {
     @Override
     public void onEnable() {
         resetTracking();
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         restorePhysicalKeyStates();
         resetTracking();
     }
