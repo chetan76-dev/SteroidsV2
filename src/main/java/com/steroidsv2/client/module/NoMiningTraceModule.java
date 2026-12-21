@@ -20,12 +20,12 @@ public final class NoMiningTraceModule extends ClientModule {
 
     @Override
     public void onEnable() {
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
     }
 
     @SubscribeEvent
