@@ -1,8 +1,9 @@
-
 name: Build SteroidsV2
 
 on:
   push:
+    branches: ["**"]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
