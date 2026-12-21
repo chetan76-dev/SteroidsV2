@@ -2,7 +2,7 @@
 
 Current branch: `codex/steroidsv2-development`
 
-Last verified build: GitHub Actions run #539 passed for commit `6cb64309ed67f3c29a022e1fb8488a558d0a2b88`. Its `SteroidsV2-JAR` artifact exists (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`). CI does not confirm that Minecraft launches or that module behavior works in-game.
+Last verified build: GitHub Actions run #543 passed for the catalogue regression update; the latest Criticals removal regression build is pending in run #546. Run #539 produced a `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`) before the latest catalogue changes. CI does not confirm that Minecraft launches or that module behavior works in-game.
 
 ## Before launch
 
@@ -29,11 +29,11 @@ Last verified build: GitHub Actions run #539 passed for commit `6cb64309ed67f3c2
 
 For each module, test disabled and enabled behavior, its listed conditions, settings at defaults and changed values, and cleanup after disable, disconnect, death, or world change when relevant. Exercise S and A entries separately.
 
-- [ ] Combat: use a controlled target and inventory; check targeting/visibility/range conditions, click conditions, slot restoration, hitbox restoration, packet-related toggles, and that target filters respect Friends/Teams/Anti Bot state.
+- [ ] Combat: use a controlled target and inventory; check targeting/visibility/range conditions, click conditions, slot restoration, hitbox restoration, supported packet conditions, and that target filters respect Friends/Teams/Anti Bot state. Criticals S/A are deliberately absent because their implementation sent synthetic airborne position packets.
 - [ ] Movement: check normal ground, air, ladder, water, web, GUI-open, opposing-key, and key-release cases. Confirm modules restore forced key and movement state.
 - [ ] Player: check food, healing, armor, tool, inventory, chest, respawn, and item-use actions with and without matching items; confirm manual slot changes win and slots restore as configured.
 - [ ] Render: check overlays and world visuals with debug HUD, GUI open, dimension change, entity removal, and module disable; confirm render state does not leak.
-- [ ] World: check placement, mining, bridging, scaffold, clutch and action binds with suitable blocks/items; confirm temporary hotbar swaps restore.
+- [ ] World: check placement, mining, bridging, scaffold, manual clutch and action binds with suitable blocks/items; confirm AutoWater A is absent because only a manual clutch action was implemented; confirm temporary hotbar swaps restore.
 - [ ] Misc: test local command parsing and module lookup (including explicit S/A suffix), panic behavior, friend filtering, diagnostics and server-correction display.
 - [ ] Fun: check particle, kill-message, auto-run and suspect-list conditions; confirm chat output only occurs under the configured module trigger.
 - [ ] Utility: verify config/profile actions, theme, search, panic key, and module key behavior.
@@ -43,4 +43,4 @@ For each module, test disabled and enabled behavior, its listed conditions, sett
 - [ ] For each failure, capture exact steps, expected result, observed result, settings, and crash/log output.
 - [ ] Distinguish reproducible defects from missing vendor-reference behavior.
 - [ ] Do not mark modules in-game verified until the corresponding checks pass.
-- [ ] Keep No Slow, Ghost Hand, and other reference-blocked modules blocked until their behavior and safe implementation are established.
+- [ ] Keep No Slow, Ghost Hand, Reach S, Piercing S, TP Aura A, Shuffle Mode A and unavailable custom utility modules absent until reliable behavior references exist. AutoWater A is omitted because the available implementation only performs a manual action. Criticals S/A are removed because their packet spoofing conflicts with the no-bypass requirement.
