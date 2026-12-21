@@ -45,8 +45,6 @@ public final class VelocityModule extends ClientModule {
             new NumberSetting("Reduce to", 35.0, 0.0, 100.0, 1.0));
     private final NumberSetting fov = addSetting(
             new NumberSetting("FOV", 360.0, 0.0, 360.0, 1.0));
-    private final NumberSetting jumpChance = addSetting(
-            new NumberSetting("Jump chance", 100.0, 0.0, 100.0, 1.0));
     private final BooleanSetting requireSprintingJump = addSetting(
             new BooleanSetting("Sprinting", true));
 
@@ -68,7 +66,6 @@ public final class VelocityModule extends ClientModule {
     private volatile String verticalCached = "Never";
     private volatile double chanceCached = 100.0;
     private volatile double reduceToCached = 35.0;
-    private volatile double jumpChanceCached = 100.0;
     private volatile long delayCached;
     private volatile int jumpPendingTicks;
 
@@ -116,7 +113,6 @@ public final class VelocityModule extends ClientModule {
         verticalCached = ignoreVertical.getValue();
         chanceCached = chance.getValue();
         reduceToCached = reduceTo.getValue();
-        jumpChanceCached = jumpChance.getValue();
         delayCached = (long) (reduceDelay.getValue() * 50.0);
         if (jumpPendingTicks > 0) {
             if (mc.thePlayer.onGround) mc.thePlayer.jump();
@@ -150,7 +146,7 @@ public final class VelocityModule extends ClientModule {
 
         if ("Jump".equals(modeCached)) {
             if ((!sprintRequiredCached || sprinting)
-                    && random.nextDouble(100.0) < jumpChanceCached && onGround) {
+                    && random.nextDouble(100.0) < chanceCached && onGround) {
                 jumpPendingTicks = 1;
             }
             return;
