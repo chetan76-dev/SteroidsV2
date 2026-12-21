@@ -1,5 +1,6 @@
 package com.steroidsv2.client.module;
 
+import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -9,6 +10,8 @@ public final class KnockbackDisplaceModule extends ClientModule {
             new NumberSetting("Displace strength", 0.35, 0.05, 1.0, 0.05));
     private final NumberSetting range = addSetting(
             new NumberSetting("Target range", 6.0, 1.0, 12.0, 0.5));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
     private int previousHurtTime;
 
     public KnockbackDisplaceModule(ModuleSource source) {
@@ -30,6 +33,12 @@ public final class KnockbackDisplaceModule extends ClientModule {
                 if (!(object instanceof EntityPlayer)) continue;
                 EntityPlayer candidate = (EntityPlayer) object;
                 if (candidate == mc.thePlayer || candidate.isDead || !candidate.isEntityAlive()) continue;
+                if (TargetFilters.isFriend(candidate.getName())) continue;
+                if (TargetFilters.ignoreInvisible && candidate.isInvisible()) continue;
+                if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(candidate)) continue;
+                if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                        || mc.getNetHandler().getPlayerInfo(candidate.getUniqueID()) == null)) continue;
+                if (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(candidate)) continue;
                 double d = mc.thePlayer.getDistanceToEntity(candidate);
                 if (d < distance) { distance = d; nearest = candidate; }
             }
