@@ -40,10 +40,10 @@ public final class AugustusVelocityModule extends ClientModule {
         cachedVertical = vertical.getValue() / 100.0D;
         cachedChance = chance.getValue();
         cancelVelocity = "Cancel".equals(mode.getValue());
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         localEntityId = -1;
         cachedHorizontal = 1.0D;
         cachedVertical = 1.0D;
