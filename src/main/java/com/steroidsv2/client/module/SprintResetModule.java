@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Sprint reset triggered by a fresh attack click. */
 public final class SprintResetModule extends ClientModule {
     private final ModeSetting mode = addSetting(new ModeSetting(
-            "Mode", "WTap", "WTap", "Sneak", "NoStop"));
+            "Mode", "WTap", "WTap", "Sneak"));
     private final NumberSetting delay = addSetting(
             new NumberSetting("Delay", 4.0, 0.0, 8.0, 1.0));
     private final BooleanSetting randomize = addSetting(
@@ -26,7 +26,7 @@ public final class SprintResetModule extends ClientModule {
     private final BooleanSetting requireWeapon = addSetting(
             new BooleanSetting("Holding weapon", false));
     private final NumberSetting duration = addSetting(
-            new NumberSetting("Stop duration", 2.0, 1.0, 6.0, 1.0));
+            new NumberSetting("Stop duration (ticks)", 2.0, 1.0, 6.0, 1.0));
 
     private boolean previousAttack;
     private boolean restoreSprint;
@@ -77,7 +77,7 @@ public final class SprintResetModule extends ClientModule {
             if ("Sneak".equals(mode.getValue())) {
                 KeyBinding.setKeyBindState(mc.gameSettings.keyBindSneak.getKeyCode(), true);
                 sneakHeld = true;
-                restoreAt = now + (long) (duration.getValue() * 1_000_000.0);
+                restoreAt = now + (long) (duration.getValue() * 50_000_000.0);
             } else {
                 restoreSprint = mc.thePlayer.isSprinting();
                 mc.thePlayer.setSprinting(false);
