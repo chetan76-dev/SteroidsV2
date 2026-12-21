@@ -2,12 +2,14 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.BlockPos;
 
 public final class SafeWalkModule extends ClientModule {
     private final NumberSetting edgeDistance = addSetting(
             new NumberSetting("Edge distance", 0.35, 0.1, 0.8, 0.05));
     private boolean forcedSneak;
+    private EntityPlayerSP trackedPlayer;
 
     public SafeWalkModule(ModuleSource source) {
         this("Safe Walk", source);
@@ -23,17 +25,22 @@ public final class SafeWalkModule extends ClientModule {
 
     @Override public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (forcedSneak && mc.thePlayer != null
-                && !mc.gameSettings.keyBindSneak.isKeyDown()) {
-            mc.thePlayer.setSneaking(false);
-        }
-        forcedSneak = false;
+        restoreForcedSneak(mc);
+        trackedPlayer = null;
     }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (mc.thePlayer == null || mc.theWorld == null) {
+            restoreForcedSneak(mc);
+            trackedPlayer = null;
+            return;
+        }
+        if (trackedPlayer != mc.thePlayer) {
+            restoreForcedSneak(mc);
+            trackedPlayer = mc.thePlayer;
+        }
         if (mc.currentScreen != null) { releaseIfNeeded(mc); return; }
         if (!mc.thePlayer.onGround || mc.thePlayer.isRiding()
                 || (!mc.gameSettings.keyBindForward.isKeyDown()
@@ -67,7 +74,15 @@ public final class SafeWalkModule extends ClientModule {
 
     private void releaseIfNeeded(Minecraft mc) {
         if (forcedSneak && !mc.gameSettings.keyBindSneak.isKeyDown()
-                && mc.thePlayer != null) mc.thePlayer.setSneaking(false);
+                && trackedPlayer != null) trackedPlayer.setSneaking(false);
+        forcedSneak = false;
+    }
+
+    private void restoreForcedSneak(Minecraft mc) {
+        if (forcedSneak && trackedPlayer != null && mc.gameSettings != null
+                && !mc.gameSettings.keyBindSneak.isKeyDown()) {
+            trackedPlayer.setSneaking(false);
+        }
         forcedSneak = false;
     }
 }
