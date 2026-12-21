@@ -35,6 +35,27 @@ public final class ModuleLifecycleTest {
     }
 
     @Test
+    public void partialRegistrationFailureIsRolledBack() {
+        final int[] removals = {0};
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(new ModuleSubscriptionScope.EventRegistrar() {
+            @Override public void register(Object listener) {
+                throw new IllegalStateException("registration failed after partial work");
+            }
+            @Override public void unregister(Object listener) { removals[0]++; }
+        });
+        scope.activate();
+        try {
+            scope.subscribe(new Object());
+            fail("Expected registration failure");
+        } catch (IllegalStateException expected) {
+            assertEquals("registration failed after partial work", expected.getMessage());
+        }
+        assertEquals(1, removals[0]);
+        assertTrue(scope.isActive());
+        scope.close();
+    }
+
+    @Test
     public void closeAttemptsEverySubscriptionAfterOneCleanupFails() {
         final List<Object> registered = new ArrayList<Object>();
         final List<Object> unregistered = new ArrayList<Object>();
