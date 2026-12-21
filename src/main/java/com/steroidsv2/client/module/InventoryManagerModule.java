@@ -1,5 +1,6 @@
 package com.steroidsv2.client.module;
 
+import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.inventory.Container;
@@ -16,6 +17,14 @@ import net.minecraft.item.ItemTool;
 public final class InventoryManagerModule extends ClientModule {
     private final NumberSetting delay = addSetting(
             new NumberSetting("Move delay (ticks)", 3.0, 1.0, 20.0, 1.0));
+    private final BooleanSetting swords = addSetting(
+            new BooleanSetting("Move swords", true));
+    private final BooleanSetting tools = addSetting(
+            new BooleanSetting("Move tools", true));
+    private final BooleanSetting blocks = addSetting(
+            new BooleanSetting("Move blocks", true));
+    private final BooleanSetting food = addSetting(
+            new BooleanSetting("Move food", true));
     private int ticks;
 
     public InventoryManagerModule(ModuleSource source) {
@@ -66,14 +75,22 @@ public final class InventoryManagerModule extends ClientModule {
     }
 
     private int score(ItemStack stack, int hotbarSlot) {
-        if (hotbarSlot == 0 && stack.getItem() instanceof ItemSword) return 100;
-        if (hotbarSlot == 1 && stack.getItem() instanceof ItemTool) return 90;
-        if (hotbarSlot >= 2 && hotbarSlot <= 5 && stack.getItem() instanceof ItemBlock) return 80;
-        if (hotbarSlot == 6 && stack.getItem() instanceof ItemFood) return 70;
-        if (stack.getItem() instanceof ItemSword) return 40;
-        if (stack.getItem() instanceof ItemTool) return 30;
-        if (stack.getItem() instanceof ItemBlock) return 20;
-        if (stack.getItem() instanceof ItemFood) return 10;
+        if (stack.getItem() instanceof ItemSword) {
+            if (!swords.getValue()) return 0;
+            return hotbarSlot == 0 ? 100 : 40;
+        }
+        if (stack.getItem() instanceof ItemTool) {
+            if (!tools.getValue()) return 0;
+            return hotbarSlot == 1 ? 90 : 30;
+        }
+        if (stack.getItem() instanceof ItemBlock) {
+            if (!blocks.getValue()) return 0;
+            return hotbarSlot >= 2 && hotbarSlot <= 5 ? 80 : 20;
+        }
+        if (stack.getItem() instanceof ItemFood) {
+            if (!food.getValue()) return 0;
+            return hotbarSlot == 6 ? 70 : 10;
+        }
         return 0;
     }
 }
