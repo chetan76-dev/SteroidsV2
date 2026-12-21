@@ -52,6 +52,7 @@ public final class AutoGappleModule extends ClientModule {
             selectedSlot = slot;
             playerEntityId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
+            mc.playerController.updateController();
             usingApple = true;
             if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) restore();
             return;
@@ -65,6 +66,7 @@ public final class AutoGappleModule extends ClientModule {
                     && mc.thePlayer.inventory.currentItem == selectedSlot
                     && previousSlot >= 0) {
                 mc.thePlayer.inventory.currentItem = previousSlot;
+                mc.playerController.updateController();
             }
             clearCycle();
         }
