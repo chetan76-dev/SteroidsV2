@@ -29,7 +29,8 @@ public final class ScaffoldModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
+                || mc.thePlayer.isSpectator() || mc.thePlayer.capabilities.isFlying) {
             tickCounter = 0;
             return;
         }
