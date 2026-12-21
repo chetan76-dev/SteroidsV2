@@ -20,6 +20,6 @@ public final class AutoWalkModule extends ClientModule {
     @Override
     public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.gameSettings != null) KeyBindAccess.setPressed(mc.gameSettings.keyBindForward, false);
+        if (mc.gameSettings != null) KeyBindAccess.restorePhysicalState(mc.gameSettings.keyBindForward);
     }
 }
