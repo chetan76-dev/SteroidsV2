@@ -20,6 +20,16 @@ public final class SettingTest {
     }
 
     @Test
+    public void numberSettingRejectsNonFiniteBoundsAndSteps() {
+        try {
+            new NumberSetting("Range", 1.0, 0.0, 10.0, Double.NaN);
+            fail("Expected a non-finite step to be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertEquals("Invalid number setting bounds", expected.getMessage());
+        }
+    }
+
+    @Test
     public void steppedNumberValueDoesNotExposeBinaryFloatNoise() {
         NumberSetting range = new NumberSetting("Range", 3.5, 0.1, 8.0, 0.2);
 
