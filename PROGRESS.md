@@ -27,6 +27,12 @@ A successful compile does not establish that every listed module behaves correct
 
 These are deliberately not registered as no-op modules. Their exact behavior/settings need reliable references before implementation; behavior must not be inferred from names.
 
+## Review findings and No Slow investigation
+
+- No Slow cannot use the later Forge `InputUpdateEvent` hook on Forge 1.8.9. Vanilla 1.8.9 applies item-use movement slowdown inside `EntityPlayerSP.onLivingUpdate`, after movement input is updated. A coremod/ASM transformer could intercept that path, but it is invasive, can conflict with other transformers, and does not establish Slinky or Augustus settings/behavior. No such transformer was added without a reliable source reference and verification path.
+- Weapon selection review found that `WeaponsModule` estimates axe damage from the unlocalized item name while sword damage uses the item's own damage method. The estimate needs checking against the project's exact 1.8.9 mappings and modded-item handling before changing scoring; no source-parity claim or unverified correction is made.
+- Other reviewed combat settings are exposed through the shared settings controls in source, but module behavior still needs in-game verification. Missing source-specific controls cannot be reconstructed from module names.
+
 ## Verification and blockers
 
 - GitHub Actions run #471 succeeded for `b275a531681ef3ca72e1efee9f7024b744aec55c` after placeholder cleanup and No Slow removal.
@@ -36,7 +42,8 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - GitHub Actions run #484 compiled the finite-number validation.
 - Run #485 caught a missing JUnit static import in the new edge-case test; that import was added, and run #486 succeeded with the full build and unit tests.
 - GitHub Actions run #487 succeeded for the prior report update.
-- The Forge 1.8.9 API class index has no `InputUpdateEvent`, confirming the documented No Slow input-hook blocker for this Forge target.
+- GitHub Actions run #489 succeeded for commit `7018c3e02072d9b9f7bac629023b2e12d9903ac6`.
+- The Forge 1.8.9 API class index has no `InputUpdateEvent`, confirming that event is unavailable on this target.
 - Added a JUnit test source set to the Java 8 / Gradle 2.14.1 build. No in-game runtime tests have run.
 - The Slinky and Augustus JARs named in the chat are local Downloads files and cannot be read through the GitHub connector. Exact source settings/defaults and parity remain blocked on access to those references.
 - No cloud coding workspace is attached to this session. Local command startup fails before command execution with `CreateProcessSecurityEnvironment failed (HRESULT = 0x80070005)`. Windows reports this HRESULT as access denied; it is a Codex host process-launch security failure, not a Gradle error. The host needs its process security environment/token creation permissions repaired. GitHub branch edits and Actions builds remain available through the connector.
