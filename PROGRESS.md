@@ -14,6 +14,7 @@ Audit baseline: `main` at `4a817432af034c0c84ecdb88c8a39955b67fe03f` (2026-12-21
 - Fixed outbound packet-delay scheduling so delayed writes remain ordered and are failed cleanly if the channel disconnects.
 - Updated the README to describe current project state and the CI build.
 - Number settings now reject non-finite bounds/steps and snap with decimal arithmetic to avoid floating-point noise in displayed values.
+- Config saves now serialize to a temporary sibling file and replace the active JSON only after the write closes; profile-copy behavior is unchanged.
 
 A successful compile does not establish that every listed module behaves correctly in-game. No module is marked fully complete until its behavior has been individually verified.
 
@@ -53,3 +54,4 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 - GitHub Actions run #494 succeeded for progress commit `53742f6307b9bf13a042f349b9da4976000fe99d`.
 - GitHub Actions run #495 succeeded for the vanilla Sharpness formula fix; #496 for extraction of the attribute scorer; and #497 for its new JUnit tests.
+- GitHub Actions run #500 succeeded for this report update; #501 succeeded for temporary-file config saves; and #502 succeeded for the config save/load JUnit test.
