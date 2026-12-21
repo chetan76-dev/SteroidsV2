@@ -28,3 +28,29 @@ public final class ModuleLifecycleTest {
         }
     }
 
+    public static final class ListeningModule extends ClientModule {
+        private int eventCount;
+
+        private ListeningModule() {
+            super("Lifecycle test", "Test module event cleanup",
+                    ModuleCategory.MISC, ModuleSource.CUSTOM);
+        }
+
+        @Override
+        public void onEnable() {
+            MinecraftForge.EVENT_BUS.register(this);
+        }
+
+        @Override
+        public void onDisable() {
+            MinecraftForge.EVENT_BUS.unregister(this);
+        }
+
+        @SubscribeEvent
+        public void onProbe(ProbeEvent event) {
+            eventCount++;
+        }
+    }
+
+    public static final class ProbeEvent extends Event { }
+}
