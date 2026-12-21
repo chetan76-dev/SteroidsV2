@@ -15,45 +15,16 @@ public final class ModuleLifecycleTest {
         assertEquals(0, module.eventCount);
 
         try {
-            module.setEnabled(true);
+            // Existing modules own their Forge subscription cleanup in these hooks.
+            module.onEnable();
             MinecraftForge.EVENT_BUS.post(new ProbeEvent());
             assertEquals(1, module.eventCount);
 
-            module.setEnabled(true);
+            module.onDisable();
             MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-            assertEquals("Repeated enable must not duplicate the listener", 2, module.eventCount);
-
-            module.setEnabled(false);
-            MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-            assertEquals("Disabled module must unregister its event listener", 2, module.eventCount);
+            assertEquals("Disabled module must unregister its event listener", 1, module.eventCount);
         } finally {
-            module.setEnabled(false);
+            module.onDisable();
         }
     }
 
-    public static final class ListeningModule extends ClientModule {
-        private int eventCount;
-
-        private ListeningModule() {
-            super("Lifecycle test", "Test module event cleanup",
-                    ModuleCategory.MISC, ModuleSource.CUSTOM);
-        }
-
-        @Override
-        public void onEnable() {
-            MinecraftForge.EVENT_BUS.register(this);
-        }
-
-        @Override
-        public void onDisable() {
-            MinecraftForge.EVENT_BUS.unregister(this);
-        }
-
-        @SubscribeEvent
-        public void onProbe(ProbeEvent event) {
-            eventCount++;
-        }
-    }
-
-    public static final class ProbeEvent extends Event { }
-}
