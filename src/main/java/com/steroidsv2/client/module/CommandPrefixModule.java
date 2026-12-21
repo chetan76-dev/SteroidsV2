@@ -36,7 +36,8 @@ public final class CommandPrefixModule extends ClientModule {
             ClientModule target = findModule(parts[1]);
             if (target != null) {
                 target.toggle();
-                reply(target.getName() + (target.isEnabled() ? " enabled" : " disabled"));
+                reply(target.isActionModule() ? target.getName() + " triggered"
+                        : target.getName() + (target.isEnabled() ? " enabled" : " disabled"));
             } else reply("Module not found: " + parts[1]);
             event.setCanceled(true);
         } else if ("panic".equals(name)) {
