@@ -23,6 +23,21 @@ public class KeyBindingStateTest {
     }
 
     @Test
+    public void readsAConfiguredMouseBindingState() {
+        int mouseKeyCode = -99;
+        KeyBinding binding = new KeyBinding("key.test.configured_mouse_input", mouseKeyCode,
+                "key.categories.misc");
+        try {
+            KeyBinding.setKeyBindState(mouseKeyCode, true);
+            assertTrue(KeyBindingState.isPressed(binding));
+            KeyBinding.setKeyBindState(mouseKeyCode, false);
+            assertFalse(KeyBindingState.isPressed(binding));
+        } finally {
+            KeyBinding.setKeyBindState(mouseKeyCode, false);
+        }
+    }
+
+    @Test
     public void nullBindingIsNotPressed() {
         assertFalse(KeyBindingState.isPressed(null));
     }
