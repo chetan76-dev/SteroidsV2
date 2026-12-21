@@ -1,5 +1,6 @@
 package com.steroidsv2.client.module;
 
+import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -12,6 +13,8 @@ public final class TimerRangeModule extends ClientModule {
             new NumberSetting("Range", 4.0, 1.0, 8.0, 0.25));
     private final NumberSetting timerSpeed = addSetting(
             new NumberSetting("Timer speed", 1.1, 1.0, 1.5, 0.01));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     public TimerRangeModule(String name, ModuleSource source) {
         super(name, "Adjusts client timer speed while another player is within range.",
@@ -40,6 +43,9 @@ public final class TimerRangeModule extends ClientModule {
             if (TargetFilters.ignoreInvisible && target.isInvisible()) continue;
             if (TargetFilters.isFriend(target.getName())) continue;
             if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) continue;
+            if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                    || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null)) continue;
+            if (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target)) continue;
             if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
                     || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null)) continue;
             if (mc.thePlayer.getDistanceToEntity(target) <= range.getValue()) {
