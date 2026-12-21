@@ -8,6 +8,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.lang.reflect.Field;
 
+/** Clears the local mining latch when the player initiates an entity attack. */
 public final class NoMiningTraceModule extends ClientModule {
     private static Field hittingBlockField;
     private static boolean fieldResolved;
@@ -17,17 +18,24 @@ public final class NoMiningTraceModule extends ClientModule {
                 ModuleCategory.WORLD, source);
     }
 
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
-    @Override public void onDisable() { MinecraftForge.EVENT_BUS.unregister(this); }
+    @Override
+    public void onEnable() {
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @Override
+    public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
+    }
 
     @SubscribeEvent
     public void onAttack(AttackEntityEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (event.entityPlayer != mc.thePlayer || mc.playerController == null) return;
-        if (isHittingBlock(mc.playerController)) event.setCanceled(true);
+        clearMiningLatch(mc.playerController);
     }
 
-    private boolean isHittingBlock(PlayerControllerMP controller) {
+    private void clearMiningLatch(PlayerControllerMP controller) {
         if (!fieldResolved) {
             fieldResolved = true;
             try {
@@ -41,11 +49,11 @@ public final class NoMiningTraceModule extends ClientModule {
                 hittingBlockField = null;
             }
         }
-        if (hittingBlockField == null) return false;
+        if (hittingBlockField == null) return;
         try {
-            return hittingBlockField.getBoolean(controller);
+            hittingBlockField.setBoolean(controller, false);
         } catch (IllegalAccessException ignored) {
-            return false;
+            // If the mapped field cannot be accessed, leave vanilla behavior intact.
         }
     }
 }
