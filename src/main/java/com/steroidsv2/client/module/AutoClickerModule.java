@@ -152,10 +152,12 @@ public final class AutoClickerModule extends ClientModule {
         double delayMillis = 1000.0 / cps;
 
         if ("Butterfly".equals(pattern.getValue())) {
+            // Alternate a short interval with a compensating interval so the
+            // configured CPS remains the long-run average instead of doubling it.
             if (butterflyFastClick) {
-                delayMillis = 14.0;
+                delayMillis = Math.max(14.0, delayMillis * 2.0 - 14.0);
             } else {
-                delayMillis = Math.max(14.0, delayMillis - 14.0);
+                delayMillis = 14.0;
             }
             butterflyFastClick = !butterflyFastClick;
         }
