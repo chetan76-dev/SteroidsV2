@@ -2,6 +2,7 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.network.PacketEntityId;
 import com.steroidsv2.client.network.PacketEvent;
+import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,6 +22,8 @@ public final class LagRangeModule extends ClientModule {
             new NumberSetting("Maximum range", 6.0, 1.0, 12.0, 0.25));
     private final NumberSetting delay = addSetting(
             new NumberSetting("Delay (ms)", 80.0, 10.0, 300.0, 10.0));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
     private volatile Set<Integer> targetIds = Collections.emptySet();
     private volatile long cachedDelayMillis;
 
@@ -53,7 +56,13 @@ public final class LagRangeModule extends ClientModule {
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
-            if (target == mc.thePlayer || target.isDead || TargetFilters.isFriend(target.getName())) continue;
+            if (target == mc.thePlayer || target.isDead || target.getHealth() <= 0.0F) continue;
+            if (TargetFilters.isFriend(target.getName())) continue;
+            if (TargetFilters.ignoreInvisible && target.isInvisible()) continue;
+            if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) continue;
+            if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                    || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null)) continue;
+            if (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target)) continue;
             double distance = mc.thePlayer.getDistanceToEntity(target);
             if (distance >= min && distance <= max) ids.add(target.getEntityId());
         }
