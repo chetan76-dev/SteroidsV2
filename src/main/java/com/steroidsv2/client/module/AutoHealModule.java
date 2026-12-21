@@ -30,6 +30,7 @@ public final class AutoHealModule extends ClientModule {
     private int playerEntityId = -1;
     private int lastAttemptTick = -1000;
     private boolean usingApple;
+    private boolean manualOverride;
 
     public AutoHealModule(ModuleSource source) {
         super("AutoHeal", "Automatically uses emergency healing items at low health.",
@@ -39,6 +40,7 @@ public final class AutoHealModule extends ClientModule {
     @Override
     public void onDisable() {
         finishCycle(true);
+        manualOverride = false;
     }
 
     @Override
@@ -54,6 +56,7 @@ public final class AutoHealModule extends ClientModule {
                     || mc.thePlayer.inventory.currentItem != selectedSlot) {
                 // A manual slot change always wins over the module.
                 clearCycle();
+                manualOverride = true;
                 return;
             }
             if (usingApple && mc.thePlayer.isUsingItem()) return;
@@ -61,9 +64,12 @@ public final class AutoHealModule extends ClientModule {
             return;
         }
 
-        if (mc.thePlayer.capabilities.isCreativeMode
+        if (mc.thePlayer.getHealth() > health.getValue()) {
+            manualOverride = false;
+            return;
+        }
+        if (manualOverride || mc.thePlayer.capabilities.isCreativeMode
                 || mc.thePlayer.isUsingItem()
-                || mc.thePlayer.getHealth() > health.getValue()
                 || mc.thePlayer.ticksExisted - lastAttemptTick < 20) return;
 
         int slot = usePotions.getValue() ? findSplashHealPotion(mc) : -1;
