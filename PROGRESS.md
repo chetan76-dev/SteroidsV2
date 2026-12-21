@@ -26,8 +26,9 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 ## Verification and blockers
 
-- GitHub Actions run #471 completed successfully for `b275a531681ef3ca72e1efee9f7024b744aec55c`. It built and packaged the Forge mod with Java 8 and Gradle 2.14.1 after removing placeholder registrations and deleting No Slow.
-- A fresh run is queued for the README update at `1c65c21059107f3c3889783c60c9848236a3a2ee`; this report should be updated after checking its result.
+- GitHub Actions run #471 succeeded for `b275a531681ef3ca72e1efee9f7024b744aec55c` after placeholder cleanup and No Slow removal.
+- GitHub Actions run #479 succeeded for `6fb52e97ae30e008ea23a4f95d9a420c79382936`, building and packaging the mod and running the new JUnit tests for setting normalization/serialization, independent S/A variants, and omission of incomplete catalogue entries.
+- Added a JUnit test source set to the Java 8 / Gradle 2.14.1 build. No in-game runtime tests have run.
 - No in-game runtime tests have run.
 - The Slinky and Augustus JARs named in the chat are local Downloads files and cannot be read through the GitHub connector. Exact source settings/defaults and parity remain blocked on access to those references.
 - No cloud coding workspace is attached to this session. Local command startup fails before command execution with `CreateProcessSecurityEnvironment failed (HRESULT = 0x80070005)`. Windows reports this HRESULT as access denied; it is a Codex host process-launch security failure, not a Gradle error. The host needs its process security environment/token creation permissions repaired. GitHub branch edits and Actions builds remain available through the connector.
