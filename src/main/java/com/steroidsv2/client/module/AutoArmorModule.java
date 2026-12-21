@@ -2,6 +2,8 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 
@@ -27,26 +29,33 @@ public final class AutoArmorModule extends ClientModule {
             return;
         }
         ticks++;
-        if (ticks < delay.getValue().intValue()) return;
+        if (ticks < Math.max(1, delay.getValue().intValue())) return;
+
         for (int armorType = 0; armorType < 4; armorType++) {
             ItemStack equipped = mc.thePlayer.inventory.armorItemInSlot(armorType);
-            int equippedProtection = equipped != null && equipped.getItem() instanceof ItemArmor
-                    ? ((ItemArmor) equipped.getItem()).damageReduceAmount : -1;
+            int equippedScore = armorScore(equipped, armorType);
             int bestSlot = -1;
-            int bestProtection = equippedProtection;
+            int bestScore = equippedScore;
+
             for (int slot = 0; slot < 36; slot++) {
                 ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
                 if (stack == null || !(stack.getItem() instanceof ItemArmor)) continue;
-                ItemArmor armor = (ItemArmor) stack.getItem();
-                if (armor.armorType == armorType && armor.damageReduceAmount > bestProtection) {
-                    bestProtection = armor.damageReduceAmount;
+                if (((ItemArmor) stack.getItem()).armorType != armorType) continue;
+
+                int score = armorScore(stack, armorType);
+                if (score > bestScore) {
+                    bestScore = score;
                     bestSlot = slot;
                 }
             }
+
             if (bestSlot < 0) continue;
             int containerSlot = bestSlot < 9 ? bestSlot + 36 : bestSlot;
             int armorContainerSlot = 5 + (3 - armorType);
             int windowId = mc.thePlayer.inventoryContainer.windowId;
+
+            // Cursor is known to be empty above; the three clicks safely swap
+            // the better piece into the armor slot and return old armor to inventory.
             mc.playerController.windowClick(windowId, containerSlot, 0, 0, mc.thePlayer);
             mc.playerController.windowClick(windowId, armorContainerSlot, 0, 0, mc.thePlayer);
             mc.playerController.windowClick(windowId, containerSlot, 0, 0, mc.thePlayer);
@@ -54,5 +63,17 @@ public final class AutoArmorModule extends ClientModule {
             return;
         }
         ticks = 0;
+    }
+
+    private int armorScore(ItemStack stack, int armorType) {
+        if (stack == null || !(stack.getItem() instanceof ItemArmor)) return -1;
+        ItemArmor armor = (ItemArmor) stack.getItem();
+        if (armor.armorType != armorType) return -1;
+
+        int protection = EnchantmentHelper.getEnchantmentLevel(
+                Enchantment.protection.effectId, stack);
+        // Base armor remains the primary factor; Protection enchantments break
+        // close ties and can make an otherwise equal piece a genuine upgrade.
+        return armor.damageReduceAmount * 100 + protection * 5;
     }
 }
