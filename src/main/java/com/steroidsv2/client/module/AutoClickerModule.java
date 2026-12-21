@@ -34,10 +34,6 @@ public final class AutoClickerModule extends ClientModule {
             new BooleanSetting("Simulate exhaust", true));
     private final BooleanSetting allowBlockBreak = addSetting(
             new BooleanSetting("Allow breaking blocks", false));
-    private final BooleanSetting requireLeftMouse = addSetting(
-            new BooleanSetting("Require left mouse", true));
-    private final BooleanSetting pauseWhileRightMouse = addSetting(
-            new BooleanSetting("Pause while right mouse", false));
     private final BooleanSetting requireWeapon = addSetting(
             new BooleanSetting("Holding weapon", false));
     private final BooleanSetting requireNotUsingItem = addSetting(
@@ -86,11 +82,7 @@ public final class AutoClickerModule extends ClientModule {
         }
 
         int attackKey = mc.gameSettings.keyBindAttack.getKeyCode();
-        if (requireLeftMouse.getValue() && !mc.gameSettings.keyBindAttack.isKeyDown()) {
-            resetTiming();
-            return;
-        }
-        if (pauseWhileRightMouse.getValue() && org.lwjgl.input.Mouse.isButtonDown(1)) {
+        if (!mc.gameSettings.keyBindAttack.isKeyDown()) {
             resetTiming();
             return;
         }
