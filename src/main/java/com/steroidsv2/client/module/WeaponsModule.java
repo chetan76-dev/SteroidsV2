@@ -1,12 +1,17 @@
 package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
+import com.google.common.collect.Multimap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.util.MovingObjectPosition;
+
+import java.util.Collection;
 
 /** Selects a strong sword or axe for the living entity under the crosshair. */
 public final class WeaponsModule extends ClientModule {
@@ -17,7 +22,7 @@ public final class WeaponsModule extends ClientModule {
     private boolean manualOverride;
 
     public WeaponsModule(ModuleSource source) {
-        super("Weapons", "Selects the strongest sword or axe using 1.8.9 item damage values.",
+        super("Weapons", "Selects the strongest sword or axe using item attack attributes.",
                 ModuleCategory.COMBAT, source);
     }
 
@@ -63,21 +68,10 @@ public final class WeaponsModule extends ClientModule {
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null) continue;
-            float base;
             boolean sword = stack.getItem() instanceof ItemSword;
-            if (sword) {
-                base = ((ItemSword) stack.getItem()).getDamageVsEntity();
-            } else if (stack.getItem() instanceof ItemAxe) {
-                // 1.8.9 ItemAxe exposes no public base-damage getter in stable_20.
-                // Use conservative material-tier estimates rather than reflection.
-                String itemName = stack.getItem().getUnlocalizedName().toLowerCase(java.util.Locale.ROOT);
-                base = itemName.contains("diamond") ? 6.0F
-                        : itemName.contains("iron") ? 5.0F
-                        : itemName.contains("stone") ? 4.0F
-                        : itemName.contains("gold") ? 3.0F : 3.0F;
-            } else {
-                continue;
-            }
+            if (!sword && !(stack.getItem() instanceof ItemAxe)) continue;
+            float base = getAttackDamage(stack);
+            if (!Float.isFinite(base)) continue;
             float score = base + getSharpnessBonus(stack);
             if (score > bestScore || (score == bestScore && preferSword.getValue() && sword && !bestIsSword)) {
                 bestScore = score;
@@ -87,8 +81,6 @@ public final class WeaponsModule extends ClientModule {
         }
 
         if (bestSlot < 0) {
-            // Do not leave an automatically selected weapon equipped after the
-            // inventory no longer contains a valid sword or axe.
             restore();
             return;
         }
@@ -99,6 +91,35 @@ public final class WeaponsModule extends ClientModule {
             mc.thePlayer.inventory.currentItem = bestSlot;
             if (mc.playerController != null) mc.playerController.updateController();
         }
+    }
+
+    /**
+     * Reads the stack's actual attack-damage attribute instead of inferring
+     * vanilla material from a localized/unlocalized item name.
+     */
+    private float getAttackDamage(ItemStack stack) {
+        Multimap<String, AttributeModifier> modifiers = stack.getAttributeModifiers();
+        Collection<AttributeModifier> damageModifiers =
+                modifiers.get(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
+        if (damageModifiers.isEmpty()) return Float.NaN;
+
+        double additive = 0.0D;
+        double baseScaled = 0.0D;
+        double multiplier = 1.0D;
+        for (AttributeModifier modifier : damageModifiers) {
+            if (modifier.getOperation() == 0) {
+                additive += modifier.getAmount();
+            } else if (modifier.getOperation() == 1) {
+                baseScaled += modifier.getAmount();
+            } else if (modifier.getOperation() == 2) {
+                multiplier *= 1.0D + modifier.getAmount();
+            }
+        }
+        // The player's base attack damage is shared by every candidate, so it
+        // cancels for ranking. Keep the item modifier's own effective amount.
+        double result = (additive + additive * baseScaled) * multiplier;
+        return Double.isNaN(result) || Double.isInfinite(result)
+                ? Float.NaN : (float) result;
     }
 
     private float getSharpnessBonus(ItemStack stack) {
