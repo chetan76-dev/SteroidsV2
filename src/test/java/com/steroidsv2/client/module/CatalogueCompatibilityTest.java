@@ -52,7 +52,7 @@ public final class CatalogueCompatibilityTest {
         JsonObject moduleData = new JsonParser().parse(
                 new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8))
                 .getAsJsonObject().getAsJsonObject("modules");
-        assertEquals(modules.getModules().size(), moduleData.size());
+        assertEquals(modules.getModules().size(), moduleData.entrySet().size());
 
         for (ClientModule module : modules.getModules()) {
             String moduleKey = module.getName() + "@" + module.getSource().name();
