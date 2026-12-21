@@ -2,6 +2,7 @@ package com.steroidsv2.client.module;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.util.MovingObjectPosition;
@@ -37,10 +38,13 @@ public final class AutoWeaponModule extends ClientModule {
         if (target.isDead || target.getHealth() <= 0.0F) { restore(); return; }
         if ((TargetFilters.ignoreInvisible && target.isInvisible())
                 || TargetFilters.isFriend(target.getName())) { restore(); return; }
-        if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) { restore(); return; }
-        if (TargetFilters.ignoreBots && target instanceof net.minecraft.entity.player.EntityPlayer
-                && (mc.getNetHandler() == null || mc.getNetHandler().getPlayerInfo(
-                ((net.minecraft.entity.player.EntityPlayer) target).getUniqueID()) == null)) { restore(); return; }
+        if (target instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) target;
+            if (TargetFilters.isTeammate(player) || TargetFilters.isBot(player)) {
+                restore();
+                return;
+            }
+        }
         int bestSlot = -1;
         float bestDamage = -1.0F;
         for (int slot = 0; slot < 9; slot++) {
@@ -56,6 +60,7 @@ public final class AutoWeaponModule extends ClientModule {
             if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
+            if (mc.playerController != null) mc.playerController.updateController();
         }
     }
 
@@ -64,6 +69,7 @@ public final class AutoWeaponModule extends ClientModule {
         if (selectedSlot >= 0 && mc.thePlayer != null
                 && mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
+            if (mc.playerController != null) mc.playerController.updateController();
         }
         selectedSlot = -1;
         previousSlot = -1;
