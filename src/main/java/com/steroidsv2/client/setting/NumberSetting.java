@@ -2,6 +2,7 @@ package com.steroidsv2.client.setting;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
+import java.math.BigDecimal;
 
 public final class NumberSetting extends Setting<Double> {
     private final double minimum, maximum, step;
@@ -16,7 +17,10 @@ public final class NumberSetting extends Setting<Double> {
     public double getStep() { return step; }
     @Override protected Double normalize(Double value) {
         double bounded = Math.max(minimum, Math.min(maximum, value == null ? getDefaultValue() : value));
-        double snapped = minimum + Math.round((bounded - minimum) / step) * step;
+        long steps = Math.round((bounded - minimum) / step);
+        double snapped = BigDecimal.valueOf(minimum)
+                .add(BigDecimal.valueOf(step).multiply(BigDecimal.valueOf(steps)))
+                .doubleValue();
         return Math.max(minimum, Math.min(maximum, snapped));
     }
     @Override public JsonElement serialize() { return new JsonPrimitive(getValue()); }
