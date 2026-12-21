@@ -28,8 +28,8 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Awaiting Augustus reference", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Knockback Displace", "Applies configurable horizontal displacement when hurt", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Piercing", "Requires packet integration", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Slinky-inspired Java port", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Awaiting Augustus reference", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Awaiting Augustus reference", ModuleSource.A);
         manager.register(new EightyEightyVelocityModule());
@@ -415,7 +415,7 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Velocity".equals(name) && source == ModuleSource.S) {
             manager.register(new VelocityModule(source)); return;
         }
-        if (category == ModuleCategory.COMBAT && "Sprint Reset".equals(name) && source == ModuleSource.S) {
+        if (category == ModuleCategory.COMBAT && "Sprint Reset".equals(name)\n                && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new SprintResetModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "Auto Block".equals(name) && source == ModuleSource.S) {
