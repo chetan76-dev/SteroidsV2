@@ -75,7 +75,10 @@ public final class AutoEatModule extends ClientModule {
             return;
         }
         if (!mc.thePlayer.isUsingItem()) {
-            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
+            if (previousSlot >= 0) {
+                mc.thePlayer.inventory.currentItem = previousSlot;
+                if (mc.playerController != null) mc.playerController.updateController();
+            }
             clearSelection();
         }
     }
