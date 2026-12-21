@@ -415,7 +415,8 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Velocity".equals(name) && source == ModuleSource.S) {
             manager.register(new VelocityModule(source)); return;
         }
-        if (category == ModuleCategory.COMBAT && "Sprint Reset".equals(name)\n                && (source == ModuleSource.S || source == ModuleSource.A)) {
+        if (category == ModuleCategory.COMBAT && "Sprint Reset".equals(name) 
+                && (source == ModuleSource.S || source == ModuleSource.A)) {
             manager.register(new SprintResetModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "Auto Block".equals(name) && source == ModuleSource.S) {
