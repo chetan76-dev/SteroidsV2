@@ -5,6 +5,7 @@ import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.play.client.C03PacketPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -33,6 +34,12 @@ public final class CriticalsModule extends ClientModule {
                 || mc.thePlayer == null || mc.getNetHandler() == null) return;
         if (onlyGround.getValue() && !mc.thePlayer.onGround) return;
         if (requireJump.getValue() && !mc.gameSettings.keyBindJump.isKeyDown()) return;
+        if (event.target instanceof EntityPlayer) {
+            EntityPlayer target = (EntityPlayer) event.target;
+            if (TargetFilters.isFriend(target.getName())
+                    || TargetFilters.isTeammate(target) || TargetFilters.isBot(target)
+                    || (TargetFilters.ignoreInvisible && target.isInvisible())) return;
+        }
         // The two positional packets create a tiny airborne movement sequence;
         // a position-less packet here would not communicate the return movement.
         double y = mc.thePlayer.posY;
