@@ -39,14 +39,12 @@ public final class VelocityModule extends ClientModule {
             "Ignore vertical", "Never", "Never", "Only in air", "Always"));
     private final BooleanSetting reduceMultiple = addSetting(
             new BooleanSetting("Allow for double-clicks", false));
-    private final NumberSetting reduceChance = addSetting(
-            new NumberSetting("Reduce chance", 100.0, 0.0, 100.0, 1.0));
     private final NumberSetting reduceDelay = addSetting(
             new NumberSetting("Reduce delay (ticks)", 0.0, 0.0, 10.0, 1.0));
     private final NumberSetting reduceTo = addSetting(
             new NumberSetting("Reduce to", 35.0, 0.0, 100.0, 1.0));
     private final NumberSetting fov = addSetting(
-            new NumberSetting("FOV", 90.0, 0.0, 180.0, 1.0));
+            new NumberSetting("FOV", 360.0, 0.0, 360.0, 1.0));
     private final NumberSetting jumpChance = addSetting(
             new NumberSetting("Jump chance", 100.0, 0.0, 100.0, 1.0));
     private final BooleanSetting requireSprintingJump = addSetting(
@@ -69,7 +67,6 @@ public final class VelocityModule extends ClientModule {
     private volatile String modeCached = "Regular";
     private volatile String verticalCached = "Never";
     private volatile double chanceCached = 100.0;
-    private volatile double reduceChanceCached = 100.0;
     private volatile double reduceToCached = 35.0;
     private volatile double jumpChanceCached = 100.0;
     private volatile long delayCached;
@@ -118,7 +115,6 @@ public final class VelocityModule extends ClientModule {
         modeCached = mode.getValue();
         verticalCached = ignoreVertical.getValue();
         chanceCached = chance.getValue();
-        reduceChanceCached = reduceChance.getValue();
         reduceToCached = reduceTo.getValue();
         jumpChanceCached = jumpChance.getValue();
         delayCached = (long) (reduceDelay.getValue() * 50.0);
@@ -141,32 +137,43 @@ public final class VelocityModule extends ClientModule {
         if (requireTargetCached && !target) return;
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (random.nextDouble(100.0) >= chanceCached) return;
-        if ("Reduce".equals(modeCached)
-                && random.nextDouble(100.0) >= reduceChanceCached) return;
-
-        double horizontal = "Ignore".equals(modeCached) ? 0.0
-                : ("Reduce".equals(modeCached) ? reduceToCached / 100.0 : 0.35);
-        int x = (int) Math.round(packet.getMotionX() * horizontal);
-        int z = (int) Math.round(packet.getMotionZ() * horizontal);
-        int y = packet.getMotionY();
-        boolean zeroVertical = "Always".equals(verticalCached)
-                || ("Only in air".equals(verticalCached) && airborne);
-        if (zeroVertical) y = 0;
+        if ("Regular".equals(modeCached)) {
+            if (random.nextDouble(100.0) >= chanceCached) return;
+            double horizontal = reduceToCached / 100.0D;
+            int x = (int) Math.round(packet.getMotionX() * horizontal);
+            int z = (int) Math.round(packet.getMotionZ() * horizontal);
+            event.setPacket(new S12PacketEntityVelocity(entityId, x,
+                    packet.getMotionY(), z));
+            if (delayCached > 0L) event.setDelayMillis(delayCached);
+            return;
+        }
 
         if ("Jump".equals(modeCached)) {
             if ((!sprintRequiredCached || sprinting)
                     && random.nextDouble(100.0) < jumpChanceCached && onGround) {
                 jumpPendingTicks = 1;
             }
+            return;
         }
-        if (allowDoubleCached && "Reduce".equals(modeCached)) {
-            x = (int) Math.round(x * horizontal);
-            z = (int) Math.round(z * horizontal);
+
+        if ("Reduce".equals(modeCached)) {
+            double horizontal = reduceToCached / 100.0D;
+            int x = (int) Math.round(packet.getMotionX() * horizontal);
+            int z = (int) Math.round(packet.getMotionZ() * horizontal);
+            if (allowDoubleCached) {
+                x = (int) Math.round(x * horizontal);
+                z = (int) Math.round(z * horizontal);
+            }
+            event.setPacket(new S12PacketEntityVelocity(entityId, x,
+                    packet.getMotionY(), z));
+            return;
         }
-        event.setPacket(new S12PacketEntityVelocity(entityId, x, y, z));
-        if ("Reduce".equals(modeCached) && delayCached > 0L) {
-            event.setDelayMillis(delayCached);
+
+        if ("Ignore".equals(modeCached)) {
+            boolean zeroVertical = "Always".equals(verticalCached)
+                    || ("Only in air".equals(verticalCached) && airborne);
+            int y = zeroVertical ? 0 : packet.getMotionY();
+            event.setPacket(new S12PacketEntityVelocity(entityId, 0, y, 0));
         }
     }
 
