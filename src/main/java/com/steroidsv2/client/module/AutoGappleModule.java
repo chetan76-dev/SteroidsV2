@@ -19,11 +19,8 @@ public final class AutoGappleModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        restore();
-        previousSlot = -1;
-        selectedSlot = -1;
-        playerEntityId = -1;
-        usingApple = false;
+        // Disabling automation must not leave the player stuck on the apple slot.
+        restore(true);
     }
 
     @Override
@@ -60,8 +57,12 @@ public final class AutoGappleModule extends ClientModule {
     }
 
     private void restore() {
+        restore(false);
+    }
+
+    private void restore(boolean force) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (usingApple && mc.thePlayer != null && !mc.thePlayer.isUsingItem()) {
+        if (usingApple && mc.thePlayer != null && (force || !mc.thePlayer.isUsingItem())) {
             if (mc.thePlayer.getEntityId() == playerEntityId
                     && mc.thePlayer.inventory.currentItem == selectedSlot
                     && previousSlot >= 0) {
