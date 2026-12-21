@@ -63,8 +63,8 @@ public final class AugustusAimAssistModule extends ClientModule {
             float yawDelta = MathHelper.wrapAngleTo180_float(
                     desiredYaw - mc.thePlayer.rotationYaw);
             float pitchDelta = desiredPitch - mc.thePlayer.rotationPitch;
-            if (Math.abs(yawDelta) > yawFov.getValue()
-                    || Math.abs(pitchDelta) > pitchFov.getValue()) continue;
+            if (Math.abs(yawDelta) > yawFov.getValue() * 0.5
+                    || Math.abs(pitchDelta) > pitchFov.getValue() * 0.5) continue;
             double angle = Math.sqrt(yawDelta * yawDelta + pitchDelta * pitchDelta);
             if (angle >= bestAngle) continue;
             bestAngle = angle;
