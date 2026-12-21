@@ -9,6 +9,7 @@ Audit baseline: `main` at `4a817432af034c0c84ecdb88c8a39955b67fe03f` (2026-12-21
 - Red-accent rounded Click GUI with categories, search, settings controls, scrolling, string editing and GUI/module key capture.
 - Implementations are present across combat, movement, player, render, world, miscellaneous and fun categories. Examples include S/A Aim Assist, AutoClicker, AutoBlock, Velocity, Backtrack, AutoRod and AutoHeal; movement input, sprint and traversal; inventory management; ESP and overlays; and world interaction.
 - S and A remain independent source identifiers and separate module instances where both variants are implemented.
+- Static audit of the development branch found 116 concrete ClientModule subclasses, all referenced by the catalogue and with lifecycle, tick, action or event hooks; this is source inspection, not runtime verification.
 - Removed anonymous no-op catalogue registrations and the empty No Slow class. Missing implementations are now omitted from the active GUI catalogue instead of presenting toggleable fake modules.
 - Fixed outbound packet-delay scheduling so delayed writes remain ordered and are failed cleanly if the channel disconnects.
 - Updated the README to describe current project state and the CI build.
@@ -31,9 +32,10 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - GitHub Actions run #471 succeeded for `b275a531681ef3ca72e1efee9f7024b744aec55c` after placeholder cleanup and No Slow removal.
 - GitHub Actions run #475 succeeded for `d6800d12adcb3c586a5d28f6177ca239c7c01ea0`, compiling the ordered outbound-delay queue change.
 - GitHub Actions run #479 succeeded for `6fb52e97ae30e008ea23a4f95d9a420c79382936`, building and running JUnit tests for settings, separate S/A variants and omitted incomplete modules.
-- GitHub Actions run #480 succeeded for the progress report update.
+- GitHub Actions run #480 succeeded for the earlier progress report update.
 - GitHub Actions run #484 compiled the finite-number validation.
 - Run #485 caught a missing JUnit static import in the new edge-case test; that import was added, and run #486 succeeded with the full build and unit tests.
+- GitHub Actions run #487 succeeded for this report update.
 - Added a JUnit test source set to the Java 8 / Gradle 2.14.1 build. No in-game runtime tests have run.
 - The Slinky and Augustus JARs named in the chat are local Downloads files and cannot be read through the GitHub connector. Exact source settings/defaults and parity remain blocked on access to those references.
 - No cloud coding workspace is attached to this session. Local command startup fails before command execution with `CreateProcessSecurityEnvironment failed (HRESULT = 0x80070005)`. Windows reports this HRESULT as access denied; it is a Codex host process-launch security failure, not a Gradle error. The host needs its process security environment/token creation permissions repaired. GitHub branch edits and Actions builds remain available through the connector.
