@@ -237,7 +237,9 @@ public final class ModuleCatalogue {
                 manager.register(new ChestStealerModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Soup".equals(entry[0])) {
                 manager.register(new AutoSoupModule(source));
-            } else if (category == ModuleCategory.PLAYER && "Inventory Manager".equals(entry[0])) {\n                manager.register(new InventoryManagerModule(source));\n            } else if (category == ModuleCategory.PLAYER && "Auto Tool".equals(entry[0])) {
+            } else if (category == ModuleCategory.PLAYER && "Inventory Manager".equals(entry[0])) {
+                manager.register(new InventoryManagerModule(source));
+            } else if (category == ModuleCategory.PLAYER && "Auto Tool".equals(entry[0])) {
                 manager.register(new AutoToolModule(source));
             } else if (category == ModuleCategory.UTILITY && "Panic Key".equals(entry[0]) && source == ModuleSource.CUSTOM) {
                 manager.register(new PanicModule("Panic Key", ModuleCategory.UTILITY, source));
