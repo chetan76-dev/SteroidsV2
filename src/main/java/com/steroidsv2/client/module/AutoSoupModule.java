@@ -11,6 +11,7 @@ public final class AutoSoupModule extends ClientModule {
     private int previousSlot = -1;
     private int usingSlot = -1;
     private int usingPlayerId = -1;
+    private boolean manualOverride;
 
     public AutoSoupModule(ModuleSource source) {
         super("Auto Soup", "Uses mushroom stew from the hotbar when health is low.",
@@ -20,6 +21,7 @@ public final class AutoSoupModule extends ClientModule {
     @Override public void onDisable() {
         restoreIfOwnedAndFinished(true);
         clearSelection();
+        manualOverride = false;
     }
 
     @Override
@@ -33,13 +35,17 @@ public final class AutoSoupModule extends ClientModule {
             if (mc.thePlayer.getEntityId() != usingPlayerId
                     || mc.thePlayer.inventory.currentItem != usingSlot) {
                 clearSelection();
+                manualOverride = true;
                 return;
             }
             if (!mc.thePlayer.isUsingItem()) restoreIfOwnedAndFinished(false);
             return;
         }
-        if (mc.thePlayer.getHealth() > health.getValue()
-                || mc.thePlayer.isUsingItem() || mc.thePlayer.capabilities.isCreativeMode) return;
+        if (mc.thePlayer.getHealth() > health.getValue()) {
+            manualOverride = false;
+            return;
+        }
+        if (manualOverride || mc.thePlayer.isUsingItem() || mc.thePlayer.capabilities.isCreativeMode) return;
 
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
