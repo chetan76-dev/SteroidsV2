@@ -24,6 +24,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Timer Range V2", "Java timer-range port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Weapons", "Selects the strongest sword or axe with enchantment-aware scoring", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Block", "Automatically blocks with a sword during combat", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "Auto Block", "Augustus-style conditional sword blocking", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Criticals", "Sends a small airborne position sequence before attacks", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Criticals", "Java critical-hit packet port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Slinky-inspired Java port", ModuleSource.S);
