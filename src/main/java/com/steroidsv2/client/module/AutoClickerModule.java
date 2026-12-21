@@ -10,7 +10,9 @@ import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.util.MovingObjectPosition;
-import org.lwjgl.input.Mouse;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -55,10 +57,12 @@ public final class AutoClickerModule extends ClientModule {
     @Override
     public void onEnable() {
         resetTiming();
+        MinecraftForge.EVENT_BUS.register(this);
     }
 
     @Override
     public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
         resetTiming();
     }
 
@@ -68,8 +72,9 @@ public final class AutoClickerModule extends ClientModule {
         exhaustClicksRemaining = 0;
     }
 
-    @Override
-    public void onClientTick() {
+    @SubscribeEvent
+    public void onRenderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             resetTiming();
