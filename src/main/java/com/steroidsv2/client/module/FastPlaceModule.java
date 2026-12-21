@@ -2,7 +2,6 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 
 /** Removes the vanilla right-click placement cooldown while enabled. */
@@ -21,7 +20,7 @@ public final class FastPlaceModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
                 || mc.thePlayer.capabilities.isFlying) return;
-        if (requireRightMouse.getValue() && !Mouse.isButtonDown(1)) return;
+        if (requireRightMouse.getValue() && !KeyBindingState.isPressed(mc.gameSettings.keyBindUseItem)) return;
         setDelay(mc);
     }
 
