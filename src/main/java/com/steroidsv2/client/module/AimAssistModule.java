@@ -6,13 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
-import org.lwjgl.input.Mouse;
 
 public final class AimAssistModule extends ClientModule {
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
     private final NumberSetting fov = addSetting(
             new NumberSetting("FOV", 90.0, 10.0, 180.0, 5.0));
+    private final NumberSetting pitchFov = addSetting(
+            new NumberSetting("Pitch FOV", 60.0, 5.0, 180.0, 5.0));
     private final NumberSetting speed = addSetting(
             new NumberSetting("Speed", 35.0, 1.0, 100.0, 1.0));
     private final BooleanSetting requireAttack = addSetting(
@@ -30,7 +31,7 @@ public final class AimAssistModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.thePlayer;
         if (player == null || mc.theWorld == null || mc.currentScreen != null) return;
-        if (requireAttack.getValue() && !Mouse.isButtonDown(0)) return;
+        if (requireAttack.getValue() && !mc.gameSettings.keyBindAttack.isKeyDown()) return;
 
         EntityPlayer target = null;
         double bestAngle = Double.MAX_VALUE;
@@ -56,7 +57,9 @@ public final class AimAssistModule extends ClientModule {
             float yawDiff = MathHelper.wrapAngleTo180_float(targetYaw - player.rotationYaw);
             float pitchDiff = targetPitch - player.rotationPitch;
             double angle = Math.sqrt(yawDiff * yawDiff + pitchDiff * pitchDiff);
-            if (Math.abs(yawDiff) > fov.getValue() * 0.5 || angle >= bestAngle) continue;
+            if (Math.abs(yawDiff) > fov.getValue() * 0.5
+                    || Math.abs(pitchDiff) > pitchFov.getValue() * 0.5
+                    || angle >= bestAngle) continue;
             bestAngle = angle;
             target = candidate;
         }
