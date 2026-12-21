@@ -150,7 +150,10 @@ public final class AutoBlockModule extends ClientModule {
         long heldMs = (now - blockStarted) / 1_000_000L;
         if (heldMs >= maxHoldTime.getValue()) {
             if (ThreadLocalRandom.current().nextDouble(100.0) < lagChance.getValue()) {
-                pauseUntil = now + (long) (lagDuration.getValue() * 1_000_000.0D);
+                long maximumLagNanos = (long) (lagDuration.getValue() * 1_000_000.0D);
+                long actualLagNanos = maximumLagNanos <= 0L ? 0L
+                        : ThreadLocalRandom.current().nextLong(maximumLagNanos + 1L);
+                pauseUntil = now + actualLagNanos;
                 releaseBlock();
                 blocking = false;
                 return;
