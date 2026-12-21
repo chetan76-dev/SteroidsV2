@@ -51,8 +51,10 @@ public final class SprintResetModule extends ClientModule {
     public void onDisable() {
         releaseSneak();
         resetPending = false;
-        if (restoreSprint && Minecraft.getMinecraft().thePlayer != null) {
-            Minecraft.getMinecraft().thePlayer.setSprinting(true);
+        Minecraft mc = Minecraft.getMinecraft();
+        if (restoreSprint && mc.thePlayer != null && mc.gameSettings != null
+                && mc.gameSettings.keyBindForward.isKeyDown()) {
+            mc.thePlayer.setSprinting(true);
         }
         restoreSprint = false;
     }
@@ -81,7 +83,7 @@ public final class SprintResetModule extends ClientModule {
             } else {
                 restoreSprint = mc.thePlayer.isSprinting();
                 mc.thePlayer.setSprinting(false);
-                restoreAt = now + (long) (duration.getValue() * 1_000_000.0);
+                restoreAt = now + (long) (duration.getValue() * 50_000_000.0);
             }
             resetPending = false;
         }
