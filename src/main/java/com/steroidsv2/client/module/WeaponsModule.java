@@ -2,15 +2,13 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
-import net.minecraft.item.ItemTool;
 import net.minecraft.util.MovingObjectPosition;
 
-/** Chooses the highest-damage sword or axe for the entity under the crosshair. */
+/** Selects a strong sword or axe for the living entity under the crosshair. */
 public final class WeaponsModule extends ClientModule {
     private final BooleanSetting preferSword = addSetting(new BooleanSetting("Prefer sword on ties", true));
     private final BooleanSetting restoreSlot = addSetting(new BooleanSetting("Restore previous slot", true));
@@ -18,7 +16,7 @@ public final class WeaponsModule extends ClientModule {
     private int selectedSlot = -1;
 
     public WeaponsModule(ModuleSource source) {
-        super("Weapons", "Selects the strongest sword or axe, including enchantment damage.",
+        super("Weapons", "Selects the strongest sword or axe using 1.8.9 item damage values.",
                 ModuleCategory.COMBAT, source);
     }
 
@@ -53,13 +51,23 @@ public final class WeaponsModule extends ClientModule {
         boolean bestIsSword = false;
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-            if (stack == null || (!(stack.getItem() instanceof ItemSword)
-                    && !(stack.getItem() instanceof ItemAxe))) continue;
-            ItemTool tool = stack.getItem() instanceof ItemTool ? (ItemTool) stack.getItem() : null;
-            float base = tool == null ? ((ItemSword) stack.getItem()).getDamageVsEntity()
-                    : tool.getDamageVsEntity();
-            float score = base + EnchantmentHelper.getModifierForCreature(stack, target.getCreatureAttribute());
+            if (stack == null) continue;
+            float base;
             boolean sword = stack.getItem() instanceof ItemSword;
+            if (sword) {
+                base = ((ItemSword) stack.getItem()).getDamageVsEntity();
+            } else if (stack.getItem() instanceof ItemAxe) {
+                // 1.8.9 ItemAxe exposes no public base-damage getter in stable_20.
+                // Use conservative material-tier estimates rather than reflection.
+                String itemName = stack.getItem().getUnlocalizedName().toLowerCase(java.util.Locale.ROOT);
+                base = itemName.contains("diamond") ? 6.0F
+                        : itemName.contains("iron") ? 5.0F
+                        : itemName.contains("stone") ? 4.0F
+                        : itemName.contains("gold") ? 3.0F : 3.0F;
+            } else {
+                continue;
+            }
+            float score = base + getSharpnessBonus(stack);
             if (score > bestScore || (score == bestScore && preferSword.getValue() && sword && !bestIsSword)) {
                 bestScore = score;
                 bestSlot = slot;
@@ -72,6 +80,16 @@ public final class WeaponsModule extends ClientModule {
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
         }
+    }
+
+    private float getSharpnessBonus(ItemStack stack) {
+        if (!stack.isItemEnchanted() || stack.getEnchantmentTagList() == null) return 0.0F;
+        float bonus = 0.0F;
+        for (int i = 0; i < stack.getEnchantmentTagList().tagCount(); i++) {
+            net.minecraft.nbt.NBTTagCompound tag = stack.getEnchantmentTagList().getCompoundTagAt(i);
+            if (tag.getShort("id") == 16) bonus += 1.0F + 0.5F * tag.getShort("lvl");
+        }
+        return bonus;
     }
 
     private void restore() {
