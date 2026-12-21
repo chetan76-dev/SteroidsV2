@@ -101,7 +101,11 @@ public final class WeaponsModule extends ClientModule {
         Multimap<String, AttributeModifier> modifiers = stack.getAttributeModifiers();
         Collection<AttributeModifier> damageModifiers =
                 modifiers.get(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
-        if (damageModifiers.isEmpty()) return Float.NaN;
+        return calculateAttackDamage(damageModifiers);
+    }
+
+    static float calculateAttackDamage(Collection<AttributeModifier> damageModifiers) {
+        if (damageModifiers == null || damageModifiers.isEmpty()) return Float.NaN;
 
         double additive = 0.0D;
         double baseScaled = 0.0D;
