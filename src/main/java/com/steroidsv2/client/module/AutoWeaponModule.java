@@ -5,6 +5,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.util.MovingObjectPosition;
 
 public final class AutoWeaponModule extends ClientModule {
@@ -50,7 +52,8 @@ public final class AutoWeaponModule extends ClientModule {
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null || !(stack.getItem() instanceof ItemSword)) continue;
-            float damage = ((ItemSword) stack.getItem()).getDamageVsEntity();
+            float damage = ((ItemSword) stack.getItem()).getDamageVsEntity()
+                    + EnchantmentHelper.getEnchantmentLevel(Enchantment.sharpness.effectId, stack) * 1.25F;
             if (damage > bestDamage) {
                 bestDamage = damage;
                 bestSlot = slot;
