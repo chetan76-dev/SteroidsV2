@@ -23,7 +23,8 @@ public final class KillEffectsModule extends ClientModule {
     public void onDeath(LivingDeathEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (!(event.entityLiving instanceof EntityPlayer)
-                || event.entityLiving == mc.thePlayer || mc.theWorld == null) return;
+                || event.entityLiving == mc.thePlayer || mc.theWorld == null
+                || event.entityLiving.worldObj == null || !event.entityLiving.worldObj.isRemote) return;
         EntityPlayer player = (EntityPlayer) event.entityLiving;
         if (mc.thePlayer != null && mc.thePlayer.getDistanceToEntity(player) > 24.0D) return;
         for (int i = 0; i < 24; i++) {
