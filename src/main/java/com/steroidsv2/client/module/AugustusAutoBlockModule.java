@@ -7,6 +7,7 @@ import com.steroidsv2.client.network.PacketEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import org.lwjgl.input.Mouse;
@@ -68,7 +69,7 @@ public final class AugustusAutoBlockModule extends ClientModule {
             releaseOwnedBlock();
             return;
         }
-        if (onlyOnRightClick.getValue() && !Mouse.isButtonDown(1)) {
+        if (onlyOnRightClick.getValue() && !isKeyBindingPressed(mc.gameSettings.keyBindUseItem)) {
             releaseOwnedBlock();
             return;
         }
@@ -122,11 +123,16 @@ public final class AugustusAutoBlockModule extends ClientModule {
         event.setDelayMillis(remainingMillis);
     }
 
+    static boolean isKeyBindingPressed(KeyBinding binding) {
+        return binding != null && binding.isKeyDown();
+    }
+
     private void releaseOwnedBlock() {
         Minecraft mc = Minecraft.getMinecraft();
         if (!ownsBlockUse) return;
         // Preserve a right-click use action that the player is still holding.
-        if (mc.thePlayer != null && !Mouse.isButtonDown(1)) {
+        if (mc.thePlayer != null && (mc.gameSettings == null
+                || !isKeyBindingPressed(mc.gameSettings.keyBindUseItem))) {
             mc.thePlayer.clearItemInUse();
         }
         ownsBlockUse = false;
