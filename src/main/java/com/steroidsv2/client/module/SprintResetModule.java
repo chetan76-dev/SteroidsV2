@@ -58,8 +58,6 @@ public final class SprintResetModule extends ClientModule {
     public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         resetPending = false;
-        pendingDamageTarget = null;
-        damageWaitDeadline = 0L;
         releaseSneak();
         restoreForward();
         restoreSprint();
@@ -117,8 +115,6 @@ public final class SprintResetModule extends ClientModule {
                 restoreAt = now + stopNanos;
             }
             resetPending = false;
-            pendingDamageTarget = null;
-            damageWaitDeadline = 0L;
         }
 
         if (now >= restoreAt) {
