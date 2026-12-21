@@ -32,6 +32,7 @@ public final class PacketHook {
                             new ArrayDeque<DelayedRead>();
                     private long lastInboundReleaseNanos;
                     private boolean inboundDrainScheduled;
+                    private io.netty.util.concurrent.ScheduledFuture<?> inboundDrainFuture;
 
                     @Override
                     public void channelRead(final ChannelHandlerContext ctx, final Object msg)
@@ -75,9 +76,10 @@ public final class PacketHook {
                         inboundDrainScheduled = true;
                         long waitNanos = Math.max(0L,
                                 delayedInbound.peek().releaseAtNanos - System.nanoTime());
-                        ctx.executor().schedule(new Runnable() {
+                        inboundDrainFuture = ctx.executor().schedule(new Runnable() {
                             @Override public void run() {
                                 inboundDrainScheduled = false;
+                                inboundDrainFuture = null;
                                 long now = System.nanoTime();
                                 while (!delayedInbound.isEmpty()
                                         && delayedInbound.peek().releaseAtNanos <= now) {
@@ -90,6 +92,18 @@ public final class PacketHook {
                                 }
                             }
                         }, waitNanos, TimeUnit.NANOSECONDS);
+                    }
+
+                    @Override
+                    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+                        delayedInbound.clear();
+                        lastInboundReleaseNanos = 0L;
+                        inboundDrainScheduled = false;
+                        if (inboundDrainFuture != null) {
+                            inboundDrainFuture.cancel(false);
+                            inboundDrainFuture = null;
+                        }
+                        super.channelInactive(ctx);
                     }
 
                     @Override
