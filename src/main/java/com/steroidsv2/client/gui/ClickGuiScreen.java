@@ -397,6 +397,11 @@ public final class ClickGuiScreen extends GuiScreen {
                 return;
             }
 
+            if (mouseX < settingsX - 10 || mouseX > panelX + panelWidth - 15
+                    || mouseY < panelY + 132 || mouseY > panelY + panelHeight - 43) {
+                return;
+            }
+
             int settingsVisible = Math.max(1, (panelHeight - 190) / 32);
             int settingsMaxScroll = Math.max(0, selectedModule.getSettings().size() - settingsVisible);
             settingsScroll = Math.max(0, Math.min(settingsScroll, settingsMaxScroll));
