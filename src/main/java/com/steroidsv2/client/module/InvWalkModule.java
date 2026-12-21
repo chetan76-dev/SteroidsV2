@@ -20,13 +20,15 @@ public final class InvWalkModule extends ClientModule {
     public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.gameSettings == null) return;
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindForward.getKeyCode(), false);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindBack.getKeyCode(), false);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindLeft.getKeyCode(), false);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindRight.getKeyCode(), false);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindJump.getKeyCode(), false);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindSneak.getKeyCode(), false);
-        KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), false);
+        // Restore the real physical state instead of swallowing a key held
+        // when the module is disabled while a GUI is open.
+        sync(mc.gameSettings.keyBindForward);
+        sync(mc.gameSettings.keyBindBack);
+        sync(mc.gameSettings.keyBindLeft);
+        sync(mc.gameSettings.keyBindRight);
+        sync(mc.gameSettings.keyBindJump);
+        sync(mc.gameSettings.keyBindSneak);
+        sync(mc.gameSettings.keyBindSprint);
     }
 
     @Override
