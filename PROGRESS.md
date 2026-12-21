@@ -86,9 +86,11 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 ## Latest release-readiness pass
 
 - Reopened both release documents and cross-checked their module omissions against the active catalogue. AutoWater (A) was removed from the incomplete list as though merely blocked; its catalogue registration was explicitly removed because the available Clutch implementation requires manual activation and cannot support a claim of automatic water placement. Catalogue regression commit `24de10f17a5c5e9f379861254d921b71ce1c01d9` passed GitHub Actions run #543.
-- Criticals S/A were already absent from the catalogue but their orphan implementation emitted two synthetic airborne position packets before attacks. Removed that implementation and extended the catalogue regression test to ensure neither source variant returns. The resulting test commit is `ad2dbb42e4b5700a09bd3eeec529482c9508838e`; run #546 was queued at last check and has not yet been claimed successful.
+- Criticals S/A were already absent from the catalogue but their orphan implementation emitted two synthetic airborne position packets before attacks. Removed that implementation and extended the catalogue regression test to ensure neither source variant returns. The resulting test commit is `ad2dbb42e4b5700a09bd3eeec529482c9508838e`; run #545 passed for its catalogue assertion and run #546 passed for deletion/build.
 - Incomplete and blocked modules remain explicitly absent, not complete. No reference-dependent behavior was guessed. Existing implementations have source-level review and unit/build coverage, but remain in-game-unverified until the planned Minecraft 1.8.9 launch.
-- Updated [RELEASE_READINESS.md](RELEASE_READINESS.md) to avoid testing omitted AutoWater/Criticals behavior and to clarify current run status and blocked omissions.
+- Updated [RELEASE_READINESS.md](RELEASE_READINESS.md) to avoid testing omitted AutoWater/Criticals behavior and to clarify current run status and blocked omissions. Runs #547 and #548 passed for the checklist and progress report.
+
+- Current pass CI: runs #542–#548 all passed. Run #542 removed AutoWater A, #543 covered its omission test, #544 removed Criticals S/A registrations, #545 covered the absence regression test, #546 removed the orphan implementation, and #547–#548 built the updated release documents.
 
 ## Release readiness
 
