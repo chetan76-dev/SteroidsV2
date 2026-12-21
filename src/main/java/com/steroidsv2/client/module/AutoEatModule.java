@@ -11,6 +11,7 @@ public final class AutoEatModule extends ClientModule {
     private int previousSlot = -1;
     private int eatingSlot = -1;
     private int eatingPlayerId = -1;
+    private boolean manualOverride;
 
     public AutoEatModule(ModuleSource source) {
         super("Auto Eat", "Automatically eats food from your hotbar when hungry.",
@@ -42,13 +43,17 @@ public final class AutoEatModule extends ClientModule {
                     || mc.thePlayer.inventory.currentItem != eatingSlot) {
                 // User changed slots (or changed player); stop managing selection.
                 clearSelection();
+                manualOverride = true;
                 return;
             }
             if (!mc.thePlayer.isUsingItem()) restoreSlot();
             return;
         }
-        if (mc.thePlayer.getFoodStats().getFoodLevel() > hunger.getValue()
-                || mc.thePlayer.isUsingItem()
+        if (mc.thePlayer.getFoodStats().getFoodLevel() > hunger.getValue()) {
+            manualOverride = false;
+            return;
+        }
+        if (manualOverride || mc.thePlayer.isUsingItem()
                 || mc.thePlayer.capabilities.isCreativeMode) return;
 
         for (int slot = 0; slot < 9; slot++) {
