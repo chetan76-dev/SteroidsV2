@@ -19,12 +19,12 @@ public final class FreeLookModule extends ClientModule {
 
     @Override public void onEnable() {
         freeLook = false;
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override public void onDisable() {
         freeLook = false;
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
     }
 
     @Override
