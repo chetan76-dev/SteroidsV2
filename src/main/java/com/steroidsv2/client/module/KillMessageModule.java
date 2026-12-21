@@ -41,7 +41,9 @@ public final class KillMessageModule extends ClientModule {
     @SubscribeEvent
     public void onDeath(LivingDeathEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || !(event.entityLiving instanceof EntityPlayer)) return;
+        if (mc.thePlayer == null || !(event.entityLiving instanceof EntityPlayer)
+                || event.entityLiving.worldObj == null || !event.entityLiving.worldObj.isRemote
+                || event.source == null || event.source.getEntity() != mc.thePlayer) return;
         Entity dead = event.entityLiving;
         if (dead.getEntityId() != lastTargetId
                 || System.currentTimeMillis() - lastAttackAt > 5000L) return;
