@@ -9,8 +9,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 public final class PingModule extends ClientModule {
+    private final BooleanSetting showLabel = addSetting(
+            new BooleanSetting("Show Ping label", true));
     private final BooleanSetting showUnit = addSetting(
             new BooleanSetting("Show ms unit", true));
+    private final BooleanSetting showWarningMarker = addSetting(
+            new BooleanSetting("Show warning marker", true));
     private final NumberSetting warningThreshold = addSetting(
             new NumberSetting("Warning ping (ms)", 150.0, 50.0, 500.0, 10.0));
     private final NumberSetting xOffset = addSetting(
@@ -32,8 +36,11 @@ public final class PingModule extends ClientModule {
         NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
         if (info == null) return;
         int ping = Math.max(0, info.getResponseTime());
-        String text = "Ping: " + ping + (showUnit.getValue() ? " ms" : "");
-        int color = ping >= warningThreshold.getValue() ? 0xFFFF5555
+        boolean warning = ping >= warningThreshold.getValue();
+        String text = (showLabel.getValue() ? "Ping: " : "")
+                + ping + (showUnit.getValue() ? " ms" : "")
+                + (warning && showWarningMarker.getValue() ? " !" : "");
+        int color = warning ? 0xFFFF5555
                 : ping >= warningThreshold.getValue() * 0.6D ? 0xFFFFCC55 : 0xFF55FF55;
         int x = Math.min(xOffset.getValue().intValue(),
                 Math.max(0, event.resolution.getScaledWidth() - mc.fontRendererObj.getStringWidth(text)));
