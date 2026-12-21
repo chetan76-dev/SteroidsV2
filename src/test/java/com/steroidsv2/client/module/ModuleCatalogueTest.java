@@ -71,6 +71,8 @@ public final class ModuleCatalogueTest {
         assertNull(manager.find("No Slow", ModuleSource.A));
         assertNull(manager.find("No Fall", ModuleSource.S));
         assertNull(manager.find("No Fall", ModuleSource.A));
+        assertNull(manager.find("Criticals", ModuleSource.S));
+        assertNull(manager.find("Criticals", ModuleSource.A));
         assertNull(manager.find("Ghost Hand", ModuleSource.S));
         assertNull(manager.find("AutoWater", ModuleSource.A));
         assertNull(manager.find("Shuffle Mode", ModuleSource.A));
