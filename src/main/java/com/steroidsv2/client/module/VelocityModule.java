@@ -76,11 +76,11 @@ public final class VelocityModule extends ClientModule {
     @Override public void onEnable() {
         localEntityId = -1;
         jumpPendingTicks = 0;
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         localEntityId = -1;
         jumpPendingTicks = 0;
     }
