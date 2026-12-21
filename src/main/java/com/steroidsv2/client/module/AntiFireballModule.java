@@ -14,6 +14,8 @@ public final class AntiFireballModule extends ClientModule {
             new NumberSetting("Delay (ticks)", 2.0, 0.0, 10.0, 1.0));
     private final NumberSetting pathTolerance = addSetting(
             new NumberSetting("Path tolerance", 1.5, 0.5, 3.0, 0.25));
+    private final NumberSetting predictionTicks = addSetting(
+            new NumberSetting("Prediction (ticks)", 10.0, 1.0, 20.0, 1.0));
     private final BooleanSetting requireClick = addSetting(
             new BooleanSetting("Require left click", false));
     private int cooldown;
@@ -69,7 +71,7 @@ public final class AntiFireballModule extends ClientModule {
         // Project the player onto the fireball's forward motion ray. A positive
         // projection means the projectile is moving toward, not away from, us.
         double projection = (dx * mx + dy * my + dz * mz) / speedSquared;
-        if (projection <= 0.0D) return false;
+        if (projection <= 0.0D || projection > predictionTicks.getValue()) return false;
 
         double closestX = dx - mx * projection;
         double closestY = dy - my * projection;
