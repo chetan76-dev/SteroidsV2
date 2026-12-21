@@ -9,6 +9,7 @@ import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.input.Keyboard;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -61,7 +62,13 @@ public final class SprintResetModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             previousAttack = false;
+            resetPending = false;
             releaseSneak();
+            if (restoreSprint && mc.thePlayer != null
+                    && mc.gameSettings.keyBindForward.isKeyDown()) {
+                mc.thePlayer.setSprinting(true);
+            }
+            restoreSprint = false;
             return;
         }
 
@@ -112,7 +119,11 @@ public final class SprintResetModule extends ClientModule {
     private void releaseSneak() {
         Minecraft mc = Minecraft.getMinecraft();
         if (sneakHeld && mc.gameSettings != null) {
-            KeyBinding.setKeyBindState(mc.gameSettings.keyBindSneak.getKeyCode(), false);
+            int keyCode = mc.gameSettings.keyBindSneak.getKeyCode();
+            boolean physicallyDown = keyCode < 0
+                    ? Mouse.isButtonDown(keyCode + 100)
+                    : keyCode != 0 && Keyboard.isKeyDown(keyCode);
+            KeyBinding.setKeyBindState(keyCode, physicallyDown);
         }
         sneakHeld = false;
     }
