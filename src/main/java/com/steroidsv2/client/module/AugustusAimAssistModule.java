@@ -2,6 +2,7 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
+import com.steroidsv2.client.setting.ModeSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
