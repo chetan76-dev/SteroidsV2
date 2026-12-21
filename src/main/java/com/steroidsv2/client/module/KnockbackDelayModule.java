@@ -13,7 +13,6 @@ import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import org.lwjgl.input.Mouse;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -93,7 +92,7 @@ public final class KnockbackDelayModule extends ClientModule {
         localEntityId = mc.thePlayer.getEntityId();
         airborne = !mc.thePlayer.onGround;
         holdingWeapon = isWeapon(mc.thePlayer.getHeldItem());
-        attackPressed = Mouse.isButtonDown(0);
+        attackPressed = KeyBindingState.isPressed(mc.gameSettings.keyBindAttack);
 
         validTarget = false;
         if (mc.objectMouseOver != null
