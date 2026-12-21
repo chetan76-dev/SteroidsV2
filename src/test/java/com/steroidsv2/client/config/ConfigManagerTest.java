@@ -5,6 +5,9 @@ import com.steroidsv2.client.module.ModuleCategory;
 import com.steroidsv2.client.module.ModuleManager;
 import com.steroidsv2.client.module.ModuleSource;
 import com.steroidsv2.client.setting.NumberSetting;
+import com.steroidsv2.client.setting.BooleanSetting;
+import com.steroidsv2.client.setting.ModeSetting;
+import com.steroidsv2.client.setting.StringSetting;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -43,6 +46,32 @@ public class ConfigManagerTest {
         assertEquals(Double.valueOf(8.0D), module.value.getValue());
         assertEquals(43, module.getKeyCode());
         assertFalse(module.isEnabled());
+    }
+
+    @Test
+    public void allGuiSettingTypesRoundTripThroughConfig() throws Exception {
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(temporaryFolder.newFolder());
+
+        module.value.setValue(6.0D);
+        module.enabledSetting.setValue(true);
+        module.mode.setValue("Second");
+        module.text.setValue("profile value");
+        config.save();
+
+        module.value.setValue(1.0D);
+        module.enabledSetting.setValue(false);
+        module.mode.setValue("First");
+        module.text.setValue("");
+        config.load();
+
+        assertEquals(Double.valueOf(6.0D), module.value.getValue());
+        assertTrue(module.enabledSetting.getValue());
+        assertEquals("Second", module.mode.getValue());
+        assertEquals("profile value", module.text.getValue());
     }
 
     @Test
@@ -89,6 +118,12 @@ public class ConfigManagerTest {
     private static final class TestModule extends ClientModule {
         private final NumberSetting value =
                 addSetting(new NumberSetting("Value", 1.0D, 0.0D, 10.0D, 1.0D));
+        private final BooleanSetting enabledSetting =
+                addSetting(new BooleanSetting("Enabled setting", false));
+        private final ModeSetting mode =
+                addSetting(new ModeSetting("Mode", "First", "First", "Second"));
+        private final StringSetting text =
+                addSetting(new StringSetting("Text", ""));
 
         private TestModule() {
             this("Config test", ModuleSource.CUSTOM);
