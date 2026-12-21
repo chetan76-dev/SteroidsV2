@@ -30,20 +30,29 @@ public final class AntiFireballModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (cooldown > 0) cooldown--;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || mc.objectMouseOver == null
-                || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
-                || !(mc.objectMouseOver.entityHit instanceof EntityFireball)
                 || cooldown > 0 || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
 
-        EntityFireball fireball = (EntityFireball) mc.objectMouseOver.entityHit;
-        if (mc.thePlayer.getDistanceToEntity(fireball) > range.getValue()
-                || !isIncomingPath(fireball, mc.thePlayer.posX,
-                mc.thePlayer.posY + mc.thePlayer.getEyeHeight() * 0.5D,
-                mc.thePlayer.posZ)) return;
+        EntityFireball best = null;
+        double bestDistance = Double.MAX_VALUE;
+        double targetX = mc.thePlayer.posX;
+        double targetY = mc.thePlayer.posY + mc.thePlayer.getEyeHeight() * 0.5D;
+        double targetZ = mc.thePlayer.posZ;
+        for (Object object : mc.theWorld.loadedEntityList) {
+            if (!(object instanceof EntityFireball)) continue;
+            EntityFireball candidate = (EntityFireball) object;
+            if (candidate.isDead || candidate.shootingEntity == mc.thePlayer) continue;
+            double distance = mc.thePlayer.getDistanceToEntity(candidate);
+            if (distance > range.getValue() || distance >= bestDistance
+                    || !mc.thePlayer.canEntityBeSeen(candidate)
+                    || !isIncomingPath(candidate, targetX, targetY, targetZ)) continue;
+            best = candidate;
+            bestDistance = distance;
+        }
 
-        mc.playerController.attackEntity(mc.thePlayer, fireball);
+        if (best == null) return;
+        mc.playerController.attackEntity(mc.thePlayer, best);
         mc.thePlayer.swingItem();
-        cooldown = delay.getValue().intValue();
+        cooldown = Math.max(1, delay.getValue().intValue());
     }
 
     private boolean isIncomingPath(EntityFireball fireball, double targetX,
