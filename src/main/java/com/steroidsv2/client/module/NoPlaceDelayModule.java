@@ -1,7 +1,6 @@
 package com.steroidsv2.client.module;
 
 import net.minecraft.client.Minecraft;
-import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 
 public final class NoPlaceDelayModule extends ClientModule {
@@ -16,7 +15,7 @@ public final class NoPlaceDelayModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || !Mouse.isButtonDown(1)) return;
+                || !KeyBindingState.isPressed(mc.gameSettings.keyBindUseItem)) return;
         try {
             if (delayField == null) {
                 try { delayField = Minecraft.class.getDeclaredField("rightClickDelayTimer"); }
