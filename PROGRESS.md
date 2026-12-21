@@ -10,6 +10,7 @@ Audit baseline: `main` at `4a817432af034c0c84ecdb88c8a39955b67fe03f` (2026-12-21
 - Implementations are present across combat, movement, player, render, world, miscellaneous and fun categories. Examples include S/A Aim Assist, AutoClicker, AutoBlock, Velocity, Backtrack, AutoRod and AutoHeal; movement input, sprint and traversal; inventory management; ESP and overlays; and world interaction.
 - S and A remain independent source identifiers and separate module instances where both variants are implemented.
 - Removed anonymous no-op catalogue registrations and the empty No Slow class. Missing implementations are now omitted from the active GUI catalogue instead of presenting toggleable fake modules.
+- Fixed outbound packet-delay scheduling so delayed writes remain ordered and are failed cleanly if the channel disconnects.
 - Updated the README to describe current project state and the CI build.
 
 A successful compile does not establish that every listed module behaves correctly in-game. No module is marked fully complete until its behavior has been individually verified.
@@ -27,8 +28,9 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 ## Verification and blockers
 
 - GitHub Actions run #471 succeeded for `b275a531681ef3ca72e1efee9f7024b744aec55c` after placeholder cleanup and No Slow removal.
-- GitHub Actions run #479 succeeded for `6fb52e97ae30e008ea23a4f95d9a420c79382936`, building and packaging the mod and running the new JUnit tests for setting normalization/serialization, independent S/A variants, and omission of incomplete catalogue entries.
+- GitHub Actions run #475 succeeded for `d6800d12adcb3c586a5d28f6177ca239c7c01ea0`, compiling the ordered outbound-delay queue change.
+- GitHub Actions run #479 succeeded for `6fb52e97ae30e008ea23a4f95d9a420c79382936`, building and running JUnit tests for settings, separate S/A variants and omitted incomplete modules.
+- GitHub Actions run #480 succeeded for this progress report update.
 - Added a JUnit test source set to the Java 8 / Gradle 2.14.1 build. No in-game runtime tests have run.
-- No in-game runtime tests have run.
 - The Slinky and Augustus JARs named in the chat are local Downloads files and cannot be read through the GitHub connector. Exact source settings/defaults and parity remain blocked on access to those references.
 - No cloud coding workspace is attached to this session. Local command startup fails before command execution with `CreateProcessSecurityEnvironment failed (HRESULT = 0x80070005)`. Windows reports this HRESULT as access denied; it is a Codex host process-launch security failure, not a Gradle error. The host needs its process security environment/token creation permissions repaired. GitHub branch edits and Actions builds remain available through the connector.
