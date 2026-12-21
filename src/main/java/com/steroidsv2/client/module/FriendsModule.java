@@ -5,6 +5,7 @@ import com.steroidsv2.client.setting.StringSetting;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -19,21 +20,19 @@ public final class FriendsModule extends ClientModule {
     }
 
     @Override public void onEnable() {
-        TargetFilters.friends = parseNames();
-        TargetFilters.ignoreFriends = ignore.getValue();
+        TargetFilters.setFriendFilter(this, parseNames(), ignore.getValue());
         MinecraftForge.EVENT_BUS.register(this);
     }
+
     @Override public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
-        TargetFilters.ignoreFriends = false;
-        TargetFilters.friends = Collections.emptySet();
+        TargetFilters.setFriendFilter(this, Collections.<String>emptySet(), false);
     }
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        TargetFilters.ignoreFriends = ignore.getValue();
-        TargetFilters.friends = parseNames();
+        TargetFilters.setFriendFilter(this, parseNames(), ignore.getValue());
     }
 
     private Set<String> parseNames() {
