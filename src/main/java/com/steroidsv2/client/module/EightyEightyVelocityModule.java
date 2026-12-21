@@ -29,12 +29,12 @@ public final class EightyEightyVelocityModule extends ClientModule {
     @Override
     public void onEnable() {
         localEntityId = -1;
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         localEntityId = -1;
         horizontalScale = horizontal.getValue() / 100.0;
         verticalScale = vertical.getValue() / 100.0;
