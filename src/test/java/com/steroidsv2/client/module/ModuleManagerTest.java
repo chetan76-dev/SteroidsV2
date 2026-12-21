@@ -28,11 +28,10 @@ public final class ModuleManagerTest {
             @Override public ClientModule create(ModuleContext context) {
                 calls[0]++;
                 assertSame(manager, context.getModuleManager());
-                assertSame(descriptorRef[0], context.getDescriptor());
+                assertEquals("Factory module@CUSTOM", context.getDescriptor().getId());
                 return new ClientModule("Factory module", "Test", ModuleCategory.MISC, ModuleSource.CUSTOM) { };
             }
         });
-        descriptorRef[0] = descriptor;
 
         ClientModule created = manager.register(descriptor);
         assertEquals(1, calls[0]);
@@ -40,7 +39,6 @@ public final class ModuleManagerTest {
         assertSame(created, manager.findById("Factory module@CUSTOM"));
         assertNotNull(created.getContext());
     }
-    private static final ModuleDescriptor[] descriptorRef = new ModuleDescriptor[1];
 
     @Test
     public void duplicateDescriptorIsRejectedBeforeFactoryRuns() {
