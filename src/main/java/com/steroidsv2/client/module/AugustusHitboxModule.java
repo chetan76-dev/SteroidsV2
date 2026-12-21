@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 public final class AugustusHitboxModule extends ClientModule {
@@ -28,7 +29,10 @@ public final class AugustusHitboxModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
+            restoreApplied();
+            return;
+        }
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer player = (EntityPlayer) object;
@@ -42,9 +46,7 @@ public final class AugustusHitboxModule extends ClientModule {
                     || mc.getNetHandler().getPlayerInfo(player.getUniqueID()) == null))
                     && !(visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(player));
             if (!valid) {
-                double[] old = applied.remove(player);
-                if (old != null) player.setEntityBoundingBox(player.getEntityBoundingBox()
-                        .expand(-old[0], -old[1], -old[0]));
+                restorePlayer(player);
                 continue;
             }
             double[] previous = applied.get(player);
@@ -58,18 +60,39 @@ public final class AugustusHitboxModule extends ClientModule {
             if (xz > 0.0 || y > 0.0) applied.put(player, new double[]{xz, y});
             else applied.remove(player);
         }
+
+        Iterator<Map.Entry<EntityPlayer, double[]>> iterator = applied.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<EntityPlayer, double[]> entry = iterator.next();
+            EntityPlayer player = entry.getKey();
+            if (player == null || player.isDead || player.worldObj != mc.theWorld
+                    || !mc.theWorld.playerEntities.contains(player)) {
+                restoreBox(player, entry.getValue());
+                iterator.remove();
+            }
+        }
+    }
+
+    private void restorePlayer(EntityPlayer player) {
+        restoreBox(player, applied.remove(player));
+    }
+
+    private void restoreBox(EntityPlayer player, double[] amount) {
+        if (player != null && amount != null) {
+            player.setEntityBoundingBox(player.getEntityBoundingBox()
+                    .expand(-amount[0], -amount[1], -amount[0]));
+        }
+    }
+
+    private void restoreApplied() {
+        for (Map.Entry<EntityPlayer, double[]> entry : applied.entrySet()) {
+            restoreBox(entry.getKey(), entry.getValue());
+        }
+        applied.clear();
     }
 
     @Override
     public void onDisable() {
-        for (Map.Entry<EntityPlayer, double[]> entry : applied.entrySet()) {
-            EntityPlayer player = entry.getKey();
-            double[] amount = entry.getValue();
-            if (player != null && amount != null) {
-                player.setEntityBoundingBox(player.getEntityBoundingBox()
-                        .expand(-amount[0], -amount[1], -amount[0]));
-            }
-        }
-        applied.clear();
+        restoreApplied();
     }
 }
