@@ -5,6 +5,6 @@ public final class AntiBotModule extends ClientModule {
         super("Anti Bot", "Filters players missing from the server tab list in target selection.",
                 ModuleCategory.COMBAT, source);
     }
-    @Override public void onEnable() { TargetFilters.ignoreBots = true; }
-    @Override public void onDisable() { TargetFilters.ignoreBots = false; }
+    @Override public void onEnable() { TargetFilters.setBotFilter(this, true); }
+    @Override public void onDisable() { TargetFilters.setBotFilter(this, false); }
 }
