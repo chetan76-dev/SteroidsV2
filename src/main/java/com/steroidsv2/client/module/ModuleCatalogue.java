@@ -121,6 +121,8 @@ public final class ModuleCatalogue {
             if (category == ModuleCategory.RENDER && "FullBright".equals(entry[0])
                     && source == ModuleSource.A) {
                 manager.register(new FullBrightModule());
+            } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0])) {
+                manager.register(new AutoRespawnModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Keep Sprint".equals(entry[0])
                     && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new KeepSprintModule(source));
