@@ -33,13 +33,20 @@ public final class AugustusVelocityModule extends ClientModule {
 
     @Override public void onEnable() {
         localEntityId = -1;
+        // Populate the packet-thread snapshot immediately. Without this,
+        // a velocity packet arriving before the first client tick would use
+        // Java's zero defaults and be reduced to zero unintentionally.
+        cachedHorizontal = horizontal.getValue() / 100.0D;
+        cachedVertical = vertical.getValue() / 100.0D;
+        cachedChance = chance.getValue();
+        cancelVelocity = "Cancel".equals(mode.getValue());
         MinecraftForge.EVENT_BUS.register(this);
     }
     @Override public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         localEntityId = -1;
-        cachedHorizontal = horizontal.getValue() / 100.0D;
-        cachedVertical = vertical.getValue() / 100.0D;
+        cachedHorizontal = 1.0D;
+        cachedVertical = 1.0D;
         cachedChance = 100.0D;
         cancelVelocity = false;
     }
