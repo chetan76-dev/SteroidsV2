@@ -19,7 +19,8 @@ public final class FastPlaceModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
+                || mc.thePlayer.capabilities.isFlying) return;
         if (requireRightMouse.getValue() && !Mouse.isButtonDown(1)) return;
         setDelay(mc);
     }
