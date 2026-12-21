@@ -1,9 +1,19 @@
 package com.steroidsv2.client.module;
 
+import com.steroidsv2.client.setting.BooleanSetting;
+import com.steroidsv2.client.setting.ModeSetting;
+import com.steroidsv2.client.setting.NumberSetting;
+import com.steroidsv2.client.setting.Setting;
+import com.steroidsv2.client.setting.StringSetting;
 import org.junit.Test;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public final class ModuleCatalogueTest {
     @Test
@@ -19,6 +29,34 @@ public final class ModuleCatalogueTest {
         assertNotNull(manager.find("Auto Block", ModuleSource.A));
         assertNotNull(manager.find("Velocity", ModuleSource.S));
         assertNotNull(manager.find("Velocity", ModuleSource.A));
+    }
+
+    @Test
+    public void allRegisteredModulesHaveUniqueIdsAndGuiEditableSettings() {
+        ModuleManager manager = new ModuleManager();
+        ModuleCatalogue.register(manager);
+        Set<String> moduleIds = new HashSet<String>();
+
+        for (ClientModule module : manager.getModules()) {
+            assertNotNull(module.getName());
+            assertFalse(module.getName().trim().isEmpty());
+            assertNotNull(module.getCategory());
+            assertNotNull(module.getSource());
+            assertTrue("Duplicate module id: " + module.getName(),
+                    moduleIds.add(module.getSource().name() + ":" + module.getName().toLowerCase(java.util.Locale.ROOT)));
+
+            Set<String> settingNames = new HashSet<String>();
+            for (Setting<?> setting : module.getSettings()) {
+                assertNotNull(setting);
+                assertNotNull(setting.getName());
+                assertFalse(setting.getName().trim().isEmpty());
+                assertTrue("Duplicate setting on " + module.getName() + ": " + setting.getName(),
+                        settingNames.add(setting.getName().toLowerCase(java.util.Locale.ROOT)));
+                assertTrue("No GUI editor for setting " + setting.getName() + " on " + module.getName(),
+                        setting instanceof BooleanSetting || setting instanceof ModeSetting
+                                || setting instanceof NumberSetting || setting instanceof StringSetting);
+            }
+        }
     }
 
     @Test
