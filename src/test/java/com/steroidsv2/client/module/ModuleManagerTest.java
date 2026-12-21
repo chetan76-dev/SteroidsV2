@@ -4,17 +4,15 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
 public final class ModuleManagerTest {
     @Test
     public void sameModuleNameCanHaveIndependentSourceVariants() {
         ModuleManager manager = new ModuleManager();
-        ClientModule slinky = module("Aim Assist", ModuleSource.S);
-        ClientModule augustus = module("Aim Assist", ModuleSource.A);
-
-        manager.register(slinky);
-        manager.register(augustus);
+        manager.register(module("Aim Assist", ModuleSource.S));
+        manager.register(module("Aim Assist", ModuleSource.A));
 
         assertEquals(2, manager.getModules(ModuleCategory.COMBAT).size());
         assertNotNull(manager.find("aim assist", ModuleSource.S));
@@ -22,20 +20,85 @@ public final class ModuleManagerTest {
     }
 
     @Test
-    public void duplicateNameAndSourceIsRejectedCaseInsensitively() {
+    public void descriptorFactoryReceivesContextAndRegistersItsModuleOnce() {
+        final ModuleManager manager = new ModuleManager();
+        final int[] calls = {0};
+        ModuleDescriptor descriptor = new ModuleDescriptor("Factory module", ModuleCategory.MISC,
+                ModuleSource.CUSTOM, new ModuleFactory() {
+            @Override public ClientModule create(ModuleContext context) {
+                calls[0]++;
+                assertSame(manager, context.getModuleManager());
+                assertSame(descriptorRef[0], context.getDescriptor());
+                return new ClientModule("Factory module", "Test", ModuleCategory.MISC, ModuleSource.CUSTOM) { };
+            }
+        });
+        descriptorRef[0] = descriptor;
+
+        ClientModule created = manager.register(descriptor);
+        assertEquals(1, calls[0]);
+        assertSame(descriptor, manager.getDescriptors().get(0));
+        assertSame(created, manager.findById("Factory module@CUSTOM"));
+        assertNotNull(created.getContext());
+    }
+    private static final ModuleDescriptor[] descriptorRef = new ModuleDescriptor[1];
+
+    @Test
+    public void duplicateDescriptorIsRejectedBeforeFactoryRuns() {
         ModuleManager manager = new ModuleManager();
         manager.register(module("Velocity", ModuleSource.S));
-
+        final int[] calls = {0};
         try {
-            manager.register(module("velocity", ModuleSource.S));
+            manager.register(new ModuleDescriptor("velocity", ModuleCategory.COMBAT, ModuleSource.S,
+                    new ModuleFactory() {
+                        @Override public ClientModule create(ModuleContext context) {
+                            calls[0]++;
+                            return module("velocity", ModuleSource.S);
+                        }
+                    }));
             fail("Expected duplicate module/source to be rejected");
         } catch (IllegalArgumentException expected) {
             assertEquals("Duplicate module/source: velocity [S]", expected.getMessage());
+            assertEquals(0, calls[0]);
         }
     }
 
+    @Test
+    public void factoryCannotRegisterSameInstanceTwice() {
+        ModuleManager manager = new ModuleManager();
+        final ClientModule shared = module("Shared", ModuleSource.CUSTOM);
+        manager.register(new ModuleDescriptor("Shared", ModuleCategory.COMBAT, ModuleSource.CUSTOM,
+                new ModuleFactory() {
+                    @Override public ClientModule create(ModuleContext context) { return shared; }
+                }));
+        try {
+            manager.register(new ModuleDescriptor("Shared copy", ModuleCategory.COMBAT, ModuleSource.CUSTOM,
+                    new ModuleFactory() {
+                        @Override public ClientModule create(ModuleContext context) { return shared; }
+                    }));
+            fail("Expected reused instance to be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertEquals("Module instance is already registered: Shared@CUSTOM", expected.getMessage());
+        }
+    }
+
+    @Test
+    public void mismatchedFactoryMetadataIsRejected() {
+        ModuleManager manager = new ModuleManager();
+        try {
+            manager.register(new ModuleDescriptor("Expected", ModuleCategory.MISC, ModuleSource.S,
+                    new ModuleFactory() {
+                        @Override public ClientModule create(ModuleContext context) {
+                            return module("Different", ModuleSource.S);
+                        }
+                    }));
+            fail("Expected metadata mismatch to be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertEquals("Factory metadata does not match descriptor: Expected@S", expected.getMessage());
+        }
+        assertEquals(0, manager.getModules().size());
+    }
+
     private static ClientModule module(String name, ModuleSource source) {
-        return new ClientModule(name, "Test module",
-                ModuleCategory.COMBAT, source) { };
+        return new ClientModule(name, "Test module", ModuleCategory.COMBAT, source) { };
     }
 }
