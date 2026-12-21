@@ -8,6 +8,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
 public final class ModuleLifecycleTest {
@@ -103,6 +104,35 @@ public final class ModuleLifecycleTest {
                 if (listener == failing) throw new IllegalStateException("test cleanup failure");
             }
         };
+    }
+
+    @Test
+    public void notificationsSubscriptionFollowsEnableDisableAndReenable() {
+        final List<Object> registered = new ArrayList<Object>();
+        final List<Object> unregistered = new ArrayList<Object>();
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(registrar(registered, unregistered, null));
+        final NotificationsModule module = new NotificationsModule(ModuleSource.S);
+        ModuleDescriptor descriptor = new ModuleDescriptor("Notifications", ModuleCategory.RENDER,
+                ModuleSource.S, new ModuleFactory() {
+            @Override public ClientModule create(ModuleContext context) { return module; }
+        });
+        module.attachContext(new ModuleContext(descriptor, new ModuleManager(), scope));
+
+        scope.activate();
+        module.onEnable();
+        assertEquals(1, registered.size());
+        assertSame(module, registered.get(0));
+        module.onDisable();
+        scope.close();
+        scope.close();
+        assertEquals(1, unregistered.size());
+
+        scope.activate();
+        module.onEnable();
+        assertEquals(2, registered.size());
+        module.onDisable();
+        scope.close();
+        assertEquals(2, unregistered.size());
     }
 
     @Test
