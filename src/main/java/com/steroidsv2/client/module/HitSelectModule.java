@@ -27,11 +27,11 @@ public final class HitSelectModule extends ClientModule {
 
     @Override public void onEnable() {
         clearPending();
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         clearPending();
     }
 
