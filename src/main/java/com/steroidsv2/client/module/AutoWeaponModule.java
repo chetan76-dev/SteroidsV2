@@ -8,8 +8,11 @@ import net.minecraft.item.ItemSword;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.util.MovingObjectPosition;
+import com.steroidsv2.client.setting.NumberSetting;
 
 public final class AutoWeaponModule extends ClientModule {
+    private final NumberSetting range = addSetting(
+            new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
     private int previousSlot = -1;
     private int selectedSlot = -1;
     private boolean manualOverride;
@@ -41,7 +44,11 @@ public final class AutoWeaponModule extends ClientModule {
         }
         if (manualOverride) return;
         EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
-        if (target.isDead || target.getHealth() <= 0.0F) { restore(); return; }
+        if (target.isDead || target.getHealth() <= 0.0F
+                || mc.thePlayer.getDistanceToEntity(target) > range.getValue()) {
+            restore();
+            return;
+        }
         if ((TargetFilters.ignoreInvisible && target.isInvisible())
                 || TargetFilters.isFriend(target.getName())) { restore(); return; }
         if (target instanceof EntityPlayer) {
