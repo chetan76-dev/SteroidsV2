@@ -158,8 +158,7 @@ public final class AutoRodModule extends ClientModule {
         if (target == mc.thePlayer || !target.isEntityAlive() || target.getHealth() <= 0.0F
                 || TargetFilters.isFriend(target.getName())
                 || (TargetFilters.ignoreInvisible && target.isInvisible())
-                || (TargetFilters.ignoreTeams && TargetFilters.isTeammate(target))
-                || (TargetFilters.ignoreBots && TargetFilters.isBot(target))) return false;
+                ) return false;
         return mc.thePlayer.getDistanceToEntity(target) <= targetRange.getValue().floatValue()
                 && (!visibleOnly.getValue() || mc.thePlayer.canEntityBeSeen(target));
     }
