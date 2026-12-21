@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import org.lwjgl.input.Mouse;
 import org.lwjgl.input.Keyboard;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -86,7 +85,7 @@ public final class AutoBlockModule extends ClientModule {
             return;
         }
 
-        attackPressedCached = Mouse.isButtonDown(0);
+        attackPressedCached = KeyBindingState.isPressed(mc.gameSettings.keyBindAttack);
         preventDelayingAttacksCached = preventDelayingAttacks.getValue();
         ItemStack held = mc.thePlayer.getHeldItem();
         if (held == null || !(held.getItem() instanceof ItemSword)) {
