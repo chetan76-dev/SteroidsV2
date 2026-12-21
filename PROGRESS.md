@@ -104,3 +104,15 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 - Build and JUnit suite passed in GitHub Actions run #539 for commit `6cb64309ed67f3c29a022e1fb8488a558d0a2b88`. The run produced the `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`). No Minecraft in-game launch or module runtime test has yet been performed.
 - Added [RELEASE_READINESS.md](RELEASE_READINESS.md), a controlled-world checklist for startup, GUI/settings/keybinds, persistence, and module smoke tests across all categories. Its checks are pending in-game execution.
+
+
+## Phase 2: Core Module API compatibility layer
+
+- Added stable `ModuleDescriptor` metadata and `ModuleFactory`, plus `ModuleContext` access to the manager, Minecraft client and lifecycle subscription scope.
+- Added `ModuleManager.register(ModuleDescriptor)` with duplicate source/name rejection before factory invocation, null/metadata validation, one-instance registration protection, and descriptor lookup. Existing `register(ClientModule)` remains supported as a compatibility adapter. The active catalogue and individual module classes were not changed.
+- Preserved the existing source enum exactly: `S`, `A`, `V`, and `CUSTOM`. `V` was already a valid enum member and appears in existing catalogue source selection; a regression test covers descriptor creation and the unchanged `name@V` config ID.
+- Added lifecycle-scoped Forge event subscriptions. A scope rejects inactive and duplicate listener subscriptions, closes idempotently, cleans up in reverse registration order, attempts every cleanup if one fails, and attempts rollback if registration itself throws. Descriptor-created modules activate the scope before `onEnable` and close it after `onDisable`; enable failures trigger disable cleanup and scope closure.
+- Added `ClientModule.getModuleId()`, which preserves the exact historical `name@SOURCE` key. Config save and load now use that accessor without changing JSON structure. Existing Click GUI and setting accessors remain unchanged.
+- Regression coverage now includes factory invocation/context, descriptor registration, duplicate ID rejection before factory execution, reused-instance rejection, metadata mismatch, V provenance, idempotent scope close, reactivation, failed cleanup continuation and partial registration rollback.
+- No module classes or catalogue registrations were migrated. Existing modules that call Forge event registration directly continue to do so. Lifecycle-scoped subscription ownership is available to descriptor-created modules, but only modules that explicitly adopt `ModuleContext.getSubscriptions()` will use it; migrating them is outside this phase.
+- Validation is pending on the GitHub Actions run triggered by this implementation. No local Gradle result is claimed because the local process launch remains blocked by the previously documented CreateProcessSecurityEnvironment (0x80070005) host failure.
