@@ -20,6 +20,13 @@ public final class SettingTest {
     }
 
     @Test
+    public void steppedNumberValueDoesNotExposeBinaryFloatNoise() {
+        NumberSetting range = new NumberSetting("Range", 3.5, 0.1, 8.0, 0.2);
+
+        assertEquals("3.5", range.getValue().toString());
+    }
+
+    @Test
     public void modeSettingRejectsValuesOutsideItsModes() {
         ModeSetting mode = new ModeSetting("Mode", "Regular",
                 "Regular", "Jump", "Reduce");
