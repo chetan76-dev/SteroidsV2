@@ -14,6 +14,8 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Delays nearby player position updates through packet interception", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Java packet-delay port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Knockback Delay", "Delays incoming velocity packets when configured conditions match", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "No Hit Delay", "Clears the client-side delay between consecutive attacks", ModuleSource.S);
+        add(manager, ModuleCategory.COMBAT, "No Hit Delay", "Clears the client-side delay between consecutive attacks", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Lag Range", "Applies configurable packet timing near combat targets", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Lag Range", "Java packet-timing port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Reach", "Requires safe attack-range integration", ModuleSource.S);
@@ -355,6 +357,10 @@ public final class ModuleCatalogue {
         }
         if (category == ModuleCategory.COMBAT && "Backtrack".equals(name)) {
             manager.register(new BacktrackModule(source)); return;
+        }
+        if (category == ModuleCategory.COMBAT && "No Hit Delay".equals(name)
+                && (source == ModuleSource.S || source == ModuleSource.A)) {
+            manager.register(new NoHitDelayModule(source)); return;
         }
         if (category == ModuleCategory.COMBAT && "Knockback Delay".equals(name) && source == ModuleSource.S) {
             manager.register(new KnockbackDelayModule(source)); return;
