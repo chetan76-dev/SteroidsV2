@@ -51,12 +51,12 @@ public final class SprintResetModule extends ClientModule {
         sneakHeld = false;
         forwardReleased = false;
         restoreSprint = false;
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         resetPending = false;
         releaseSneak();
         restoreForward();
