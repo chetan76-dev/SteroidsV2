@@ -14,6 +14,7 @@ public final class AugustusAutoBlockModule extends ClientModule {
             new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
     private final BooleanSetting visibleOnly = addSetting(
             new BooleanSetting("Visible only", true));
+    private boolean ownsBlockUse;
 
     public AugustusAutoBlockModule(ModuleSource source) {
         super("Auto Block", "Automatically blocks with a sword during nearby combat.",
@@ -21,20 +22,19 @@ public final class AugustusAutoBlockModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer != null) mc.thePlayer.clearItemInUse();
+        releaseOwnedBlock();
     }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            if (mc.thePlayer != null) mc.thePlayer.clearItemInUse();
+            releaseOwnedBlock();
             return;
         }
         ItemStack held = mc.thePlayer.getHeldItem();
         if (held == null || !(held.getItem() instanceof ItemSword)) {
-            mc.thePlayer.clearItemInUse();
+            releaseOwnedBlock();
             return;
         }
         boolean nearby = false;
@@ -58,7 +58,21 @@ public final class AugustusAutoBlockModule extends ClientModule {
         }
         boolean wantsBlock = Mouse.isButtonDown(1)
                 || (whileAttacking.getValue() && Mouse.isButtonDown(0));
-        if (nearby && wantsBlock) mc.thePlayer.setItemInUse(held, 72000);
-        else mc.thePlayer.clearItemInUse();
+        if (nearby && wantsBlock) {
+            mc.thePlayer.setItemInUse(held, 72000);
+            ownsBlockUse = true;
+        } else {
+            releaseOwnedBlock();
+        }
+    }
+
+    private void releaseOwnedBlock() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (!ownsBlockUse) return;
+        // Preserve a right-click use action that the player is still holding.
+        if (mc.thePlayer != null && !Mouse.isButtonDown(1)) {
+            mc.thePlayer.clearItemInUse();
+        }
+        ownsBlockUse = false;
     }
 }
