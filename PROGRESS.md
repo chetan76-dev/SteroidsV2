@@ -34,7 +34,7 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - Fixed weapon scoring to read each candidate stack's actual `generic.attackDamage` modifiers and apply modifier operations in vanilla order. This removes name-based axe estimates and supports stack-specific/modded attributes. Sharpness now uses the vanilla 1.8.x `1.25 × level` formula, matching Auto Weapon. GitHub Actions runs #492 and #495 succeeded for scoring and formula changes. Added JUnit coverage for empty, additive, base-multiplier and combined attack attributes; runs #496 and #497 succeeded including that test. In-game selection behavior is still unverified.
 - Removed the No Fall S/A catalogue entries and packet-sending implementation after user approval; catalogue tests assert both variants remain absent. No other registrations were altered. Other reviewed combat settings are exposed through shared settings controls in source, but module behavior still needs in-game verification. Missing source-specific controls cannot be reconstructed from module names.
 - Catalogue tests now validate that registered modules have unique source/name ids and each registered setting uses one of the setting types editable by the Click GUI. This checks settings are exposed in the shared GUI, not that each gameplay condition behaves correctly at runtime.
-- Null Move’s LivingUpdateEvent timing remains an audit item: Forge 1.8.9 exposes no InputUpdateEvent, and behavior needs reliable timing verification before changing input handling.
+- Null Move no longer resolves movement during LivingUpdateEvent. Forge 1.8.9 source shows that event is posted from EntityLivingBase.onUpdate before EntityPlayerSP later calls movementInput.updatePlayerMoveState, which overwrote the old adjustment. It now resolves physical opposing-key states in Forge KeyInputEvent/MouseInputEvent handlers, which Minecraft dispatches in runTick before the later client tick; pair resolution has JUnit coverage. Actions #516 is the regression-test build; in-game input behavior remains unverified.
 
 ## Verification and blockers
 
@@ -61,3 +61,9 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - GitHub Actions runs #504, #505 and #506 succeeded for No Fall catalogue removal, catalogue assertions and implementation deletion.
 - GitHub Actions run #507 succeeded for catalogue id and setting editor coverage tests.
 - GitHub Actions run #508 succeeded for config replacement regression tests; #509 succeeded for the test cleanup commit.
+
+
+- GitHub Actions run #510 succeeded for the No Fall catalogue test.
+- GitHub Actions runs #511 and #512 succeeded for the Augustus Auto Block remapped use-item key fix and cleanup; #513 succeeded for the key-binding regression test.
+- GitHub Actions runs #514 and #515 succeeded for the Anti Fireball delay semantics fix and its regression tests.
+- Null Move timing is now source-established: Forge posts LivingUpdateEvent from EntityLivingBase.onUpdate, while EntityPlayerSP invokes movementInput.updatePlayerMoveState later in onLivingUpdate. Forge KeyInputEvent and MouseInputEvent are fired while Minecraft processes input in runTick. The handler was moved to those input events and pair resolution received a unit test; the resulting commit’s CI status is pending.
