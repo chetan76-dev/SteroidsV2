@@ -69,6 +69,11 @@ public final class KnockbackDelayModule extends ClientModule {
     public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         localEntityId = -1;
+        validTarget = false;
+        airborne = false;
+        holdingWeapon = false;
+        attackPressed = false;
+        sprinting = false;
     }
 
     @SubscribeEvent
@@ -103,6 +108,10 @@ public final class KnockbackDelayModule extends ClientModule {
                 && mc.objectMouseOver.entityHit != mc.thePlayer) {
             EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
             validTarget = !TargetFilters.isFriend(target.getName())
+                    && !TargetFilters.isTeammate(target)
+                    && !TargetFilters.isBot(target)
+                    && !(TargetFilters.ignoreInvisible && target.isInvisible())
+                    && (!TargetFilters.ignoreInvisible || !target.isInvisible())
                     && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
         }
     }
