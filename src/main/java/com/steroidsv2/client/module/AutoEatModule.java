@@ -29,6 +29,7 @@ public final class AutoEatModule extends ClientModule {
             mc.playerController.updateController();
         }
         clearSelection();
+        manualOverride = false;
     }
 
     @Override
