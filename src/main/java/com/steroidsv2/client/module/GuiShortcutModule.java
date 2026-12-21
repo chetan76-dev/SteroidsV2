@@ -9,7 +9,11 @@ public final class GuiShortcutModule extends ClientModule {
     }
 
     public GuiShortcutModule(String name, String description, ModuleSource source) {
-        super(name, description, ModuleCategory.UTILITY, source);
+        this(name, description, ModuleCategory.UTILITY, source);
+    }
+
+    public GuiShortcutModule(String name, String description, ModuleCategory category, ModuleSource source) {
+        super(name, description, category, source);
         setBindType(ModuleBindType.ACTION);
     }
 
