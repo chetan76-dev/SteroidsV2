@@ -70,7 +70,11 @@ public final class AutoWeaponModule extends ClientModule {
                 bestSlot = slot;
             }
         }
-        if (bestSlot >= 0 && bestSlot != mc.thePlayer.inventory.currentItem) {
+        if (bestSlot < 0) {
+            restore();
+            return;
+        }
+        if (bestSlot != mc.thePlayer.inventory.currentItem) {
             if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
