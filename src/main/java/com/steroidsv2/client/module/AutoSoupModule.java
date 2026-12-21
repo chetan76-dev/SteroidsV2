@@ -18,7 +18,7 @@ public final class AutoSoupModule extends ClientModule {
     }
 
     @Override public void onDisable() {
-        restoreIfOwnedAndFinished();
+        restoreIfOwnedAndFinished(true);
         clearSelection();
     }
 
@@ -26,7 +26,7 @@ public final class AutoSoupModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            restoreIfOwnedAndFinished();
+            restoreIfOwnedAndFinished(false);
             return;
         }
         if (usingSlot >= 0) {
@@ -35,7 +35,7 @@ public final class AutoSoupModule extends ClientModule {
                 clearSelection();
                 return;
             }
-            if (!mc.thePlayer.isUsingItem()) restoreIfOwnedAndFinished();
+            if (!mc.thePlayer.isUsingItem()) restoreIfOwnedAndFinished(false);
             return;
         }
         if (mc.thePlayer.getHealth() > health.getValue()
@@ -57,6 +57,10 @@ public final class AutoSoupModule extends ClientModule {
     }
 
     private void restoreIfOwnedAndFinished() {
+        restoreIfOwnedAndFinished(false);
+    }
+
+    private void restoreIfOwnedAndFinished(boolean force) {
         Minecraft mc = Minecraft.getMinecraft();
         if (usingSlot < 0) return;
         if (mc.thePlayer == null || mc.thePlayer.getEntityId() != usingPlayerId
@@ -64,7 +68,7 @@ public final class AutoSoupModule extends ClientModule {
             clearSelection();
             return;
         }
-        if (!mc.thePlayer.isUsingItem()) {
+        if (force || !mc.thePlayer.isUsingItem()) {
             if (previousSlot >= 0) {
                 mc.thePlayer.inventory.currentItem = previousSlot;
                 mc.playerController.updateController();
