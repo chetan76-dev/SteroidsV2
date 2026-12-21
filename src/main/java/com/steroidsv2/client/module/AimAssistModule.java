@@ -19,6 +19,8 @@ public final class AimAssistModule extends ClientModule {
             new NumberSetting("Speed", 35.0, 1.0, 100.0, 1.0));
     private final ModeSetting targetPriority = addSetting(
             new ModeSetting("Target priority", "Angle", "Angle", "Distance"));
+    private final ModeSetting aimPoint = addSetting(
+            new ModeSetting("Aim point", "Head", "Head", "Chest"));
     private final BooleanSetting requireAttack = addSetting(
             new BooleanSetting("Require Left Click", true));
     private final BooleanSetting visibleOnly = addSetting(
@@ -27,6 +29,11 @@ public final class AimAssistModule extends ClientModule {
     public AimAssistModule(ModuleSource source) {
         super("Aim Assist", "Smoothly assists aim toward nearby players.",
                 ModuleCategory.COMBAT, source);
+    }
+
+    private double getAimHeight(EntityPlayer target) {
+        double heightFactor = "Chest".equals(aimPoint.getValue()) ? 0.55D : 0.90D;
+        return target.getEyeHeight() * heightFactor;
     }
 
     @Override
@@ -52,7 +59,7 @@ public final class AimAssistModule extends ClientModule {
 
             double dx = candidate.posX - player.posX;
             double dz = candidate.posZ - player.posZ;
-            double dy = candidate.posY + candidate.getEyeHeight() * 0.85
+            double dy = candidate.posY + getAimHeight(candidate)
                     - (player.posY + player.getEyeHeight());
             double horizontal = Math.sqrt(dx * dx + dz * dz);
             float targetYaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
@@ -72,7 +79,7 @@ public final class AimAssistModule extends ClientModule {
         if (target == null) return;
         double dx = target.posX - player.posX;
         double dz = target.posZ - player.posZ;
-        double dy = target.posY + target.getEyeHeight() * 0.85
+        double dy = target.posY + getAimHeight(target)
                 - (player.posY + player.getEyeHeight());
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
