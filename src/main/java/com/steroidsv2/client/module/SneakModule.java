@@ -20,6 +20,6 @@ public final class SneakModule extends ClientModule {
     @Override
     public void onDisable() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.gameSettings != null) KeyBindAccess.setPressed(mc.gameSettings.keyBindSneak, false);
+        if (mc.gameSettings != null) KeyBindAccess.restorePhysicalState(mc.gameSettings.keyBindSneak);
     }
 }
