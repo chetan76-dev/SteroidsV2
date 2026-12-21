@@ -37,12 +37,16 @@ public final class KnockbackDelayModule extends ClientModule {
             new BooleanSetting("Require attack pressed", false));
     private final BooleanSetting requireTarget = addSetting(
             new BooleanSetting("Require player target", false));
+    private final BooleanSetting requireSprinting = addSetting(
+            new BooleanSetting("Require sprinting", false));
 
     private volatile int localEntityId = -1;
     private volatile boolean airborne;
     private volatile boolean holdingWeapon;
     private volatile boolean attackPressed;
     private volatile boolean validTarget;
+    private volatile boolean sprinting;
+    private volatile boolean cachedRequireSprinting;
     private volatile boolean cachedRequireAir;
     private volatile boolean cachedRequireWeapon;
     private volatile boolean cachedRequireMouse;
@@ -84,12 +88,14 @@ public final class KnockbackDelayModule extends ClientModule {
         cachedRequireWeapon = requireWeapon.getValue();
         cachedRequireMouse = requireMouse.getValue();
         cachedRequireTarget = requireTarget.getValue();
+        cachedRequireSprinting = requireSprinting.getValue();
         cachedChance = chance.getValue();
         cachedDelayMillis = delay.getValue().longValue();
         localEntityId = mc.thePlayer.getEntityId();
         airborne = !mc.thePlayer.onGround;
         holdingWeapon = isWeapon(mc.thePlayer.getHeldItem());
         attackPressed = Mouse.isButtonDown(0);
+        sprinting = mc.thePlayer.isSprinting();
 
         validTarget = false;
         if (mc.objectMouseOver != null
@@ -112,6 +118,7 @@ public final class KnockbackDelayModule extends ClientModule {
         if (cachedRequireWeapon && !holdingWeapon) return;
         if (cachedRequireMouse && !attackPressed) return;
         if (cachedRequireTarget && !validTarget) return;
+        if (cachedRequireSprinting && !sprinting) return;
         if (ThreadLocalRandom.current().nextDouble(100.0) >= cachedChance) return;
         event.setDelayMillis(cachedDelayMillis);
     }
