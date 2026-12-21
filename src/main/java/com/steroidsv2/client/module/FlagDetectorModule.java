@@ -13,6 +13,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public final class FlagDetectorModule extends ClientModule {
     private final BooleanSetting showCount = addSetting(
             new BooleanSetting("Show correction count", true));
+    private final BooleanSetting showElapsed = addSetting(
+            new BooleanSetting("Show time since correction", true));
     private final NumberSetting displayTime = addSetting(
             new NumberSetting("Display time (seconds)", 5.0, 1.0, 30.0, 1.0));
     private final NumberSetting xOffset = addSetting(
@@ -56,7 +58,9 @@ public final class FlagDetectorModule extends ClientModule {
         if (lastCorrectionAt == 0L || elapsed > displayTime.getValue() * 1000.0D) return;
         Minecraft mc = Minecraft.getMinecraft();
         String text = lastCorrection + (showCount.getValue() ? " (" + correctionCount + ")" : "")
-                + " - " + String.format(java.util.Locale.ROOT, "%.1fs ago", elapsed / 1000.0D);
+                + (showElapsed.getValue()
+                    ? " - " + String.format(java.util.Locale.ROOT, "%.1fs ago", elapsed / 1000.0D)
+                    : "");
         int x = Math.min(xOffset.getValue().intValue(),
                 Math.max(0, event.resolution.getScaledWidth() - mc.fontRendererObj.getStringWidth(text)));
         int y = Math.min(yOffset.getValue().intValue(),
