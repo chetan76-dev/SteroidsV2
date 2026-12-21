@@ -38,6 +38,10 @@ public final class AugustusVelocityModule extends ClientModule {
     @Override public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         localEntityId = -1;
+        cachedHorizontal = horizontal.getValue() / 100.0D;
+        cachedVertical = vertical.getValue() / 100.0D;
+        cachedChance = 100.0D;
+        cancelVelocity = false;
     }
 
     @SubscribeEvent
