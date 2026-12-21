@@ -59,7 +59,7 @@ public final class FriendFinderModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         int y = 8;
         for (FriendEntry friend : nearby) {
-            String label = "Friend: " + friend.name + " (" + Math.round(friend.distance) + "m)";
+            String label = "Friend: " + friend.name + " (" + Math.round(friend.distance) + " blocks)";
             mc.fontRendererObj.drawStringWithShadow(label,
                     event.resolution.getScaledWidth() - mc.fontRendererObj.getStringWidth(label) - 8,
                     y, 0xFF55DDEE);
