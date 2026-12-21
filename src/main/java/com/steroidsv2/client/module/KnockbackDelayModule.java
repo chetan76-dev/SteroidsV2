@@ -39,6 +39,8 @@ public final class KnockbackDelayModule extends ClientModule {
             new BooleanSetting("Require player target", false));
     private final BooleanSetting requireSprinting = addSetting(
             new BooleanSetting("Require sprinting", false));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     private volatile int localEntityId = -1;
     private volatile boolean airborne;
@@ -107,10 +109,13 @@ public final class KnockbackDelayModule extends ClientModule {
                 && mc.objectMouseOver.entityHit instanceof EntityPlayer
                 && mc.objectMouseOver.entityHit != mc.thePlayer) {
             EntityPlayer target = (EntityPlayer) mc.objectMouseOver.entityHit;
-            validTarget = !TargetFilters.isFriend(target.getName())
+            validTarget = target.isEntityAlive() && !target.isDead
+                    && target.getHealth() > 0.0F
+                    && !TargetFilters.isFriend(target.getName())
                     && !TargetFilters.isTeammate(target)
                     && !TargetFilters.isBot(target)
                     && (!TargetFilters.ignoreInvisible || !target.isInvisible())
+                    && (!visibleOnly.getValue() || mc.thePlayer.canEntityBeSeen(target))
                     && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
         }
     }
