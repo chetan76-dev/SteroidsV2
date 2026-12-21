@@ -48,6 +48,7 @@ public final class BridgeAssistModule extends ClientModule {
             if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
             selectedSlot = slot;
             mc.thePlayer.inventory.currentItem = slot;
+            if (mc.playerController != null) mc.playerController.updateController();
             return;
         }
         restore();
@@ -58,6 +59,7 @@ public final class BridgeAssistModule extends ClientModule {
         if (selectedSlot >= 0 && mc.thePlayer != null
                 && mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
+            if (mc.playerController != null) mc.playerController.updateController();
         }
         selectedSlot = -1;
         previousSlot = -1;
