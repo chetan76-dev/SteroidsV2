@@ -73,7 +73,7 @@ public final class ModuleCatalogue {
         addPairs(manager, ModuleCategory.RENDER, render);
 
         String[][] world = {
-            {"Fast Place","S"},{"Fast Place","A"},{"Fast Mine","S"},{"Bridge Assist","S"},{"AutoWater","A"},{"AutoEagle","A"},
+            {"Fast Place","S"},{"Fast Place","A"},{"Fast Mine","S"},{"Bridge Assist","S"},{"AutoEagle","A"},
             {"Clutch","S"},{"No Place Delay","A"},{"No Mining Trace","A"},{"Scaffold","A"},
             // Ghost Hand is not registered until its behavior is implemented.
         };
@@ -136,8 +136,6 @@ public final class ModuleCatalogue {
                 manager.register(new NoMiningTraceModule(source));
             } else if (category == ModuleCategory.WORLD && "AutoEagle".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new SafeWalkModule("AutoEagle", ModuleCategory.WORLD, source));
-            } else if (category == ModuleCategory.WORLD && "AutoWater".equals(entry[0]) && source == ModuleSource.A) {
-                manager.register(new ClutchModule("AutoWater", source));
             } else if (category == ModuleCategory.WORLD && "Bridge Assist".equals(entry[0]) && source == ModuleSource.S) {
                 manager.register(new BridgeAssistModule(source));
             } else if (category == ModuleCategory.WORLD && "Scaffold".equals(entry[0]) && source == ModuleSource.A) {
