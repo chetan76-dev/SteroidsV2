@@ -173,7 +173,7 @@ public final class ModuleCatalogue {
                 manager.register(new IndicatorsModule(source));
             } else if (category == ModuleCategory.FUN && "Auto Jump and Run".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoJumpRunModule(source));
-            } else if (category == ModuleCategory.MISC && "Friend Finder".equals(entry[0]) && source == ModuleSource.A) {
+            } else if (category == ModuleCategory.MISC && "Flag Detector".equals(entry[0]) && source == ModuleSource.A) {\n                manager.register(new FlagDetectorModule(source));\n            } else if (category == ModuleCategory.MISC && "Friend Finder".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FriendFinderModule(source));
             } else if (category == ModuleCategory.MISC && "Friends".equals(entry[0]) && source == ModuleSource.S) {
                 manager.register(new FriendsModule(source));
