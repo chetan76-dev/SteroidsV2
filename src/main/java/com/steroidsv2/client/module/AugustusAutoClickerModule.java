@@ -54,28 +54,28 @@ public final class AugustusAutoClickerModule extends ClientModule {
             return;
         }
         if (!allowBlockBreak.getValue() && mc.objectMouseOver != null
-                && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) return;
+                && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) { nextClickNanos = 0L; return; }
         if (onlyOnTarget.getValue()) {
             if (mc.objectMouseOver == null
                     || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
-                    || !(mc.objectMouseOver.entityHit instanceof EntityLivingBase)) return;
+                    || !(mc.objectMouseOver.entityHit instanceof EntityLivingBase)) { nextClickNanos = 0L; return; }
             EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
             if (target == mc.thePlayer || !target.isEntityAlive() || target.getHealth() <= 0.0F
                     || mc.thePlayer.getDistanceToEntity(target) > targetRange.getValue()
-                    || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) return;
+                    || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) { nextClickNanos = 0L; return; }
             if (target instanceof net.minecraft.entity.player.EntityPlayer) {
                 net.minecraft.entity.player.EntityPlayer player =
                         (net.minecraft.entity.player.EntityPlayer) target;
                 if (TargetFilters.isFriend(player.getName())
                         || TargetFilters.isTeammate(player) || TargetFilters.isBot(player)
-                        || (TargetFilters.ignoreInvisible && player.isInvisible())) return;
+                        || (TargetFilters.ignoreInvisible && player.isInvisible())) { nextClickNanos = 0L; return; }
             }
         }
-        if (requireNotUsingItem.getValue() && mc.thePlayer.isUsingItem()) return;
+        if (requireNotUsingItem.getValue() && mc.thePlayer.isUsingItem()) { nextClickNanos = 0L; return; }
         if (requireWeapon.getValue()) {
             ItemStack stack = mc.thePlayer.getHeldItem();
             if (stack == null || !(stack.getItem() instanceof ItemSword)
-                    && !(stack.getItem() instanceof ItemAxe)) return;
+                    && !(stack.getItem() instanceof ItemAxe)) { nextClickNanos = 0L; return; }
         }
         long now = System.nanoTime();
         if (now < nextClickNanos) return;
