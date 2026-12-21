@@ -46,7 +46,8 @@ public final class AutoPotModule extends ClientModule {
 
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-            if (stack == null || !(stack.getItem() instanceof ItemPotion)) continue;
+            if (stack == null || !(stack.getItem() instanceof ItemPotion)
+                    || !ItemPotion.isSplash(stack.getMetadata())) continue;
             List<PotionEffect> effects = ((ItemPotion) stack.getItem()).getEffects(stack);
             if (effects == null) continue;
             boolean healing = false;
