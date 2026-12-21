@@ -71,3 +71,6 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 - GitHub Actions run #520 succeeded for the configured-input helper. Runs #521–#525 failed on a compile error caused by removing Auto Block's mouse import while its cleanup still reads the physical mouse state. The import was restored; run #526 succeeded with the full build and tests.
 - Movement source review continued through Fast Ladder, Keep Sprint, No Jump Delay, Inv Walk, Sprint, Speed, Step, Safe Walk, Strafe and Fast Accel. These implementations are source-reviewed but not individually verified in-game. No Slow remains blocked.
+
+- GitHub Actions runs #527 and #528 succeeded for the report update and AutoRod configured attack-binding change. Runs #529 and #530 succeeded for Auto Tool and Fast Use configured-input changes; the shared KeyBinding state regression test remains part of the full suite.
+- Continued source review into Player (Auto Eat, Auto Ender Pearl, Auto Tool, Fast Use) and Render (Player ESP, Item ESP, Chams, Free Look, Trajectories, Name Tags, Block ESP, Chest ESP). No source-certain fixes beyond the input-binding condition were established in this pass. Render behavior and all listed modules remain in-game-unverified; broader Player/Render/World/Misc/Utility audit remains in progress.
