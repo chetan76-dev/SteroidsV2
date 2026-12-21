@@ -5,117 +5,124 @@ import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
-import org.lwjgl.input.Mouse;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Sprint reset triggered by a fresh attack click. */
+/** Sprint reset scheduled from actual player attacks. */
 public final class SprintResetModule extends ClientModule {
     private final ModeSetting mode = addSetting(new ModeSetting(
-            "Mode", "WTap", "WTap", "Sneak"));
+            "Mode", "WTap", "WTap", "Sneak", "NoStop"));
     private final NumberSetting delay = addSetting(
-            new NumberSetting("Delay", 4.0, 0.0, 8.0, 1.0));
+            new NumberSetting("Delay after attack", 200.0, 0.0, 500.0, 5.0));
     private final BooleanSetting randomize = addSetting(
             new BooleanSetting("Randomize", true));
     private final BooleanSetting waitForDamage = addSetting(
-            new BooleanSetting("Damaged", false));
+            new BooleanSetting("Wait for damage", false));
     private final BooleanSetting requireWeapon = addSetting(
             new BooleanSetting("Holding weapon", false));
     private final NumberSetting duration = addSetting(
-            new NumberSetting("Stop duration (ticks)", 2.0, 1.0, 6.0, 1.0));
+            new NumberSetting("Stop duration", 2.0, 1.0, 6.0, 1.0));
 
-    private boolean previousAttack;
     private boolean restoreSprint;
+    private boolean sneakHeld;
+    private boolean forwardReleased;
+    private int forwardKeyCode;
     private long resetAt;
     private long restoreAt;
     private boolean resetPending;
-    private boolean sneakHeld;
 
     public SprintResetModule(ModuleSource source) {
-        super("Sprint Reset", "Resets sprint around attacks to improve knockback.",
+        super("Sprint Reset", "Resets sprint after attacks to improve knockback.",
                 ModuleCategory.COMBAT, source);
     }
 
     @Override
     public void onEnable() {
-        previousAttack = false;
         resetPending = false;
         sneakHeld = false;
+        forwardReleased = false;
+        restoreSprint = false;
+        MinecraftForge.EVENT_BUS.register(this);
     }
 
     @Override
     public void onDisable() {
-        releaseSneak();
+        MinecraftForge.EVENT_BUS.unregister(this);
         resetPending = false;
+        releaseSneak();
+        restoreForward();
+        restoreSprint();
+    }
+
+    @SubscribeEvent
+    public void onAttack(AttackEntityEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (restoreSprint && mc.thePlayer != null && mc.gameSettings != null
-                && mc.gameSettings.keyBindForward.isKeyDown()) {
-            mc.thePlayer.setSprinting(true);
+        if (event.entityPlayer != mc.thePlayer || !(event.target instanceof EntityPlayer)
+                || mc.thePlayer == null || !mc.thePlayer.isSprinting()) return;
+        if (requireWeapon.getValue() && !isHoldingWeapon(mc.thePlayer.getHeldItem())) return;
+
+        double delayMs = delay.getValue();
+        if (randomize.getValue()) {
+            delayMs *= ThreadLocalRandom.current().nextDouble(0.75, 1.26);
         }
-        restoreSprint = false;
+        resetAt = System.nanoTime() + (long) (delayMs * 1_000_000.0D);
+        resetPending = true;
     }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
-            previousAttack = false;
             resetPending = false;
             releaseSneak();
-            if (restoreSprint && mc.thePlayer != null
-                    && mc.gameSettings.keyBindForward.isKeyDown()) {
-                mc.thePlayer.setSprinting(true);
-            }
-            restoreSprint = false;
+            restoreForward();
+            restoreSprint();
             return;
         }
 
         long now = System.nanoTime();
-        if (resetPending && now >= resetAt) {
-            if ("Sneak".equals(mode.getValue())) {
+        if (resetPending && now >= resetAt
+                && (!waitForDamage.getValue() || mc.thePlayer.hurtTime > 0)) {
+            String selectedMode = mode.getValue();
+            long stopNanos = (long) (duration.getValue() * 50_000_000.0D);
+            if ("WTap".equals(selectedMode)) {
+                forwardKeyCode = mc.gameSettings.keyBindForward.getKeyCode();
+                if (mc.gameSettings.keyBindForward.isKeyDown()) {
+                    KeyBinding.setKeyBindState(forwardKeyCode, false);
+                    forwardReleased = true;
+                }
+                restoreAt = now + stopNanos;
+            } else if ("Sneak".equals(selectedMode)) {
                 KeyBinding.setKeyBindState(mc.gameSettings.keyBindSneak.getKeyCode(), true);
                 sneakHeld = true;
-                restoreAt = now + (long) (duration.getValue() * 50_000_000.0);
+                restoreAt = now + stopNanos;
             } else {
                 restoreSprint = mc.thePlayer.isSprinting();
                 mc.thePlayer.setSprinting(false);
-                restoreAt = now + (long) (duration.getValue() * 50_000_000.0);
+                restoreAt = now + stopNanos;
             }
             resetPending = false;
         }
 
-        if (sneakHeld && now >= restoreAt) releaseSneak();
-        if (restoreSprint && now >= restoreAt) {
-            if (mc.gameSettings.keyBindForward.isKeyDown()) mc.thePlayer.setSprinting(true);
-            restoreSprint = false;
+        if (now >= restoreAt) {
+            releaseSneak();
+            restoreForward();
+            restoreSprint();
         }
-
-        boolean attack = Mouse.isButtonDown(0);
-        if (attack && !previousAttack && mc.thePlayer.isSprinting()) {
-            if (requireWeapon.getValue() && !isHoldingWeapon(mc.thePlayer.getHeldItem())) {
-                previousAttack = attack;
-                return;
-            }
-            if (waitForDamage.getValue() && mc.thePlayer.hurtTime <= 0) {
-                previousAttack = attack;
-                return;
-            }
-            double delayMs = delay.getValue();
-            if (randomize.getValue()) {
-                delayMs *= ThreadLocalRandom.current().nextDouble(0.75, 1.26);
-            }
-            resetAt = now + (long) (delayMs * 1_000_000.0);
-            resetPending = true;
-        }
-        previousAttack = attack;
     }
 
     private boolean isHoldingWeapon(ItemStack stack) {
-        return stack != null && (stack.getItem() instanceof ItemSword || stack.getItem() instanceof ItemAxe);
+        return stack != null
+                && (stack.getItem() instanceof ItemSword || stack.getItem() instanceof ItemAxe);
     }
 
     private void releaseSneak() {
@@ -128,5 +135,23 @@ public final class SprintResetModule extends ClientModule {
             KeyBinding.setKeyBindState(keyCode, physicallyDown);
         }
         sneakHeld = false;
+    }
+
+    private void restoreForward() {
+        if (!forwardReleased) return;
+        boolean physicallyDown = forwardKeyCode < 0
+                ? Mouse.isButtonDown(forwardKeyCode + 100)
+                : forwardKeyCode != 0 && Keyboard.isKeyDown(forwardKeyCode);
+        KeyBinding.setKeyBindState(forwardKeyCode, physicallyDown);
+        forwardReleased = false;
+    }
+
+    private void restoreSprint() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (restoreSprint && mc.thePlayer != null && mc.gameSettings != null
+                && mc.gameSettings.keyBindForward.isKeyDown()) {
+            mc.thePlayer.setSprinting(true);
+        }
+        restoreSprint = false;
     }
 }
