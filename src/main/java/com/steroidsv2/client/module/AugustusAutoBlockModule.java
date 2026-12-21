@@ -10,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
-import org.lwjgl.input.Mouse;
 
 public final class AugustusAutoBlockModule extends ClientModule {
     private final ModeSetting mode = addSetting(
