@@ -78,6 +78,7 @@ public final class AutoHealModule extends ClientModule {
         selectedSlot = slot;
         playerEntityId = mc.thePlayer.getEntityId();
         mc.thePlayer.inventory.currentItem = slot;
+        mc.playerController.updateController();
         lastAttemptTick = mc.thePlayer.ticksExisted;
         usingApple = apple;
 
@@ -120,6 +121,7 @@ public final class AutoHealModule extends ClientModule {
             if (restoreSlot.getValue() && previousSlot >= 0
                     && (!usingApple || !mc.thePlayer.isUsingItem())) {
                 mc.thePlayer.inventory.currentItem = previousSlot;
+                mc.playerController.updateController();
             } else if (usingApple && mc.thePlayer.isUsingItem()) {
                 return;
             }
