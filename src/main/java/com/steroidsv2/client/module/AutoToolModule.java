@@ -13,6 +13,7 @@ public final class AutoToolModule extends ClientModule {
     private int previousSlot = -1;
     private int selectedSlot = -1;
     private boolean manualOverride;
+    private int selectedPlayerId = -1;
 
     public AutoToolModule(ModuleSource source) {
         super("Auto Tool", "Selects the strongest hotbar tool for the block being mined.",
@@ -36,6 +37,7 @@ public final class AutoToolModule extends ClientModule {
             // Respect the player's choice until this mining action ends.
             selectedSlot = -1;
             previousSlot = -1;
+            selectedPlayerId = -1;
             manualOverride = true;
             return;
         }
@@ -52,7 +54,10 @@ public final class AutoToolModule extends ClientModule {
             }
         }
         if (bestSlot != mc.thePlayer.inventory.currentItem) {
-            if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
+            if (selectedSlot < 0) {
+                previousSlot = mc.thePlayer.inventory.currentItem;
+                selectedPlayerId = mc.thePlayer.getEntityId();
+            }
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
             mc.playerController.updateController();
@@ -61,12 +66,14 @@ public final class AutoToolModule extends ClientModule {
 
     private void restore() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (selectedSlot >= 0 && mc.thePlayer != null && restoreSlot.getValue()
+        if (selectedSlot >= 0 && mc.thePlayer != null
+                && mc.thePlayer.getEntityId() == selectedPlayerId && restoreSlot.getValue()
                 && mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
             mc.playerController.updateController();
         }
         selectedSlot = -1;
         previousSlot = -1;
+        selectedPlayerId = -1;
     }
 }
