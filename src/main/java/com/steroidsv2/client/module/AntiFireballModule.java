@@ -5,7 +5,6 @@ import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.util.MovingObjectPosition;
-import org.lwjgl.input.Mouse;
 
 public final class AntiFireballModule extends ClientModule {
     private final NumberSetting range = addSetting(
@@ -48,7 +47,7 @@ public final class AntiFireballModule extends ClientModule {
             return;
         }
         if (mc.currentScreen != null
-                || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
+                || (requireClick.getValue() && !KeyBindingState.isPressed(mc.gameSettings.keyBindAttack))) return;
 
         EntityFireball best = null;
         double bestDistance = Double.MAX_VALUE;
