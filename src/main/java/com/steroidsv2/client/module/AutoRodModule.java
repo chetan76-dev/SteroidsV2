@@ -10,7 +10,6 @@ import net.minecraft.item.ItemFishingRod;
 import net.minecraft.item.ItemSnowball;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
-import org.lwjgl.input.Mouse;
 
 /**
  * Automatic rod cycle for 1.8.9. A cycle casts, waits, retracts, and restores
@@ -102,7 +101,7 @@ public final class AutoRodModule extends ClientModule {
             return;
         }
 
-        boolean attackDown = Mouse.isButtonDown(0);
+        boolean attackDown = KeyBindingState.isPressed(mc.gameSettings.keyBindAttack);
         boolean pressed = attackDown && !wasAttackDown;
         wasAttackDown = attackDown;
         if (pressed && (!requireTarget.getValue() || isValidTarget(mc))) {
