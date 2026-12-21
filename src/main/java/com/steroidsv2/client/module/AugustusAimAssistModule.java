@@ -39,7 +39,9 @@ public final class AugustusAimAssistModule extends ClientModule {
                 && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) return;
 
         EntityPlayer target = null;
-        double best = range.getValue();
+        double bestAngle = Double.MAX_VALUE;
+        float selectedYawDelta = 0.0F;
+        float selectedPitchDelta = 0.0F;
         for (Object object : mc.theWorld.playerEntities) {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer candidate = (EntityPlayer) object;
@@ -49,22 +51,30 @@ public final class AugustusAimAssistModule extends ClientModule {
                     || TargetFilters.isBot(candidate)
                     || (TargetFilters.ignoreInvisible && candidate.isInvisible())) continue;
             if (!throughWalls.getValue() && !mc.thePlayer.canEntityBeSeen(candidate)) continue;
-            double distance = mc.thePlayer.getDistanceToEntity(candidate);
-            if (distance < best) { best = distance; target = candidate; }
+            if (mc.thePlayer.getDistanceToEntity(candidate) > range.getValue()) continue;
+
+            double dx = candidate.posX - mc.thePlayer.posX;
+            double dz = candidate.posZ - mc.thePlayer.posZ;
+            double dy = candidate.posY + candidate.getEyeHeight() * 0.85D
+                    - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
+            double horizontal = Math.sqrt(dx * dx + dz * dz);
+            float desiredYaw = (float) (Math.atan2(dz, dx) * 180.0D / Math.PI) - 90.0F;
+            float desiredPitch = (float) (-Math.atan2(dy, horizontal) * 180.0D / Math.PI);
+            float yawDelta = MathHelper.wrapAngleTo180_float(
+                    desiredYaw - mc.thePlayer.rotationYaw);
+            float pitchDelta = desiredPitch - mc.thePlayer.rotationPitch;
+            if (Math.abs(yawDelta) > yawFov.getValue()
+                    || Math.abs(pitchDelta) > pitchFov.getValue()) continue;
+            double angle = Math.sqrt(yawDelta * yawDelta + pitchDelta * pitchDelta);
+            if (angle >= bestAngle) continue;
+            bestAngle = angle;
+            target = candidate;
+            selectedYawDelta = yawDelta;
+            selectedPitchDelta = pitchDelta;
         }
         if (target == null) return;
-
-        double dx = target.posX - mc.thePlayer.posX;
-        double dz = target.posZ - mc.thePlayer.posZ;
-        double dy = target.posY + target.getEyeHeight() * 0.85D
-                - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
-        double horizontal = Math.sqrt(dx * dx + dz * dz);
-        float desiredYaw = (float) (Math.atan2(dz, dx) * 180.0D / Math.PI) - 90.0F;
-        float desiredPitch = (float) (-Math.atan2(dy, horizontal) * 180.0D / Math.PI);
-        float yawDelta = MathHelper.wrapAngleTo180_float(desiredYaw - mc.thePlayer.rotationYaw);
-        float pitchDelta = desiredPitch - mc.thePlayer.rotationPitch;
-        if (Math.abs(yawDelta) > yawFov.getValue()
-                || Math.abs(pitchDelta) > pitchFov.getValue()) return;
+        float yawDelta = selectedYawDelta;
+        float pitchDelta = selectedPitchDelta;
         mc.thePlayer.rotationYaw += yawDelta * yawStrength.getValue().floatValue();
         mc.thePlayer.rotationPitch += pitchDelta * pitchStrength.getValue().floatValue();
         mc.thePlayer.rotationPitch = MathHelper.clamp_float(mc.thePlayer.rotationPitch, -90.0F, 90.0F);
