@@ -8,7 +8,10 @@ public final class NumberSetting extends Setting<Double> {
     private final double minimum, maximum, step;
     public NumberSetting(String name, double value, double minimum, double maximum, double step) {
         super(name, value);
-        if (minimum > maximum || step <= 0) throw new IllegalArgumentException("Invalid number setting bounds");
+        if (!Double.isFinite(minimum) || !Double.isFinite(maximum) || !Double.isFinite(value)
+                || !Double.isFinite(step) || minimum > maximum || step <= 0) {
+            throw new IllegalArgumentException("Invalid number setting bounds");
+        }
         this.minimum = minimum; this.maximum = maximum; this.step = step;
         setValue(value);
     }
