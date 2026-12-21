@@ -56,6 +56,16 @@ public abstract class ClientModule {
     /** Available to modules created through a descriptor factory; legacy modules return null. */
     public final ModuleContext getContext() { return context; }
 
+    protected final void registerEventListener(Object listener) {
+        if (context == null) MinecraftForge.EVENT_BUS.register(listener);
+        else context.getSubscriptions().subscribe(listener);
+    }
+
+    protected final void unregisterEventListener(Object listener) {
+        if (context == null) MinecraftForge.EVENT_BUS.unregister(listener);
+        else context.getSubscriptions().unsubscribe(listener);
+    }
+
     final void attachContext(ModuleContext context) {
         if (this.context != null) throw new IllegalStateException("Module already has a registration context");
         if (context == null) throw new IllegalArgumentException("Module context is required");
