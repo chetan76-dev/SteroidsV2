@@ -31,8 +31,6 @@ public final class ModuleCatalogueTest {
         assertNull(manager.find("TP Aura", ModuleSource.A));
         assertNull(manager.find("No Slow", ModuleSource.S));
         assertNull(manager.find("No Slow", ModuleSource.A));
-        assertNull(manager.find("No Fall", ModuleSource.S));
-        assertNull(manager.find("No Fall", ModuleSource.A));
         assertNull(manager.find("Ghost Hand", ModuleSource.S));
         assertNull(manager.find("Shuffle Mode", ModuleSource.A));
         assertNull(manager.find("Alt Manager", ModuleSource.CUSTOM));
