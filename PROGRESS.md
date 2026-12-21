@@ -81,3 +81,9 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 - Final cross-category review checked the active catalogue IDs, per-module setting names/types, GUI editors, shared input-binding use, lifecycle/config interactions, and the profile/config paths. The catalogue test covers unique source/name IDs, unique setting names and a supported GUI editor for each registered setting. Config tests now cover all four setting types, profile save/load, and independent same-name S/A setting round trips. Runs #537 and #538 passed the profile/source-variant and all-setting-type tests. These are unit/build checks; in-game behavior remains unverified.
 - Current exact blockers: Combat Reach (S), Piercing (S), TP Aura (A); Movement No Slow (S/A); World Ghost Hand (S); Fun Shuffle Mode (A); Utility Alt Manager, Keybind Manager, Module Settings, GUI Settings, Friends Manager, Notifications Settings and Account Settings (CUSTOM). They remain absent from the active GUI catalogue because reliable behavior/settings or references are unavailable. Vendor JAR parity is blocked on secure access to those local files.
+
+
+## Release readiness
+
+- Build and JUnit suite passed in GitHub Actions run #539 for commit `6cb64309ed67f3c29a022e1fb8488a558d0a2b88`. The run produced the `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`). No Minecraft in-game launch or module runtime test has yet been performed.
+- Added [RELEASE_READINESS.md](RELEASE_READINESS.md), a controlled-world checklist for startup, GUI/settings/keybinds, persistence, and module smoke tests across all categories. Its checks are pending in-game execution.
