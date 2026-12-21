@@ -2,37 +2,103 @@ package com.steroidsv2.client.module;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public final class ModuleLifecycleTest {
     @Test
+    public void scopeMustBeActiveAndCloseIsIdempotent() {
+        final List<Object> registered = new ArrayList<Object>();
+        final List<Object> unregistered = new ArrayList<Object>();
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(registrar(registered, unregistered, null));
+        Object listener = new Object();
+        try {
+            scope.subscribe(listener);
+            fail("Expected inactive scope to reject subscriptions");
+        } catch (IllegalStateException expected) { }
+
+        scope.activate();
+        ModuleSubscriptionScope.Subscription subscription = scope.subscribe(listener);
+        assertTrue(scope.isActive());
+        assertEquals(1, registered.size());
+        subscription.close();
+        subscription.close();
+        scope.close();
+        scope.close();
+        assertFalse(scope.isActive());
+        assertEquals(1, unregistered.size());
+    }
+
+    @Test
+    public void closeAttemptsEverySubscriptionAfterOneCleanupFails() {
+        final List<Object> registered = new ArrayList<Object>();
+        final List<Object> unregistered = new ArrayList<Object>();
+        Object failing = new Object();
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(registrar(registered, unregistered, failing));
+        scope.activate();
+        Object other = new Object();
+        scope.subscribe(failing);
+        scope.subscribe(other);
+        try {
+            scope.close();
+            fail("Expected aggregated cleanup failure");
+        } catch (IllegalStateException expected) {
+            assertEquals(1, expected.getCause().getSuppressed().length);
+        }
+        assertEquals(2, unregistered.size());
+        assertFalse(scope.isActive());
+        scope.close();
+        assertEquals(2, unregistered.size());
+    }
+
+    @Test
+    public void reenabledScopeCanOwnFreshSubscriptions() {
+        final List<Object> registered = new ArrayList<Object>();
+        final List<Object> unregistered = new ArrayList<Object>();
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(registrar(registered, unregistered, null));
+        Object first = new Object();
+        scope.activate();
+        scope.subscribe(first);
+        scope.close();
+        Object second = new Object();
+        scope.activate();
+        scope.subscribe(second);
+        scope.close();
+        assertEquals(2, registered.size());
+        assertEquals(2, unregistered.size());
+    }
+
+    private static ModuleSubscriptionScope.EventRegistrar registrar(
+            final List<Object> registered, final List<Object> unregistered, final Object failing) {
+        return new ModuleSubscriptionScope.EventRegistrar() {
+            @Override public void register(Object listener) { registered.add(listener); }
+            @Override public void unregister(Object listener) {
+                unregistered.add(listener);
+                if (listener == failing) throw new IllegalStateException("test cleanup failure");
+            }
+        };
+    }
+
+    @Test
     public void disableHookReleasesModuleOwnedTemporaryState() {
         CleanupModule module = new CleanupModule();
-
         module.onEnable();
         assertTrue(module.temporaryStateOwned);
-
         module.onDisable();
         assertFalse(module.temporaryStateOwned);
     }
 
     public static final class CleanupModule extends ClientModule {
         private boolean temporaryStateOwned;
-
         private CleanupModule() {
-            super("Lifecycle test", "Test module cleanup contract",
-                    ModuleCategory.MISC, ModuleSource.CUSTOM);
+            super("Lifecycle test", "Test module cleanup contract", ModuleCategory.MISC, ModuleSource.CUSTOM);
         }
-
-        @Override
-        public void onEnable() {
-            temporaryStateOwned = true;
-        }
-
-        @Override
-        public void onDisable() {
-            temporaryStateOwned = false;
-        }
+        @Override public void onEnable() { temporaryStateOwned = true; }
+        @Override public void onDisable() { temporaryStateOwned = false; }
     }
 }
