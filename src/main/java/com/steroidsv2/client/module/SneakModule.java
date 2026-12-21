@@ -11,10 +11,10 @@ public final class SneakModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.gameSettings != null) {
-            KeyBindAccess.setPressed(mc.gameSettings.keyBindSneak,
-                    mc.thePlayer != null && mc.theWorld != null && mc.currentScreen == null);
-        }
+        if (mc.gameSettings == null) return;
+        boolean active = mc.thePlayer != null && mc.theWorld != null && mc.currentScreen == null;
+        if (active) KeyBindAccess.setPressed(mc.gameSettings.keyBindSneak, true);
+        else KeyBindAccess.restorePhysicalState(mc.gameSettings.keyBindSneak);
     }
 
     @Override
