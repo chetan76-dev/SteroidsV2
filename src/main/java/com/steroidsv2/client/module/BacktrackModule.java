@@ -32,10 +32,10 @@ public final class BacktrackModule extends ClientModule {
 
     @Override public void onEnable() {
         targetIds = Collections.emptySet();
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         targetIds = Collections.emptySet();
     }
 
