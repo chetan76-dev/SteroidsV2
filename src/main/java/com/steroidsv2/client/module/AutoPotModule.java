@@ -14,6 +14,7 @@ public final class AutoPotModule extends ClientModule {
     private int previousSlot = -1;
     private int usingSlot = -1;
     private int usingPlayerId = -1;
+    private boolean manualOverride;
 
     public AutoPotModule(ModuleSource source) {
         super("Auto Pot", "Uses a healing or regeneration potion when health is low.",
@@ -23,6 +24,7 @@ public final class AutoPotModule extends ClientModule {
     @Override public void onDisable() {
         restoreIfOwnedAndFinished();
         clearSelection();
+        manualOverride = false;
     }
 
     @Override
@@ -36,13 +38,17 @@ public final class AutoPotModule extends ClientModule {
             if (mc.thePlayer.getEntityId() != usingPlayerId
                     || mc.thePlayer.inventory.currentItem != usingSlot) {
                 clearSelection();
+                manualOverride = true;
                 return;
             }
             if (!mc.thePlayer.isUsingItem()) restoreIfOwnedAndFinished();
             return;
         }
-        if (mc.thePlayer.getHealth() > health.getValue()
-                || mc.thePlayer.isUsingItem() || mc.thePlayer.capabilities.isCreativeMode) return;
+        if (mc.thePlayer.getHealth() > health.getValue()) {
+            manualOverride = false;
+            return;
+        }
+        if (manualOverride || mc.thePlayer.isUsingItem() || mc.thePlayer.capabilities.isCreativeMode) return;
 
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
