@@ -12,6 +12,8 @@ public final class AugustusAutoBlockModule extends ClientModule {
             new BooleanSetting("Block while attacking", true));
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     public AugustusAutoBlockModule(ModuleSource source) {
         super("Auto Block", "Automatically blocks with a sword during nearby combat.",
@@ -38,9 +40,19 @@ public final class AugustusAutoBlockModule extends ClientModule {
         boolean nearby = false;
         for (Object object : mc.theWorld.playerEntities) {
             if (object instanceof net.minecraft.entity.player.EntityPlayer
-                    && object != mc.thePlayer
-                    && mc.thePlayer.getDistanceToEntity((net.minecraft.entity.player.EntityPlayer) object)
-                    <= range.getValue()) {
+                    && object != mc.thePlayer) {
+                net.minecraft.entity.player.EntityPlayer target =
+                        (net.minecraft.entity.player.EntityPlayer) object;
+                if (!target.isEntityAlive() || target.getHealth() <= 0.0F
+                        || mc.thePlayer.getDistanceToEntity(target) > range.getValue()
+                        || TargetFilters.isFriend(target.getName())
+                        || (TargetFilters.ignoreInvisible && target.isInvisible())
+                        || (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target))
+                        || (TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                            || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null))
+                        || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) {
+                    continue;
+                }
                 nearby = true;
                 break;
             }
