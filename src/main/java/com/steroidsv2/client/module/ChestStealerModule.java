@@ -21,22 +21,41 @@ public final class ChestStealerModule extends ClientModule {
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!(mc.currentScreen instanceof GuiChest)
-                || !(mc.thePlayer.openContainer instanceof ContainerChest)) {
+        if (mc.thePlayer == null || mc.theWorld == null
+                || !(mc.currentScreen instanceof GuiChest)
+                || !(mc.thePlayer.openContainer instanceof ContainerChest)
+                || mc.thePlayer.inventory.getItemStack() != null) {
             ticks = 0;
             return;
         }
         ContainerChest chest = (ContainerChest) mc.thePlayer.openContainer;
         int size = chest.getLowerChestInventory().getSizeInventory();
         ticks++;
-        if (ticks < delay.getValue().intValue()) return;
-        ticks = 0;
+        if (ticks < Math.max(1, delay.getValue().intValue())) return;
+
         for (int slot = 0; slot < size; slot++) {
             ItemStack stack = chest.getLowerChestInventory().getStackInSlot(slot);
-            if (stack != null) {
-                mc.playerController.windowClick(chest.windowId, slot, 0, 1, mc.thePlayer);
+            if (stack == null) continue;
+            if (!hasInventorySpace(mc, stack)) {
+                ticks = 0;
                 return;
             }
+            mc.playerController.windowClick(chest.windowId, slot, 0, 1, mc.thePlayer);
+            ticks = 0;
+            return;
         }
+        ticks = 0;
+    }
+
+    private boolean hasInventorySpace(Minecraft mc, ItemStack incoming) {
+        for (int slot = 0; slot < 36; slot++) {
+            ItemStack existing = mc.thePlayer.inventory.getStackInSlot(slot);
+            if (existing == null) return true;
+            if (incoming.isStackable() && existing.isStackable()
+                    && ItemStack.areItemsEqual(existing, incoming)
+                    && ItemStack.areItemStackTagsEqual(existing, incoming)
+                    && existing.stackSize < existing.getMaxStackSize()) return true;
+        }
+        return false;
     }
 }
