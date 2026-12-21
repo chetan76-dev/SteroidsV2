@@ -42,6 +42,7 @@ public final class HitSelectModule extends ClientModule {
 
     private boolean isValidTarget(Minecraft mc, EntityLivingBase target) {
         if (mc.thePlayer == null || mc.theWorld == null || target == null
+                || mc.thePlayer.isDead || mc.thePlayer.getHealth() <= 0.0F
                 || target == mc.thePlayer || target.isDead || target.getHealth() <= 0.0F
                 || mc.theWorld.getEntityByID(target.getEntityId()) != target
                 || mc.thePlayer.getDistanceToEntity(target) > range.getValue()) {
