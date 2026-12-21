@@ -62,7 +62,7 @@ public final class ConfigManager {
 
             data.add("settings", settings);
             moduleRoot.add(
-                    module.getName() + "@" + module.getSource().name(),
+                    module.getModuleId(),
                     data
             );
         }
@@ -143,7 +143,7 @@ public final class ConfigManager {
             JsonObject moduleRoot = root.getAsJsonObject("modules");
 
             for (ClientModule module : modules.getModules()) {
-                String id = module.getName() + "@" + module.getSource().name();
+                String id = module.getModuleId();
 
                 if (!moduleRoot.has(id)) continue;
 
