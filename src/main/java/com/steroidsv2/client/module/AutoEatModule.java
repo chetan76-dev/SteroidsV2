@@ -25,6 +25,7 @@ public final class AutoEatModule extends ClientModule {
                 && mc.thePlayer.inventory.currentItem == eatingSlot
                 && !mc.thePlayer.isUsingItem() && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
+            mc.playerController.updateController();
         }
         clearSelection();
     }
@@ -57,6 +58,7 @@ public final class AutoEatModule extends ClientModule {
             eatingSlot = slot;
             eatingPlayerId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
+            mc.playerController.updateController();
             if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) {
                 restoreSlot();
             }
