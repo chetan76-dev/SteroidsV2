@@ -36,13 +36,15 @@ public final class EightyEightyVelocityModule extends ClientModule {
     public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         localEntityId = -1;
+        horizontalScale = horizontal.getValue() / 100.0;
+        verticalScale = vertical.getValue() / 100.0;
     }
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) {
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             localEntityId = -1;
             return;
         }
