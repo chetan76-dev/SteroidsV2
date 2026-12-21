@@ -1,46 +1,35 @@
-# SteroidsV2 — Minecraft 1.8.9 Forge foundation
+# SteroidsV2 — Minecraft 1.8.9 Forge client
 
-This is the SteroidsV2 source project for Minecraft 1.8.9. It is a normal client-side Forge mod project; it is not an injector or DLL.
+SteroidsV2 is a client-side Forge mod for Minecraft 1.8.9. The project uses the existing module framework, settings system, JSON configuration, customizable keybinds and red-accent rounded Click GUI.
 
-## Included
+## Current project state
 
-- Forge 1.8.9 client entry point and bootstrap
-- Module categories and source tags: S (Slinky catalogue), A (Augustus catalogue), V (Vape catalogue), CUSTOM
-- A visible catalogue of the module selections discussed for SteroidsV2
-- Independent Velocity S and Velocity A catalogue entries
-- Red-accent rounded GUI with category navigation and mouse-wheel scrolling
-- Module base class, duplicate protection, lifecycle hooks and tick dispatch
-- Boolean, bounded number and mode setting types
-- JSON configuration persistence in `.minecraft/config/steroidsv2/config.json`
-- Right Shift opens the GUI
+The source tree contains working module implementations across combat, movement, player, render, world and miscellaneous categories. S and A are independent source tags, and variants are registered separately where both implementations exist. The source tags describe the requested variant; they do not mean code was copied from Slinky or Augustus.
 
-## Important status note
-
-The entries shown in the GUI are **catalogue placeholders**, not working gameplay modules. Their source tags describe the requested catalogue/provenance only; no code has been copied from Slinky, Augustus, or Vape. Clicking categories does not enable placeholders. Each feature must be implemented and tested separately. This archive is source code, not a compiled `.jar`.
+Modules that still lack an implementation are omitted from the active GUI catalogue. See [PROGRESS.md](PROGRESS.md) for the audited list, remaining work and verification status. A successful build verifies compilation and JAR packaging; it does not verify every module in a running Minecraft client.
 
 ## Build requirements
 
 - 64-bit Java 8 JDK
-- A compatible legacy Gradle 2.x installation (Gradle 2.14.1 is a commonly used pairing for ForgeGradle 2.1)
+- Gradle 2.14.1, compatible with ForgeGradle 2.1
 - Network access to the Forge Maven repositories for dependency resolution
 
-ForgeGradle 2.1 is obsolete and may fail on modern Java or Gradle versions. Use Java 8 for this legacy build.
+ForgeGradle 2.1 is obsolete and may fail on newer Java or Gradle versions. Use Java 8 for this legacy build.
 
 ## Build
 
-Open PowerShell in this folder and run:
+Run from the repository folder:
 
-```powershell
-gradle setupDecompWorkspace
-gradle build
+```sh
+gradle build --no-daemon
 ```
 
-If successful, the output should be under `build/libs/`. Do not rename this source ZIP to `.jar`; Forge cannot load a source ZIP.
+GitHub Actions uses Java 8 and Gradle 2.14.1 for pushes, pull requests and manual runs. A successful JAR build is placed under `build/libs/`.
 
 ## Install and test
 
 1. Install Minecraft Forge 1.8.9 (build 11.15.1.2318).
-2. Copy the compiled `SteroidsV2-0.1.0.jar` from `build/libs/` into `.minecraft/mods/`.
-3. Launch the Forge 1.8.9 profile.
-4. Press Right Shift to open the catalogue GUI.
-5. If startup fails, share the complete `latest.log` or crash report for diagnosis.
+2. Copy the built `SteroidsV2-0.1.0.jar` from `build/libs/` into `.minecraft/mods/`.
+3. Launch the Forge 1.8.9 profile and press Right Shift to open the GUI.
+4. Verify module behavior in a controlled single-player world before relying on a feature.
+5. Share `latest.log` or the crash report if startup fails.
