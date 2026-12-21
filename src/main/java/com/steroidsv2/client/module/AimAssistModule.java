@@ -2,6 +2,7 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
+import com.steroidsv2.client.setting.ModeSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayer;
@@ -16,6 +17,8 @@ public final class AimAssistModule extends ClientModule {
             new NumberSetting("Pitch FOV", 60.0, 5.0, 180.0, 5.0));
     private final NumberSetting speed = addSetting(
             new NumberSetting("Speed", 35.0, 1.0, 100.0, 1.0));
+    private final ModeSetting targetPriority = addSetting(
+            new ModeSetting("Target priority", "Angle", "Angle", "Distance"));
     private final BooleanSetting requireAttack = addSetting(
             new BooleanSetting("Require Left Click", true));
     private final BooleanSetting visibleOnly = addSetting(
@@ -58,9 +61,11 @@ public final class AimAssistModule extends ClientModule {
             float pitchDiff = targetPitch - player.rotationPitch;
             double angle = Math.sqrt(yawDiff * yawDiff + pitchDiff * pitchDiff);
             if (Math.abs(yawDiff) > fov.getValue() * 0.5
-                    || Math.abs(pitchDiff) > pitchFov.getValue() * 0.5
-                    || angle >= bestAngle) continue;
-            bestAngle = angle;
+                    || Math.abs(pitchDiff) > pitchFov.getValue() * 0.5) continue;
+            double priority = "Distance".equals(targetPriority.getValue())
+                    ? distance : angle;
+            if (priority >= bestAngle) continue;
+            bestAngle = priority;
             target = candidate;
         }
 
