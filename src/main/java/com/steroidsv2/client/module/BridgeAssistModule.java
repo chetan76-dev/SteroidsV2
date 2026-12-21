@@ -10,6 +10,7 @@ public final class BridgeAssistModule extends ClientModule {
             new BooleanSetting("Only while moving", true));
     private int previousSlot = -1;
     private int selectedSlot = -1;
+    private boolean manualOverride;
 
     public BridgeAssistModule(ModuleSource source) {
         super("Bridge Assist", "Automatically selects a block stack while bridging.",
@@ -30,6 +31,15 @@ public final class BridgeAssistModule extends ClientModule {
             restore();
             return;
         }
+        if (selectedSlot >= 0 && mc.thePlayer.inventory.currentItem != selectedSlot) {
+            // The player changed slots while Bridge Assist had selected a block.
+            // Relinquish control instead of fighting the manual selection.
+            selectedSlot = -1;
+            previousSlot = -1;
+            manualOverride = true;
+        }
+        if (manualOverride) return;
+
         ItemStack held = mc.thePlayer.getHeldItem();
         if (held != null && held.getItem() instanceof ItemBlock) return;
         for (int slot = 0; slot < 9; slot++) {
@@ -51,5 +61,6 @@ public final class BridgeAssistModule extends ClientModule {
         }
         selectedSlot = -1;
         previousSlot = -1;
+        manualOverride = false;
     }
 }
