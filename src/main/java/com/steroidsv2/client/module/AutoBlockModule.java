@@ -61,12 +61,12 @@ public final class AutoBlockModule extends ClientModule {
         waitingForTargetReset = false;
         attackPressedCached = false;
         preventDelayingAttacksCached = preventDelayingAttacks.getValue();
-        MinecraftForge.EVENT_BUS.register(this);
+        registerEventListener(this);
     }
 
     @Override
     public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         releaseBlock();
         blocking = false;
         blockStarted = 0L;
