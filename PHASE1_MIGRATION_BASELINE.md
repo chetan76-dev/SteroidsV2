@@ -123,36 +123,6 @@ There are **158 active module instances**: 153 entries routed through `add`/`add
 | `Jesus@A` | `JesusModule` | Mode — Mode (default "Float", options "Float", "Dolphin", "Jump")<br>Jump motion — Number (default 0.6, min 0.1, max 1.5, step 0.05) |
 | `Parkour@A` | `ParkourModule` | — |
 
-### Player
-
-| Module ID / config key | Implementation class | Settings |
-|---|---|---|
-| `Auto Eat@S` | `AutoEatModule` | Eat below hunger — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
-| `Auto Eat@A` | `AutoEatModule` | Eat below hunger — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
-| `Auto Ender Pearl@S` | `AutoEnderPearlModule` | — |
-| `Auto Ender Pearl@A` | `AutoEnderPearlModule` | — |
-| `Auto Respawn@S` | `AutoRespawnModule` | Delay (ticks) — Number (default 20.0, min 0.0, max 200.0, step 1.0) |
-| `Auto Respawn@A` | `AutoRespawnModule` | Delay (ticks) — Number (default 20.0, min 0.0, max 200.0, step 1.0) |
-| `Auto Extinguish@S` | `AutoExtinguishModule` | — |
-| `Auto Extinguish@A` | `AutoExtinguishModule` | — |
-| `Refill@S` | `RefillModule` | Delay (ticks) — Number (default 4.0, min 0.0, max 40.0, step 1.0) |
-| `Refill@A` | `RefillModule` | Delay (ticks) — Number (default 4.0, min 0.0, max 40.0, step 1.0) |
-| `Inventory Manager@S` | `InventoryManagerModule` | Move delay (ticks) — Number (default 3.0, min 1.0, max 20.0, step 1.0)<br>Move swords — Boolean (default true)<br>Move tools — Boolean (default true)<br>Move blocks — Boolean (default true)<br>Move food — Boolean (default true) |
-| `Inventory Manager@A` | `InventoryManagerModule` | Move delay (ticks) — Number (default 3.0, min 1.0, max 20.0, step 1.0)<br>Move swords — Boolean (default true)<br>Move tools — Boolean (default true)<br>Move blocks — Boolean (default true)<br>Move food — Boolean (default true) |
-| `Auto Tool@S` | `AutoToolModule` | Restore previous slot — Boolean (default true) |
-| `Auto Tool@A` | `AutoToolModule` | Restore previous slot — Boolean (default true) |
-| `Fast Use@A` | `FastUseModule` | Require right mouse — Boolean (default true)<br>Only while using item — Boolean (default false) |
-| `No Screen Closing@A` | `NoScreenClosingModule` | Inventory only — Boolean (default true) |
-| `Auto Armor@S` | `AutoArmorModule` | Delay (ticks) — Number (default 3.0, min 0.0, max 20.0, step 1.0) |
-| `Auto Armor@A` | `AutoArmorModule` | Delay (ticks) — Number (default 3.0, min 0.0, max 20.0, step 1.0) |
-| `Auto Soup@S` | `AutoSoupModule` | Heal below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
-| `Auto Soup@A` | `AutoSoupModule` | Heal below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
-| `Auto Pot@S` | `AutoPotModule` | Use below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
-| `Auto Pot@A` | `AutoPotModule` | Use below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
-| `Chest Stealer@S` | `ChestStealerModule` | Delay (ticks) — Number (default 2.0, min 0.0, max 20.0, step 1.0) |
-| `Chest Stealer@A` | `ChestStealerModule` | Delay (ticks) — Number (default 2.0, min 0.0, max 20.0, step 1.0) |
-| `Silent Boots@CUSTOM` | `SilentBootsModule` | — |
-
 ### Render
 
 | Module ID / config key | Implementation class | Settings |
@@ -206,6 +176,36 @@ There are **158 active module instances**: 153 entries routed through `add`/`add
 | `Scaffold@A` | `ScaffoldModule` | Only while moving — Boolean (default true)<br>Place delay (ticks) — Number (default 1.0D, min 0.0D, max 5.0D, step 1.0D) |
 | `SilentLava@CUSTOM` | `SilentLavaModule` | — |
 | `Placer@CUSTOM` | `PlacerModule` | — |
+
+### Player
+
+| Module ID / config key | Implementation class | Settings |
+|---|---|---|
+| `Auto Eat@S` | `AutoEatModule` | Eat below hunger — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
+| `Auto Eat@A` | `AutoEatModule` | Eat below hunger — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
+| `Auto Ender Pearl@S` | `AutoEnderPearlModule` | — |
+| `Auto Ender Pearl@A` | `AutoEnderPearlModule` | — |
+| `Auto Respawn@S` | `AutoRespawnModule` | Delay (ticks) — Number (default 20.0, min 0.0, max 200.0, step 1.0) |
+| `Auto Respawn@A` | `AutoRespawnModule` | Delay (ticks) — Number (default 20.0, min 0.0, max 200.0, step 1.0) |
+| `Auto Extinguish@S` | `AutoExtinguishModule` | — |
+| `Auto Extinguish@A` | `AutoExtinguishModule` | — |
+| `Refill@S` | `RefillModule` | Delay (ticks) — Number (default 4.0, min 0.0, max 40.0, step 1.0) |
+| `Refill@A` | `RefillModule` | Delay (ticks) — Number (default 4.0, min 0.0, max 40.0, step 1.0) |
+| `Inventory Manager@S` | `InventoryManagerModule` | Move delay (ticks) — Number (default 3.0, min 1.0, max 20.0, step 1.0)<br>Move swords — Boolean (default true)<br>Move tools — Boolean (default true)<br>Move blocks — Boolean (default true)<br>Move food — Boolean (default true) |
+| `Inventory Manager@A` | `InventoryManagerModule` | Move delay (ticks) — Number (default 3.0, min 1.0, max 20.0, step 1.0)<br>Move swords — Boolean (default true)<br>Move tools — Boolean (default true)<br>Move blocks — Boolean (default true)<br>Move food — Boolean (default true) |
+| `Auto Tool@S` | `AutoToolModule` | Restore previous slot — Boolean (default true) |
+| `Auto Tool@A` | `AutoToolModule` | Restore previous slot — Boolean (default true) |
+| `Fast Use@A` | `FastUseModule` | Require right mouse — Boolean (default true)<br>Only while using item — Boolean (default false) |
+| `No Screen Closing@A` | `NoScreenClosingModule` | Inventory only — Boolean (default true) |
+| `Auto Armor@S` | `AutoArmorModule` | Delay (ticks) — Number (default 3.0, min 0.0, max 20.0, step 1.0) |
+| `Auto Armor@A` | `AutoArmorModule` | Delay (ticks) — Number (default 3.0, min 0.0, max 20.0, step 1.0) |
+| `Auto Soup@S` | `AutoSoupModule` | Heal below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
+| `Auto Soup@A` | `AutoSoupModule` | Heal below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
+| `Auto Pot@S` | `AutoPotModule` | Use below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
+| `Auto Pot@A` | `AutoPotModule` | Use below health — Number (default 14.0, min 1.0, max 20.0, step 1.0) |
+| `Chest Stealer@S` | `ChestStealerModule` | Delay (ticks) — Number (default 2.0, min 0.0, max 20.0, step 1.0) |
+| `Chest Stealer@A` | `ChestStealerModule` | Delay (ticks) — Number (default 2.0, min 0.0, max 20.0, step 1.0) |
+| `Silent Boots@CUSTOM` | `SilentBootsModule` | — |
 
 ### Misc
 
