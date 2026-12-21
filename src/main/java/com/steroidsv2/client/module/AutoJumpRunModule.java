@@ -13,8 +13,12 @@ public final class AutoJumpRunModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.gameSettings == null) return;
         boolean active = mc.thePlayer != null && mc.theWorld != null && mc.currentScreen == null;
-        KeyBindAccess.setPressed(mc.gameSettings.keyBindForward, active);
-        if (active && mc.thePlayer.onGround && !mc.thePlayer.isSneaking()) mc.thePlayer.jump();
+        if (active) {
+            KeyBindAccess.setPressed(mc.gameSettings.keyBindForward, true);
+            if (mc.thePlayer.onGround && !mc.thePlayer.isSneaking()) mc.thePlayer.jump();
+        } else {
+            KeyBindAccess.restorePhysicalState(mc.gameSettings.keyBindForward);
+        }
     }
 
     @Override public void onDisable() {
