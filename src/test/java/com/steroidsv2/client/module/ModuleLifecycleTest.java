@@ -48,7 +48,7 @@ public final class ModuleLifecycleTest {
             scope.close();
             fail("Expected aggregated cleanup failure");
         } catch (IllegalStateException expected) {
-            assertEquals(1, expected.getCause().getSuppressed().length);
+            assertEquals("test cleanup failure", expected.getCause().getMessage());
         }
         assertEquals(2, unregistered.size());
         assertFalse(scope.isActive());
