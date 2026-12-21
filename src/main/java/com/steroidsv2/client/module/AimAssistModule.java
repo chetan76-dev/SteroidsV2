@@ -17,6 +17,8 @@ public final class AimAssistModule extends ClientModule {
             new NumberSetting("Speed", 35.0, 1.0, 100.0, 1.0));
     private final BooleanSetting requireAttack = addSetting(
             new BooleanSetting("Require Left Click", true));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     public AimAssistModule(ModuleSource source) {
         super("Aim Assist", "Smoothly assists aim toward nearby players.",
@@ -41,6 +43,7 @@ public final class AimAssistModule extends ClientModule {
             if (TargetFilters.ignoreTeams && player.isOnSameTeam(candidate)) continue;
             if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
                     || mc.getNetHandler().getPlayerInfo(candidate.getUniqueID()) == null)) continue;
+            if (visibleOnly.getValue() && !player.canEntityBeSeen(candidate)) continue;
             double distance = player.getDistanceToEntity(candidate);
             if (distance > range.getValue()) continue;
 
