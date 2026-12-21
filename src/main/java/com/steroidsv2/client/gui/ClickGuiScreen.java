@@ -329,6 +329,7 @@ public final class ClickGuiScreen extends GuiScreen {
                 selected = category;
                 selectedModule = null;
                 scroll = 0;
+                settingsScroll = 0;
                 return;
             }
 
