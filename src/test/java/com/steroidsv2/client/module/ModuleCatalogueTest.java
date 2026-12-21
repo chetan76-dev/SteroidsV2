@@ -42,6 +42,7 @@ public final class ModuleCatalogueTest {
             assertFalse(module.getName().trim().isEmpty());
             assertNotNull(module.getCategory());
             assertNotNull(module.getSource());
+            assertTrue(module.getModuleId().endsWith("@" + module.getSource().name()));
             assertTrue("Duplicate module id: " + module.getName(),
                     moduleIds.add(module.getSource().name() + ":" + module.getName().toLowerCase(java.util.Locale.ROOT)));
 
@@ -56,6 +57,11 @@ public final class ModuleCatalogueTest {
                         setting instanceof BooleanSetting || setting instanceof ModeSetting
                                 || setting instanceof NumberSetting || setting instanceof StringSetting);
             }
+        }
+        assertTrue("Every legacy registration should have a descriptor",
+                manager.getDescriptors().size() == manager.getModules().size());
+        for (ModuleDescriptor descriptor : manager.getDescriptors()) {
+            assertNotNull(manager.findById(descriptor.getId()));
         }
     }
 
