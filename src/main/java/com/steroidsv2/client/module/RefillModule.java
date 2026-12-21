@@ -26,21 +26,14 @@ public final class RefillModule extends ClientModule {
             return;
         }
         ticks++;
-        if (ticks < delay.getValue().intValue()) return;
+        if (ticks < Math.max(1, delay.getValue().intValue())) return;
         int window = mc.thePlayer.inventoryContainer.windowId;
+
+        // Prefer replenishing an existing hotbar stack over occupying an empty slot.
         for (int hotbar = 0; hotbar < 9; hotbar++) {
             ItemStack target = mc.thePlayer.inventory.getStackInSlot(hotbar);
-            if (target == null) {
-                for (int slot = 9; slot < 36; slot++) {
-                    if (mc.thePlayer.inventory.getStackInSlot(slot) != null) {
-                        mc.playerController.windowClick(window, slot, hotbar, 2, mc.thePlayer);
-                        ticks = 0;
-                        return;
-                    }
-                }
-                continue;
-            }
-            if (!target.isStackable() || target.stackSize >= target.getMaxStackSize()) continue;
+            if (target == null || !target.isStackable()
+                    || target.stackSize >= target.getMaxStackSize()) continue;
             for (int slot = 9; slot < 36; slot++) {
                 ItemStack source = mc.thePlayer.inventory.getStackInSlot(slot);
                 if (source == null || !ItemStack.areItemsEqual(target, source)
@@ -51,6 +44,18 @@ public final class RefillModule extends ClientModule {
                 mc.playerController.windowClick(window, slot, 0, 0, mc.thePlayer);
                 ticks = 0;
                 return;
+            }
+        }
+
+        // Only use an empty hotbar slot after all partial stacks were considered.
+        for (int hotbar = 0; hotbar < 9; hotbar++) {
+            if (mc.thePlayer.inventory.getStackInSlot(hotbar) != null) continue;
+            for (int slot = 9; slot < 36; slot++) {
+                if (mc.thePlayer.inventory.getStackInSlot(slot) != null) {
+                    mc.playerController.windowClick(window, slot, hotbar, 2, mc.thePlayer);
+                    ticks = 0;
+                    return;
+                }
             }
         }
         ticks = 0;
