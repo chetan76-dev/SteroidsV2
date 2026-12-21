@@ -1,7 +1,6 @@
 package com.steroidsv2.client.module;
 
 import net.minecraft.client.Minecraft;
-import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 
 /** Removes the local attack cooldown while the attack button is held. */
@@ -17,7 +16,7 @@ public final class NoHitDelayModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || !Mouse.isButtonDown(0)) return;
+                || !mc.gameSettings.keyBindAttack.isKeyDown()) return;
         try {
             if (clickCounterField == null) {
                 try {
