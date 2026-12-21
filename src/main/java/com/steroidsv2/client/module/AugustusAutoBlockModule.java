@@ -46,10 +46,9 @@ public final class AugustusAutoBlockModule extends ClientModule {
                 if (!target.isEntityAlive() || target.getHealth() <= 0.0F
                         || mc.thePlayer.getDistanceToEntity(target) > range.getValue()
                         || TargetFilters.isFriend(target.getName())
+                        || TargetFilters.isTeammate(target)
+                        || TargetFilters.isBot(target)
                         || (TargetFilters.ignoreInvisible && target.isInvisible())
-                        || (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target))
-                        || (TargetFilters.ignoreBots && (mc.getNetHandler() == null
-                            || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null))
                         || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) {
                     continue;
                 }
