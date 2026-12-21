@@ -62,6 +62,7 @@ public final class AutoPotModule extends ClientModule {
             usingSlot = slot;
             usingPlayerId = mc.thePlayer.getEntityId();
             mc.thePlayer.inventory.currentItem = slot;
+            mc.playerController.updateController();
             if (!mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, stack)) {
                 restoreIfOwnedAndFinished();
             }
@@ -78,7 +79,10 @@ public final class AutoPotModule extends ClientModule {
             return;
         }
         if (!mc.thePlayer.isUsingItem()) {
-            if (previousSlot >= 0) mc.thePlayer.inventory.currentItem = previousSlot;
+            if (previousSlot >= 0) {
+                mc.thePlayer.inventory.currentItem = previousSlot;
+                mc.playerController.updateController();
+            }
             clearSelection();
         }
     }
