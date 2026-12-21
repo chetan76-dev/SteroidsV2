@@ -186,6 +186,8 @@ public final class VelocityModule extends ClientModule {
             EntityPlayer candidate = (EntityPlayer) object;
             if (candidate == mc.thePlayer || !candidate.isEntityAlive()
                     || TargetFilters.isFriend(candidate.getName())
+                    || TargetFilters.isTeammate(candidate) || TargetFilters.isBot(candidate)
+                    || (TargetFilters.ignoreInvisible && candidate.isInvisible())
                     || mc.thePlayer.getDistanceToEntity(candidate) > 12.0D) continue;
 
             double dx = candidate.posX - mc.thePlayer.posX;
