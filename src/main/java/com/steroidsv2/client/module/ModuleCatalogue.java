@@ -52,7 +52,7 @@ public final class ModuleCatalogue {
         String[][] movement = {
             {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},{"Auto Jump","A"},{"Fast Stop","A"},
             {"Inv Walk","S"},{"GUI Move","A"},{"No Jump Delay","S"},{"No Jump Delay","A"},
-            {"Null Move","S"},{"Sprint","S"},{"Sprint","A"},{"Instant Stop","S"},
+            {"Null Move","S"},{"Null Move","A"},{"Sprint","S"},{"Sprint","A"},{"Instant Stop","S"},
             {"No Slow","S"},{"No Slow","A"},{"Safe Walk","S"},{"Safe Walk","A"},
             {"Strafe","S"},{"Strafe","A"},{"Fast Accel","S"},{"Sneak","A"},
             {"Speed","S"},{"Speed","A"},{"Step","A"},{"No Web","A"},{"Fast Ladder","A"},
@@ -301,6 +301,8 @@ public final class ModuleCatalogue {
                 manager.register(new NoWebModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Jump Delay".equals(entry[0])) {
                 manager.register(new NoJumpDelayModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Null Move".equals(entry[0])) {
+                manager.register(new NullMoveModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "No Slow".equals(entry[0])) {
                 manager.register(new NoSlowModule(source));
             } else if (category == ModuleCategory.MOVEMENT
