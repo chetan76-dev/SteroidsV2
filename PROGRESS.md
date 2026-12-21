@@ -92,6 +92,13 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 - Current pass CI: runs #542–#548 all passed. Run #542 removed AutoWater A, #543 covered its omission test, #544 removed Criticals S/A registrations, #545 covered the absence regression test, #546 removed the orphan implementation, and #547–#548 built the updated release documents.
 
+## Phase 1 baseline and compatibility work
+
+- Added [PHASE1_MIGRATION_BASELINE.md](PHASE1_MIGRATION_BASELINE.md), an inventory of 158 current module instances (153 catalogue-dispatched plus five direct registrations), source-qualified config keys, implementation classes, setting names/defaults/ranges/modes, JSON layout, and Click GUI/lifecycle compatibility requirements. The inventory describes current SteroidsV2 code only; shared implementation classes across S/A are explicitly called out and do not claim vendor parity.
+- Added `CatalogueCompatibilityTest` to instantiate every registered module, verify every source-qualified module config key and setting key exists, and round-trip all registered setting types and module key codes through the current JSON configuration.
+- Added `ModuleLifecycleTest` for the existing module-owned Forge event registration/unregistration contract.
+- These tests and the baseline document are awaiting GitHub Actions verification. No module implementations or catalogue registrations were removed, renamed, or replaced.
+
 ## Release readiness
 
 - Build and JUnit suite passed in GitHub Actions run #539 for commit `6cb64309ed67f3c29a022e1fb8488a558d0a2b88`. The run produced the `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`). No Minecraft in-game launch or module runtime test has yet been performed.
