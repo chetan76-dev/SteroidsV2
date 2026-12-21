@@ -11,6 +11,7 @@ import org.junit.rules.TemporaryFolder;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class ConfigManagerTest {
     @Rule
@@ -44,13 +45,57 @@ public class ConfigManagerTest {
         assertFalse(module.isEnabled());
     }
 
+    @Test
+    public void profilesRestoreTheirOwnModuleStateAndSettings() throws Exception {
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule("Profile test", ModuleSource.CUSTOM);
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(temporaryFolder.newFolder());
+
+        module.value.setValue(7.0D);
+        module.setEnabled(true);
+        config.saveProfile("pvp");
+
+        module.value.setValue(2.0D);
+        module.setEnabled(false);
+        config.loadProfile("pvp");
+
+        assertEquals(Double.valueOf(7.0D), module.value.getValue());
+        assertTrue(module.isEnabled());
+    }
+
+    @Test
+    public void sameNamedSourceVariantsKeepIndependentSettings() throws Exception {
+        ModuleManager modules = new ModuleManager();
+        TestModule slinky = new TestModule("Shared name", ModuleSource.S);
+        TestModule augustus = new TestModule("Shared name", ModuleSource.A);
+        modules.register(slinky);
+        modules.register(augustus);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(temporaryFolder.newFolder());
+
+        slinky.value.setValue(3.0D);
+        augustus.value.setValue(8.0D);
+        config.save();
+        slinky.value.setValue(1.0D);
+        augustus.value.setValue(1.0D);
+        config.load();
+
+        assertEquals(Double.valueOf(3.0D), slinky.value.getValue());
+        assertEquals(Double.valueOf(8.0D), augustus.value.getValue());
+    }
+
     private static final class TestModule extends ClientModule {
         private final NumberSetting value =
                 addSetting(new NumberSetting("Value", 1.0D, 0.0D, 10.0D, 1.0D));
 
         private TestModule() {
-            super("Config test", "Temporary config test module",
-                    ModuleCategory.MISC, ModuleSource.CUSTOM);
+            this("Config test", ModuleSource.CUSTOM);
+        }
+
+        private TestModule(String name, ModuleSource source) {
+            super(name, "Temporary config test module", ModuleCategory.MISC, source);
         }
     }
 }
