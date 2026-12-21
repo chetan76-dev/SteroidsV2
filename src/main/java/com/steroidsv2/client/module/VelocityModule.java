@@ -14,7 +14,6 @@ import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import org.lwjgl.input.Mouse;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -99,7 +98,7 @@ public final class VelocityModule extends ClientModule {
         airborne = !mc.thePlayer.onGround;
         onGround = mc.thePlayer.onGround;
         forward = mc.gameSettings.keyBindForward.isKeyDown();
-        mousePressed = Mouse.isButtonDown(0);
+        mousePressed = KeyBindingState.isPressed(mc.gameSettings.keyBindAttack);
         weapon = isWeapon(mc.thePlayer.getHeldItem());
         sprinting = mc.thePlayer.isSprinting();
         target = isLookingAtPlayer(mc);
