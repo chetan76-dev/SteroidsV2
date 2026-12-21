@@ -16,6 +16,8 @@ public final class KillEffectsModule extends ClientModule {
             "Particle", "Magic Crit", "Magic Crit", "Critical", "Heart", "Flame"));
     private final NumberSetting amount = addSetting(new NumberSetting(
             "Amount", 24.0, 4.0, 64.0, 4.0));
+    private final NumberSetting range = addSetting(new NumberSetting(
+            "Range", 24.0, 4.0, 64.0, 2.0));
 
     public KillEffectsModule(ModuleSource source) {
         super("Kill Effects", "Spawns a small particle burst when a player dies nearby.",
@@ -32,7 +34,7 @@ public final class KillEffectsModule extends ClientModule {
                 || event.entityLiving == mc.thePlayer || mc.theWorld == null
                 || event.entityLiving.worldObj == null || !event.entityLiving.worldObj.isRemote) return;
         EntityPlayer player = (EntityPlayer) event.entityLiving;
-        if (mc.thePlayer.getDistanceToEntity(player) > 24.0D) return;
+        if (mc.thePlayer.getDistanceToEntity(player) > range.getValue()) return;
         EnumParticleTypes type = "Critical".equals(particle.getValue()) ? EnumParticleTypes.CRIT
                 : "Heart".equals(particle.getValue()) ? EnumParticleTypes.HEART
                 : "Flame".equals(particle.getValue()) ? EnumParticleTypes.FLAME
