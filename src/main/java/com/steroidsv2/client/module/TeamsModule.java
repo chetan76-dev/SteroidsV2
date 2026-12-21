@@ -5,6 +5,6 @@ public final class TeamsModule extends ClientModule {
         super("Teams", "Filters teammates from supported target-selection modules.",
                 ModuleCategory.COMBAT, source);
     }
-    @Override public void onEnable() { TargetFilters.ignoreTeams = true; }
-    @Override public void onDisable() { TargetFilters.ignoreTeams = false; }
+    @Override public void onEnable() { TargetFilters.setTeamFilter(this, true); }
+    @Override public void onDisable() { TargetFilters.setTeamFilter(this, false); }
 }
