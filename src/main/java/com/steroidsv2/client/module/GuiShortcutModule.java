@@ -5,7 +5,11 @@ import net.minecraft.client.Minecraft;
 
 public final class GuiShortcutModule extends ClientModule {
     public GuiShortcutModule(String name, String description) {
-        super(name, description, ModuleCategory.UTILITY, ModuleSource.CUSTOM);
+        this(name, description, ModuleSource.CUSTOM);
+    }
+
+    public GuiShortcutModule(String name, String description, ModuleSource source) {
+        super(name, description, ModuleCategory.UTILITY, source);
         setBindType(ModuleBindType.ACTION);
     }
 
