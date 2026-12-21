@@ -35,6 +35,8 @@ public final class KnockbackDelayModule extends ClientModule {
             new BooleanSetting("Holding weapon", false));
     private final BooleanSetting requireMouse = addSetting(
             new BooleanSetting("Mouse pressed", false));
+    private final BooleanSetting requireTarget = addSetting(
+            new BooleanSetting("Looking at player", false));
 
     private volatile int localEntityId = -1;
     private volatile boolean airborne;
@@ -44,6 +46,7 @@ public final class KnockbackDelayModule extends ClientModule {
     private volatile boolean cachedRequireAir;
     private volatile boolean cachedRequireWeapon;
     private volatile boolean cachedRequireMouse;
+    private volatile boolean cachedRequireTarget;
     private volatile double cachedChance = 100.0;
     private volatile long cachedDelayMillis = 100L;
 
@@ -84,6 +87,7 @@ public final class KnockbackDelayModule extends ClientModule {
         cachedRequireAir = requireAir.getValue();
         cachedRequireWeapon = requireWeapon.getValue();
         cachedRequireMouse = requireMouse.getValue();
+        cachedRequireTarget = requireTarget.getValue();
         cachedChance = chance.getValue();
         cachedDelayMillis = delay.getValue().longValue();
         localEntityId = mc.thePlayer.getEntityId();
@@ -116,7 +120,7 @@ public final class KnockbackDelayModule extends ClientModule {
         if (cachedRequireAir && !airborne) return;
         if (cachedRequireWeapon && !holdingWeapon) return;
         if (cachedRequireMouse && !attackPressed) return;
-        if (!validTarget) return;
+        if (cachedRequireTarget && !validTarget) return;
         if (ThreadLocalRandom.current().nextDouble(100.0) >= cachedChance) return;
         event.setDelayMillis(cachedDelayMillis);
     }
