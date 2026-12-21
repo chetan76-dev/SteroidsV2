@@ -18,7 +18,6 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "No Hit Delay", "Clears the client-side delay between consecutive attacks", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Lag Range", "Applies configurable packet timing near combat targets", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Lag Range", "Java packet-timing port", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "Reach", "Requires safe attack-range integration", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Timer Range", "Adjusts client timer around configured target range", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Timer Range", "Java timer-range port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Timer Range V2", "Java timer-range port", ModuleSource.A);
@@ -30,7 +29,6 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Configurable player hitbox expansion with safe restoration", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Knockback Displace", "Applies configurable horizontal displacement when hurt", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Piercing", "Requires packet integration", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Slinky-inspired Java port", ModuleSource.S);
@@ -46,7 +44,6 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Anti Fireball", "Incoming fireball interception", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "More KB", "Inbound velocity scaling", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Target Area", "Configurable visual FOV guide", ModuleSource.A);
-        add(manager, ModuleCategory.COMBAT, "TP Aura", "Awaiting implementation", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Anti Bot", "Tab-list based bot filtering", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Teams", "Teammate targeting filter", ModuleSource.A);
         manager.register(new RodMacroModule());
@@ -56,7 +53,7 @@ public final class ModuleCatalogue {
             {"Keep Sprint","S"},{"Keep Sprint","A"},{"Keep Sprint","V"},{"Auto Jump","A"},{"Fast Stop","A"},
             {"Inv Walk","S"},{"GUI Move","A"},{"No Jump Delay","S"},{"No Jump Delay","A"},
             {"Null Move","S"},{"Null Move","A"},{"Sprint","S"},{"Sprint","A"},{"Instant Stop","S"},
-            {"No Slow","S"},{"No Slow","A"},{"Safe Walk","S"},{"Safe Walk","A"},
+{"Safe Walk","S"},{"Safe Walk","A"},
             {"Strafe","S"},{"Strafe","A"},{"Fast Accel","S"},{"Sneak","A"},
             {"Speed","S"},{"Speed","A"},{"Step","A"},{"No Web","A"},{"Fast Ladder","A"},
             {"Auto Walk","A"},{"Long Jump","A"},{"High Jump","A"},{"Jesus","A"},{"Parkour","A"}
@@ -78,7 +75,7 @@ public final class ModuleCatalogue {
         String[][] world = {
             {"Fast Place","S"},{"Fast Place","A"},{"Fast Mine","S"},{"Bridge Assist","S"},{"AutoWater","A"},{"AutoEagle","A"},
             {"Clutch","S"},{"No Place Delay","A"},{"No Mining Trace","A"},{"Scaffold","A"},
-            {"Ghost Hand","S"}
+            // Ghost Hand is not registered until its behavior is implemented.
         };
         addPairs(manager, ModuleCategory.WORLD, world);
         manager.register(new SilentLavaModule());
@@ -103,12 +100,12 @@ public final class ModuleCatalogue {
         };
         addPairs(manager, ModuleCategory.MISC, misc);
         String[][] fun = {
-            {"Kill Effects","A"},{"Kill Message","A"},{"Shuffle Mode","A"},
+            {"Kill Effects","A"},{"Kill Message","A"},
             {"Auto Jump and Run","A"},{"Murderer Finder","A"}
         };
         addPairs(manager, ModuleCategory.FUN, fun);
         String[][] utility = {
-            {"Alt Manager","CUSTOM"},{"Config Manager","CUSTOM"},{"Profiles","CUSTOM"},
+            {"Config Manager","CUSTOM"},{"Profiles","CUSTOM"},
             {"Keybind Manager","CUSTOM"},{"Module Settings","CUSTOM"},{"GUI Settings","CUSTOM"},
             {"Theme / Colors","CUSTOM"},{"Search Modules","CUSTOM"},{"Save / Load Settings","CUSTOM"},
             {"Friends Manager","CUSTOM"},{"Notifications Settings","CUSTOM"},{"Account Settings","CUSTOM"},
@@ -159,12 +156,6 @@ public final class ModuleCatalogue {
                 manager.register(new KillEffectsModule(source));
             } else if (category == ModuleCategory.FUN && "Auto Jump and Run".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new AutoJumpRunModule(source));
-            } else if (category == ModuleCategory.UTILITY && ("Keybind Manager".equals(entry[0])
-                    || "Module Settings".equals(entry[0]) || "GUI Settings".equals(entry[0])
-                    || "Notifications Settings".equals(entry[0]) || "Friends Manager".equals(entry[0])
-                    || "Account Settings".equals(entry[0]))) {
-                manager.register(new GuiShortcutModule(entry[0],
-                        "Opens the Click GUI for the related client settings.", source));
             } else if (category == ModuleCategory.MISC && "Client Settings".equals(entry[0])
                     && source == ModuleSource.A) {
                 manager.register(new GuiShortcutModule(entry[0],
@@ -321,16 +312,8 @@ public final class ModuleCatalogue {
                 manager.register(new FastMineModule(source));
             } else if (category == ModuleCategory.PLAYER && "Fast Use".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new FastUseModule(source));
-            } else {
-                add(manager, category, entry[0], "Catalogue placeholder — not implemented", source);
-            }
+            } // Unimplemented entries are intentionally omitted from the GUI.
         }
-    }
-
-    private static void addAction(ModuleManager manager, ModuleCategory category, String name, ModuleSource source) {
-        ClientModule module = new ClientModule(name, "Action module — functionality pending", category, source) { };
-        module.setBindType(ModuleBindType.ACTION);
-        manager.register(module);
     }
 
     private static void add(ModuleManager manager, ModuleCategory category, String name,
@@ -437,6 +420,6 @@ public final class ModuleCatalogue {
         if (category == ModuleCategory.COMBAT && "Auto Block".equals(name) && source == ModuleSource.S) {
             manager.register(new AutoBlockModule(source)); return;
         }
-        manager.register(new ClientModule(name, description, category, source) { });
+        // Do not register anonymous no-op modules.
     }
 }
