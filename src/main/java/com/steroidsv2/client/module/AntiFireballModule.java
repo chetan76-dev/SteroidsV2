@@ -19,19 +19,32 @@ public final class AntiFireballModule extends ClientModule {
     private final BooleanSetting requireClick = addSetting(
             new BooleanSetting("Require left click", false));
     private int cooldown;
+    private int playerEntityId = -1;
 
     public AntiFireballModule(ModuleSource source) {
         super("Anti Fireball", "Automatically hits incoming fireballs whose path is aimed near you.",
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onEnable() { cooldown = 0; }
+    @Override public void onEnable() {
+        cooldown = 0;
+        playerEntityId = -1;
+    }
 
     @Override
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.theWorld == null) {
+            cooldown = 0;
+            playerEntityId = -1;
+            return;
+        }
+        if (playerEntityId != mc.thePlayer.getEntityId()) {
+            playerEntityId = mc.thePlayer.getEntityId();
+            cooldown = 0;
+        }
         if (cooldown > 0) cooldown--;
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
+        if (mc.currentScreen != null
                 || cooldown > 0 || (requireClick.getValue() && !Mouse.isButtonDown(0))) return;
 
         EntityFireball best = null;
