@@ -14,20 +14,24 @@ public final class ModuleLifecycleTest {
         MinecraftForge.EVENT_BUS.post(new ProbeEvent());
         assertEquals(0, module.eventCount);
 
-        module.setEnabled(true);
-        MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-        assertEquals(1, module.eventCount);
+        try {
+            module.setEnabled(true);
+            MinecraftForge.EVENT_BUS.post(new ProbeEvent());
+            assertEquals(1, module.eventCount);
 
-        module.setEnabled(true);
-        MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-        assertEquals("Repeated enable must not duplicate the listener", 2, module.eventCount);
+            module.setEnabled(true);
+            MinecraftForge.EVENT_BUS.post(new ProbeEvent());
+            assertEquals("Repeated enable must not duplicate the listener", 2, module.eventCount);
 
-        module.setEnabled(false);
-        MinecraftForge.EVENT_BUS.post(new ProbeEvent());
-        assertEquals("Disabled module must unregister its event listener", 2, module.eventCount);
+            module.setEnabled(false);
+            MinecraftForge.EVENT_BUS.post(new ProbeEvent());
+            assertEquals("Disabled module must unregister its event listener", 2, module.eventCount);
+        } finally {
+            module.setEnabled(false);
+        }
     }
 
-    private static final class ListeningModule extends ClientModule {
+    public static final class ListeningModule extends ClientModule {
         private int eventCount;
 
         private ListeningModule() {
@@ -51,5 +55,5 @@ public final class ModuleLifecycleTest {
         }
     }
 
-    private static final class ProbeEvent extends Event { }
+    public static final class ProbeEvent extends Event { }
 }
