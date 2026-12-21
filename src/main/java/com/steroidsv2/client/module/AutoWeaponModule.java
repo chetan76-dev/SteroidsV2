@@ -12,6 +12,7 @@ import net.minecraft.util.MovingObjectPosition;
 public final class AutoWeaponModule extends ClientModule {
     private int previousSlot = -1;
     private int selectedSlot = -1;
+    private boolean manualOverride;
 
     public AutoWeaponModule(ModuleSource source) {
         super("Auto Weapon", "Selects the strongest sword while targeting an entity.",
@@ -28,14 +29,17 @@ public final class AutoWeaponModule extends ClientModule {
                 || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
                 || !(mc.objectMouseOver.entityHit instanceof EntityLivingBase)) {
             restore();
+            manualOverride = false;
             return;
         }
         if (selectedSlot >= 0 && mc.thePlayer.inventory.currentItem != selectedSlot) {
             // The user changed slots manually; relinquish control immediately.
             selectedSlot = -1;
             previousSlot = -1;
+            manualOverride = true;
             return;
         }
+        if (manualOverride) return;
         EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
         if (target.isDead || target.getHealth() <= 0.0F) { restore(); return; }
         if ((TargetFilters.ignoreInvisible && target.isInvisible())
