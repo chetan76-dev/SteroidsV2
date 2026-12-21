@@ -6,7 +6,7 @@ public final class ModuleCatalogue {
     public static void register(ModuleManager manager) {
         // COMBAT: the six working S ports are registered as real modules.
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Slinky-inspired Java port", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Aim Assist", "Awaiting Augustus reference", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Aim Assist", "Augustus-style smooth mouse aim assistance", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Weapon", "Selects the strongest sword when targeting", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Awaiting Augustus reference", ModuleSource.A);
