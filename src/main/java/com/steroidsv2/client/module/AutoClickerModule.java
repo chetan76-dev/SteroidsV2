@@ -36,6 +36,12 @@ public final class AutoClickerModule extends ClientModule {
             new BooleanSetting("Holding weapon", false));
     private final BooleanSetting requireNotUsingItem = addSetting(
             new BooleanSetting("Not using item", false));
+    private final BooleanSetting onlyOnTarget = addSetting(
+            new BooleanSetting("Only on target", false));
+    private final NumberSetting targetRange = addSetting(
+            new NumberSetting("Target range", 4.5, 1.0, 8.0, 0.1));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     private long nextClickNanos;
     private boolean butterflyFastClick;
@@ -79,15 +85,45 @@ public final class AutoClickerModule extends ClientModule {
         if (!allowBlockBreak.getValue()
                 && mc.objectMouseOver != null
                 && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+            resetTiming();
             return;
         }
 
         if (requireWeapon.getValue() && !isHoldingWeapon(mc.thePlayer.getHeldItem())) {
+            resetTiming();
             return;
         }
 
         if (requireNotUsingItem.getValue() && mc.thePlayer.isUsingItem()) {
+            resetTiming();
             return;
+        }
+
+        if (onlyOnTarget.getValue()) {
+            if (mc.objectMouseOver == null
+                    || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
+                    || !(mc.objectMouseOver.entityHit instanceof net.minecraft.entity.EntityLivingBase)) {
+                resetTiming();
+                return;
+            }
+            net.minecraft.entity.EntityLivingBase target =
+                    (net.minecraft.entity.EntityLivingBase) mc.objectMouseOver.entityHit;
+            if (target == mc.thePlayer || !target.isEntityAlive() || target.getHealth() <= 0.0F
+                    || mc.thePlayer.getDistanceToEntity(target) > targetRange.getValue()
+                    || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) {
+                resetTiming();
+                return;
+            }
+            if (target instanceof net.minecraft.entity.player.EntityPlayer) {
+                net.minecraft.entity.player.EntityPlayer player =
+                        (net.minecraft.entity.player.EntityPlayer) target;
+                if (TargetFilters.isFriend(player.getName())
+                        || TargetFilters.isTeammate(player) || TargetFilters.isBot(player)
+                        || (TargetFilters.ignoreInvisible && player.isInvisible())) {
+                    resetTiming();
+                    return;
+                }
+            }
         }
 
         long now = System.nanoTime();
