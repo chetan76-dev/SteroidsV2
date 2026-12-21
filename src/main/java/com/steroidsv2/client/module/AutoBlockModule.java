@@ -48,6 +48,7 @@ public final class AutoBlockModule extends ClientModule {
     private boolean fakeBlockActive;
     private boolean waitingForTargetReset;
     private volatile boolean attackPressedCached;
+    private volatile boolean preventDelayingAttacksCached = true;
 
     public AutoBlockModule(ModuleSource source) {
         super("Auto Block", "Automatically blocks with a sword during combat.",
@@ -59,6 +60,7 @@ public final class AutoBlockModule extends ClientModule {
         pauseUntil = 0L;
         waitingForTargetReset = false;
         attackPressedCached = false;
+        preventDelayingAttacksCached = preventDelayingAttacks.getValue();
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -85,6 +87,7 @@ public final class AutoBlockModule extends ClientModule {
         }
 
         attackPressedCached = Mouse.isButtonDown(0);
+        preventDelayingAttacksCached = preventDelayingAttacks.getValue();
         ItemStack held = mc.thePlayer.getHeldItem();
         if (held == null || !(held.getItem() instanceof ItemSword)) {
             releaseBlock();
@@ -168,7 +171,7 @@ public final class AutoBlockModule extends ClientModule {
     @SubscribeEvent
     public void onPacket(PacketEvent event) {
         if (event.direction != PacketEvent.Direction.OUTBOUND) return;
-        if (preventDelayingAttacks.getValue() && attackPressedCached) return;
+        if (preventDelayingAttacksCached && attackPressedCached) return;
         long remaining = pauseUntil - System.nanoTime();
         if (remaining > 0L) {
             event.setDelayMillis((remaining + 999_999L) / 1_000_000L);
