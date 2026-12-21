@@ -86,7 +86,14 @@ public final class WeaponsModule extends ClientModule {
             }
         }
 
-        if (bestSlot >= 0 && bestSlot != mc.thePlayer.inventory.currentItem) {
+        if (bestSlot < 0) {
+            // Do not leave an automatically selected weapon equipped after the
+            // inventory no longer contains a valid sword or axe.
+            restore();
+            return;
+        }
+
+        if (bestSlot != mc.thePlayer.inventory.currentItem) {
             if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
