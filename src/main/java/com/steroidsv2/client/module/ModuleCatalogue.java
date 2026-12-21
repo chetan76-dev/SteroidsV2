@@ -124,6 +124,8 @@ public final class ModuleCatalogue {
             } else if (category == ModuleCategory.MOVEMENT && "Keep Sprint".equals(entry[0])
                     && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new KeepSprintModule(source));
+            } else if (category == ModuleCategory.MOVEMENT && "Fast Ladder".equals(entry[0]) && source == ModuleSource.A) {
+                manager.register(new FastLadderModule(source));
             } else if (category == ModuleCategory.WORLD && "No Mining Trace".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoMiningTraceModule(source));
             } else if (category == ModuleCategory.WORLD && "AutoEagle".equals(entry[0]) && source == ModuleSource.A) {
