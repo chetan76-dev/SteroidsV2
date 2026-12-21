@@ -34,6 +34,8 @@ public final class AutoBlockModule extends ClientModule {
             new BooleanSetting("Only within range", false));
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 3.1, 2.0, 6.0, 0.1));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     private long blockStarted;
     private long pauseUntil;
@@ -74,7 +76,14 @@ public final class AutoBlockModule extends ClientModule {
                 ? (EntityPlayer) mc.objectMouseOver.entityHit : null;
         boolean inRange = target != null && target != mc.thePlayer
                 && target.isEntityAlive()
-                && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
+                && target.getHealth() > 0.0F
+                && mc.thePlayer.getDistanceToEntity(target) <= range.getValue()
+                && !TargetFilters.isFriend(target.getName())
+                && !(TargetFilters.ignoreInvisible && target.isInvisible())
+                && !(TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target))
+                && !(TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                    || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null))
+                && (!visibleOnly.getValue() || mc.thePlayer.canEntityBeSeen(target));
         boolean conditions = (!requireLeftMouse.getValue() || Mouse.isButtonDown(0))
                 && (!requireRightMouse.getValue() || Mouse.isButtonDown(1))
                 && (!requireDamage.getValue()
