@@ -96,8 +96,9 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 
 - Added [PHASE1_MIGRATION_BASELINE.md](PHASE1_MIGRATION_BASELINE.md), an inventory of 158 current module instances (153 catalogue-dispatched plus five direct registrations), source-qualified config keys, implementation classes, setting names/defaults/ranges/modes, JSON layout, and Click GUI/lifecycle compatibility requirements. The inventory describes current SteroidsV2 code only; shared implementation classes across S/A are explicitly called out and do not claim vendor parity.
 - Added `CatalogueCompatibilityTest` to instantiate every registered module, verify every source-qualified module config key and setting key exists, and round-trip all registered setting types and module key codes through the current JSON configuration.
-- Added `ModuleLifecycleTest` for the existing module-owned Forge event registration/unregistration contract.
-- These tests and the baseline document are awaiting GitHub Actions verification. No module implementations or catalogue registrations were removed, renamed, or replaced.
+- Added `ModuleLifecycleTest` for the module-owned cleanup-hook contract. Forge EventBus dispatch itself was not exercised because this legacy test setup throws a ClassCastException while dispatching the probe event; no runtime event code was changed.
+- GitHub Actions run #559 passed the complete build and test suite, including both new tests. Earlier runs #551–#555 failed compiling the test’s use of a Gson API unavailable in the bundled Gson; #556 fixed compilation but exposed the test-harness event dispatch issue; #557–#558 covered attempts to isolate that test. The final #559 test avoids global Forge EventBus dispatch and verifies disable cleanup hooks.
+- No module implementations or catalogue registrations were removed, renamed, or replaced.
 
 ## Release readiness
 
