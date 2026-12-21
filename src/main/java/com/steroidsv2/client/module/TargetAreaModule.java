@@ -39,8 +39,9 @@ public final class TargetAreaModule extends ClientModule {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glColor4f(1.0F, 0.25F, 0.25F, 0.75F);
-        GL11.glLineWidth(1.0F);
+        GL11.glColor4f(1.0F, 0.25F, 0.25F,
+                (float) (opacity.getValue() / 100.0D));
+        GL11.glLineWidth(lineWidth.getValue().floatValue());
         GL11.glBegin(GL11.GL_LINE_LOOP);
         for (int i = 0; i < 64; i++) {
             double angle = Math.PI * 2.0D * i / 64.0D;
