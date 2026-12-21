@@ -24,7 +24,7 @@ public final class AugustusAutoClickerModule extends ClientModule {
     private final BooleanSetting onlyOnClick = addSetting(
             new BooleanSetting("OnlyOnClick", true));
     private final BooleanSetting onlyOnTarget = addSetting(
-            new BooleanSetting("Only on target", true));
+            new BooleanSetting("OnlyOnTarget", false));
     private final BooleanSetting requireWeapon = addSetting(
             new BooleanSetting("Require sword or axe", false));
     private final BooleanSetting allowBlockBreak = addSetting(
