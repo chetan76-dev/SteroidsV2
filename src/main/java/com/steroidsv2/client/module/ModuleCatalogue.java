@@ -33,7 +33,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Slinky-inspired Java port", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Configurable horizontal and vertical knockback control", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Velocity", "Configurable horizontal and vertical knockback control", ModuleSource.A);
         manager.register(new EightyEightyVelocityModule());
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.A);
