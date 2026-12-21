@@ -40,10 +40,17 @@ public final class WeaponsModule extends ClientModule {
         EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
         if (target.isDead || target.getHealth() <= 0.0F
                 || TargetFilters.isFriend(target.getName())
-                || (TargetFilters.ignoreInvisible && target.isInvisible())
-                || (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target))) {
+                || (TargetFilters.ignoreInvisible && target.isInvisible())) {
             restore();
             return;
+        }
+        if (target instanceof net.minecraft.entity.player.EntityPlayer) {
+            net.minecraft.entity.player.EntityPlayer player =
+                    (net.minecraft.entity.player.EntityPlayer) target;
+            if (TargetFilters.isTeammate(player) || TargetFilters.isBot(player)) {
+                restore();
+                return;
+            }
         }
 
         int bestSlot = -1;
@@ -79,6 +86,7 @@ public final class WeaponsModule extends ClientModule {
             if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
+            if (mc.playerController != null) mc.playerController.updateController();
         }
     }
 
@@ -97,6 +105,7 @@ public final class WeaponsModule extends ClientModule {
         if (restoreSlot.getValue() && selectedSlot >= 0 && mc.thePlayer != null
                 && mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
+            if (mc.playerController != null) mc.playerController.updateController();
         }
         selectedSlot = -1;
         previousSlot = -1;
