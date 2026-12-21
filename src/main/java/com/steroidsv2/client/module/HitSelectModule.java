@@ -1,5 +1,6 @@
 package com.steroidsv2.client.module;
 
+import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -13,6 +14,8 @@ public final class HitSelectModule extends ClientModule {
             new NumberSetting("Wait until hurt time", 0.0, 0.0, 10.0, 1.0));
     private final NumberSetting range = addSetting(
             new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
     private EntityLivingBase pendingTarget;
     private int pendingTicks;
 
@@ -37,6 +40,16 @@ public final class HitSelectModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (event.entityPlayer != mc.thePlayer || !(event.target instanceof EntityLivingBase)) return;
         EntityLivingBase target = (EntityLivingBase) event.target;
+        if (target.isDead || target.getHealth() <= 0.0F
+                || mc.thePlayer.getDistanceToEntity(target) > range.getValue()
+                || (target instanceof net.minecraft.entity.player.EntityPlayer
+                    && (TargetFilters.isFriend(target.getName())
+                        || (TargetFilters.ignoreInvisible && target.isInvisible())
+                        || (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(
+                                (net.minecraft.entity.player.EntityPlayer) target))
+                        || (TargetFilters.ignoreBots && (mc.getNetHandler() == null
+                            || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null))))
+                || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) return;
         if (target.hurtTime <= hurtTime.getValue()) return;
 
         // Keep the first buffered swing. Repeated clicks while waiting must not
