@@ -127,7 +127,7 @@ public final class WeaponsModule extends ClientModule {
         float bonus = 0.0F;
         for (int i = 0; i < stack.getEnchantmentTagList().tagCount(); i++) {
             net.minecraft.nbt.NBTTagCompound tag = stack.getEnchantmentTagList().getCompoundTagAt(i);
-            if (tag.getShort("id") == 16) bonus += 1.0F + 0.5F * tag.getShort("lvl");
+            if (tag.getShort("id") == 16) bonus += 1.25F * tag.getShort("lvl");
         }
         return bonus;
     }
