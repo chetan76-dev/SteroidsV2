@@ -83,7 +83,7 @@ public final class ModuleCatalogue {
 
         String[][] player = {
             {"Auto Eat","S"},{"Auto Eat","A"},{"Auto Ender Pearl","S"},{"Auto Ender Pearl","A"},
-            {"Auto Respawn","S"},{"Auto Respawn","A"},{"No Fall","S"},{"No Fall","A"},
+            {"Auto Respawn","S"},{"Auto Respawn","A"},
             {"Auto Extinguish","S"},{"Auto Extinguish","A"},
             {"Refill","S"},{"Refill","A"},{"Inventory Manager","S"},{"Inventory Manager","A"},
             {"Auto Tool","S"},{"Auto Tool","A"},{"Fast Use","A"},{"No Screen Closing","A"},
@@ -255,8 +255,6 @@ public final class ModuleCatalogue {
                 manager.register(new PanicModule(source));
             } else if (category == ModuleCategory.PLAYER && "No Screen Closing".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new NoScreenClosingModule(source));
-            } else if (category == ModuleCategory.PLAYER && "No Fall".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
-                manager.register(new NoFallModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Extinguish".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new AutoExtinguishModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Eat".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
