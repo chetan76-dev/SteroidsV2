@@ -23,9 +23,9 @@ public final class FriendFinderModule extends ClientModule {
                 ModuleCategory.MISC, source);
     }
 
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
+    @Override public void onEnable() { registerEventListener(this); }
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         nearby.clear();
     }
 
