@@ -12,6 +12,7 @@ public final class AutoGappleModule extends ClientModule {
     private int selectedSlot = -1;
     private int playerEntityId = -1;
     private boolean usingApple;
+    private boolean manualOverride;
 
     public AutoGappleModule(ModuleSource source) {
         super("Auto Gapple", "Automatically eats a golden apple when health is low.",
@@ -21,6 +22,7 @@ public final class AutoGappleModule extends ClientModule {
     @Override public void onDisable() {
         // Disabling automation must not leave the player stuck on the apple slot.
         restore(true);
+        manualOverride = false;
     }
 
     @Override
@@ -35,13 +37,17 @@ public final class AutoGappleModule extends ClientModule {
             if (mc.thePlayer.getEntityId() != playerEntityId
                     || mc.thePlayer.inventory.currentItem != selectedSlot) {
                 clearCycle();
+                manualOverride = true;
             } else if (!mc.thePlayer.isUsingItem()) {
                 restore();
             }
             return;
         }
-        if (mc.thePlayer.getHealth() > health.getValue()
-                || mc.thePlayer.isUsingItem() || mc.thePlayer.capabilities.isCreativeMode) return;
+        if (mc.thePlayer.getHealth() > health.getValue()) {
+            manualOverride = false;
+            return;
+        }
+        if (manualOverride || mc.thePlayer.isUsingItem() || mc.thePlayer.capabilities.isCreativeMode) return;
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
             if (stack == null || !(stack.getItem() instanceof ItemAppleGold)) continue;
