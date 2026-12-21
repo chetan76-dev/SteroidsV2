@@ -2,18 +2,37 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.NumberSetting;
+import com.steroidsv2.client.setting.ModeSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import org.lwjgl.input.Mouse;
 
 public final class AugustusAutoBlockModule extends ClientModule {
-    private final BooleanSetting whileAttacking = addSetting(
-            new BooleanSetting("Block while attacking", true));
-    private final NumberSetting range = addSetting(
-            new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
-    private final BooleanSetting visibleOnly = addSetting(
-            new BooleanSetting("Visible only", true));
+    private final ModeSetting mode = addSetting(
+            new ModeSetting("Mode", "Default", "Default", "Lag"));
+    private final NumberSetting startBlockingAdditionalRange = addSetting(
+            new NumberSetting("StartBlockingAdditionalRange", 0.5, 0.0, 2.0, 0.01));
+    private final NumberSetting maximumPlayerHurtTime = addSetting(
+            new NumberSetting("MaximumPlayerHurtTime", 4.0, 3.0, 10.0, 1.0));
+    private final NumberSetting maximumHurtTime = addSetting(
+            new NumberSetting("MaximumHurtTime", 1.0, 0.0, 4.0, 1.0));
+    private final NumberSetting ticksToTryHitAfterUnblock = addSetting(
+            new NumberSetting("TicksToTryHitAfterUnblock", 2.0, 0.0, 4.0, 1.0));
+    private final NumberSetting maximumLagDurationMin = addSetting(
+            new NumberSetting("MaximumLagDuration Min", 250.0, 0.0, 1000.0, 1.0));
+    private final NumberSetting maximumLagDurationMax = addSetting(
+            new NumberSetting("MaximumLagDuration Max", 350.0, 0.0, 1000.0, 1.0));
+    private final BooleanSetting onlyOnRightClick = addSetting(
+            new BooleanSetting("OnlyOnRightClick", true));
+    private final BooleanSetting ignoreDeadTargets = addSetting(
+            new BooleanSetting("IgnoreDeadTargets", true));
+    private final BooleanSetting forceHit = addSetting(
+            new BooleanSetting("ForceHit", true));
+    private final BooleanSetting interactAutoBlock = addSetting(
+            new BooleanSetting("InteractAutoBlock", true));
+    private long lagUntilNanos;
+
     private boolean ownsBlockUse;
 
     public AugustusAutoBlockModule(ModuleSource source) {
@@ -30,6 +49,7 @@ public final class AugustusAutoBlockModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             releaseOwnedBlock();
+            lagUntilNanos = 0L;
             return;
         }
         ItemStack held = mc.thePlayer.getHeldItem();
@@ -37,28 +57,43 @@ public final class AugustusAutoBlockModule extends ClientModule {
             releaseOwnedBlock();
             return;
         }
-        boolean nearby = false;
-        for (Object object : mc.theWorld.playerEntities) {
-            if (object instanceof net.minecraft.entity.player.EntityPlayer
-                    && object != mc.thePlayer) {
-                net.minecraft.entity.player.EntityPlayer target =
-                        (net.minecraft.entity.player.EntityPlayer) object;
-                if (!target.isEntityAlive() || target.getHealth() <= 0.0F
-                        || mc.thePlayer.getDistanceToEntity(target) > range.getValue()
-                        || TargetFilters.isFriend(target.getName())
-                        || TargetFilters.isTeammate(target)
-                        || TargetFilters.isBot(target)
-                        || (TargetFilters.ignoreInvisible && target.isInvisible())
-                        || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) {
-                    continue;
-                }
-                nearby = true;
-                break;
-            }
+        if (onlyOnRightClick.getValue() && !Mouse.isButtonDown(1)) {
+            releaseOwnedBlock();
+            return;
         }
-        boolean wantsBlock = Mouse.isButtonDown(1)
-                || (whileAttacking.getValue() && Mouse.isButtonDown(0));
-        if (nearby && wantsBlock) {
+
+        net.minecraft.entity.player.EntityPlayer target = null;
+        if (mc.objectMouseOver != null
+                && mc.objectMouseOver.entityHit instanceof net.minecraft.entity.player.EntityPlayer) {
+            target = (net.minecraft.entity.player.EntityPlayer) mc.objectMouseOver.entityHit;
+        }
+        if (target == null || target == mc.thePlayer
+                || (ignoreDeadTargets.getValue() && !target.isEntityAlive())
+                || target.getDistanceToEntity(mc.thePlayer) > 3.0F + startBlockingAdditionalRange.getValue()
+                || TargetFilters.isFriend(target.getName())
+                || TargetFilters.isTeammate(target)
+                || TargetFilters.isBot(target)
+                || (TargetFilters.ignoreInvisible && target.isInvisible())) {
+            releaseOwnedBlock();
+            return;
+        }
+        if (target.maxHurtTime > maximumPlayerHurtTime.getValue()
+                || target.hurtTime > maximumHurtTime.getValue()) {
+            releaseOwnedBlock();
+            return;
+        }
+
+        long now = System.nanoTime();
+        if ("Lag".equals(mode.getValue()) && now < lagUntilNanos) {
+            releaseOwnedBlock();
+            return;
+        }
+        if ("Lag".equals(mode.getValue()) && !ownsBlockUse) {
+            double min = Math.min(maximumLagDurationMin.getValue(), maximumLagDurationMax.getValue());
+            double max = Math.max(maximumLagDurationMin.getValue(), maximumLagDurationMax.getValue());
+            lagUntilNanos = now + (long) ((min + Math.random() * (max - min)) * 1_000_000.0);
+        }
+        if (interactAutoBlock.getValue() || forceHit.getValue()) {
             mc.thePlayer.setItemInUse(held, 72000);
             ownsBlockUse = true;
         } else {
