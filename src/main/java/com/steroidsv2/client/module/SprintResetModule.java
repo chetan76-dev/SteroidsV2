@@ -5,6 +5,7 @@ import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
@@ -39,6 +40,8 @@ public final class SprintResetModule extends ClientModule {
     private long resetAt;
     private long restoreAt;
     private boolean resetPending;
+    private EntityLivingBase pendingDamageTarget;
+    private long damageWaitDeadline;
 
     public SprintResetModule(ModuleSource source) {
         super("Sprint Reset", "Resets sprint after attacks to improve knockback.",
@@ -48,6 +51,8 @@ public final class SprintResetModule extends ClientModule {
     @Override
     public void onEnable() {
         resetPending = false;
+        pendingDamageTarget = null;
+        damageWaitDeadline = 0L;
         sneakHeld = false;
         forwardReleased = false;
         restoreSprint = false;
@@ -58,6 +63,8 @@ public final class SprintResetModule extends ClientModule {
     public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
         resetPending = false;
+        pendingDamageTarget = null;
+        damageWaitDeadline = 0L;
         releaseSneak();
         restoreForward();
         restoreSprint();
@@ -75,6 +82,9 @@ public final class SprintResetModule extends ClientModule {
             delayMs *= ThreadLocalRandom.current().nextDouble(0.75, 1.26);
         }
         resetAt = System.nanoTime() + (long) (delayMs * 1_000_000.0D);
+        pendingDamageTarget = event.target instanceof EntityLivingBase
+                ? (EntityLivingBase) event.target : null;
+        damageWaitDeadline = System.nanoTime() + 1_000_000_000L;
         resetPending = true;
     }
 
@@ -83,6 +93,8 @@ public final class SprintResetModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             resetPending = false;
+            pendingDamageTarget = null;
+            damageWaitDeadline = 0L;
             releaseSneak();
             restoreForward();
             restoreSprint();
@@ -90,8 +102,11 @@ public final class SprintResetModule extends ClientModule {
         }
 
         long now = System.nanoTime();
+        boolean targetDamaged = pendingDamageTarget != null
+                && !pendingDamageTarget.isDead && pendingDamageTarget.hurtTime > 0;
+        boolean damageWaitExpired = now >= damageWaitDeadline;
         if (resetPending && now >= resetAt
-                && (!waitForDamage.getValue() || mc.thePlayer.hurtTime > 0)) {
+                && (!waitForDamage.getValue() || targetDamaged || damageWaitExpired)) {
             String selectedMode = mode.getValue();
             double stopTicks = duration.getValue();
             if (randomize.getValue()) {
@@ -115,6 +130,8 @@ public final class SprintResetModule extends ClientModule {
                 restoreAt = now + stopNanos;
             }
             resetPending = false;
+            pendingDamageTarget = null;
+            damageWaitDeadline = 0L;
         }
 
         if (now >= restoreAt) {
