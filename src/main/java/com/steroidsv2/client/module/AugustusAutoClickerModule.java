@@ -9,7 +9,9 @@ import net.minecraft.item.ItemAxe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.util.MovingObjectPosition;
-import org.lwjgl.input.Mouse;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class AugustusAutoClickerModule extends ClientModule {
@@ -38,11 +40,21 @@ public final class AugustusAutoClickerModule extends ClientModule {
                 ModuleCategory.COMBAT, source);
     }
 
-    @Override public void onEnable() { nextClickNanos = 0L; }
-    @Override public void onDisable() { nextClickNanos = 0L; }
+    @Override
+    public void onEnable() {
+        nextClickNanos = 0L;
+        MinecraftForge.EVENT_BUS.register(this);
+    }
 
     @Override
-    public void onClientTick() {
+    public void onDisable() {
+        MinecraftForge.EVENT_BUS.unregister(this);
+        nextClickNanos = 0L;
+    }
+
+    @SubscribeEvent
+    public void onRenderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             nextClickNanos = 0L;
