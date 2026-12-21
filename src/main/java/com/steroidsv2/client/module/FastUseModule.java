@@ -2,7 +2,6 @@ package com.steroidsv2.client.module;
 
 import com.steroidsv2.client.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 
 /** Removes the client-side right-click use cooldown while requested. */
@@ -22,7 +21,7 @@ public final class FastUseModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
-        boolean mouse = !requireRightMouse.getValue() || Mouse.isButtonDown(1);
+        boolean mouse = !requireRightMouse.getValue() || KeyBindingState.isPressed(mc.gameSettings.keyBindUseItem);
         boolean using = !onlyWhileUsing.getValue() || mc.thePlayer.isUsingItem();
         if (!mouse || !using) return;
         try {
