@@ -72,7 +72,8 @@ public final class AutoBlockModule extends ClientModule {
         EntityPlayer target = mc.objectMouseOver != null
                 && mc.objectMouseOver.entityHit instanceof EntityPlayer
                 ? (EntityPlayer) mc.objectMouseOver.entityHit : null;
-        boolean inRange = target != null
+        boolean inRange = target != null && target != mc.thePlayer
+                && target.isEntityAlive()
                 && mc.thePlayer.getDistanceToEntity(target) <= range.getValue();
         boolean conditions = (!requireLeftMouse.getValue() || Mouse.isButtonDown(0))
                 && (!requireRightMouse.getValue() || Mouse.isButtonDown(1))
