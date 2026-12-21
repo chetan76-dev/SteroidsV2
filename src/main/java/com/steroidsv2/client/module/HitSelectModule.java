@@ -5,6 +5,7 @@ import com.steroidsv2.client.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -25,14 +26,37 @@ public final class HitSelectModule extends ClientModule {
     }
 
     @Override public void onEnable() {
-        pendingTarget = null;
-        pendingTicks = 0;
+        clearPending();
         MinecraftForge.EVENT_BUS.register(this);
     }
+
     @Override public void onDisable() {
         MinecraftForge.EVENT_BUS.unregister(this);
+        clearPending();
+    }
+
+    private void clearPending() {
         pendingTarget = null;
         pendingTicks = 0;
+    }
+
+    private boolean isValidTarget(Minecraft mc, EntityLivingBase target) {
+        if (mc.thePlayer == null || mc.theWorld == null || target == null
+                || target == mc.thePlayer || target.isDead || target.getHealth() <= 0.0F
+                || mc.theWorld.getEntityByID(target.getEntityId()) != target
+                || mc.thePlayer.getDistanceToEntity(target) > range.getValue()) {
+            return false;
+        }
+        if (target instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) target;
+            if (TargetFilters.isFriend(player.getName())
+                    || TargetFilters.isTeammate(player)
+                    || TargetFilters.isBot(player)
+                    || (TargetFilters.ignoreInvisible && player.isInvisible())) {
+                return false;
+            }
+        }
+        return !visibleOnly.getValue() || mc.thePlayer.canEntityBeSeen(target);
     }
 
     @SubscribeEvent
@@ -40,20 +64,9 @@ public final class HitSelectModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (event.entityPlayer != mc.thePlayer || !(event.target instanceof EntityLivingBase)) return;
         EntityLivingBase target = (EntityLivingBase) event.target;
-        if (target.isDead || target.getHealth() <= 0.0F
-                || mc.thePlayer.getDistanceToEntity(target) > range.getValue()
-                || (target instanceof net.minecraft.entity.player.EntityPlayer
-                    && (TargetFilters.isFriend(target.getName())
-                        || (TargetFilters.ignoreInvisible && target.isInvisible())
-                        || (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(
-                                (net.minecraft.entity.player.EntityPlayer) target))
-                        || (TargetFilters.ignoreBots && (mc.getNetHandler() == null
-                            || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null))))
-                || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) return;
-        if (target.hurtTime <= hurtTime.getValue()) return;
+        if (!isValidTarget(mc, target) || target.hurtTime <= hurtTime.getValue()) return;
 
-        // Keep the first buffered swing. Repeated clicks while waiting must not
-        // continually replace the target and extend the wait window.
+        // Keep the first buffered swing; repeated clicks cannot extend the wait.
         event.setCanceled(true);
         if (pendingTarget == null) {
             pendingTarget = target;
@@ -65,19 +78,14 @@ public final class HitSelectModule extends ClientModule {
     public void onClientTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (pendingTarget == null) return;
-        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null
-                || pendingTarget.isDead || pendingTarget.getHealth() <= 0.0F
-                || mc.theWorld.getEntityByID(pendingTarget.getEntityId()) != pendingTarget
-                || mc.thePlayer.getDistanceToEntity(pendingTarget) > range.getValue()
+        if (mc.currentScreen != null || !isValidTarget(mc, pendingTarget)
                 || ++pendingTicks > 20) {
-            pendingTarget = null;
-            pendingTicks = 0;
+            clearPending();
             return;
         }
         if (pendingTarget.hurtTime <= hurtTime.getValue()) {
             Entity target = pendingTarget;
-            pendingTarget = null;
-            pendingTicks = 0;
+            clearPending();
             mc.playerController.attackEntity(mc.thePlayer, target);
             mc.thePlayer.swingItem();
         }
