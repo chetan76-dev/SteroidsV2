@@ -44,10 +44,10 @@ public final class AugustusAimAssistModule extends ClientModule {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer candidate = (EntityPlayer) object;
             if (candidate == mc.thePlayer || candidate.isDead || candidate.getHealth() <= 0.0F
-                    || candidate.isInvisible() || TargetFilters.isFriend(candidate.getName())) continue;
-            if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(candidate)) continue;
-            if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
-                    || mc.getNetHandler().getPlayerInfo(candidate.getUniqueID()) == null)) continue;
+                    || TargetFilters.isFriend(candidate.getName())
+                    || TargetFilters.isTeammate(candidate)
+                    || TargetFilters.isBot(candidate)
+                    || (TargetFilters.ignoreInvisible && candidate.isInvisible())) continue;
             if (!throughWalls.getValue() && !mc.thePlayer.canEntityBeSeen(candidate)) continue;
             double distance = mc.thePlayer.getDistanceToEntity(candidate);
             if (distance < best) { best = distance; target = candidate; }
