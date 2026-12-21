@@ -4,7 +4,7 @@ SteroidsV2 is a client-side Forge mod for Minecraft 1.8.9. The project uses the 
 
 ## Current project state
 
-The source tree contains working module implementations across combat, movement, player, render, world and miscellaneous categories. S and A are independent source tags, and variants are registered separately where both implementations exist. The source tags describe the requested variant; they do not mean code was copied from Slinky or Augustus.
+The source tree contains substantial module implementations across combat, movement, player, render, world and miscellaneous categories. S and A are independent source tags, and variants are registered separately where both implementations exist. The source tags describe the requested variant; they do not mean code was copied from Slinky or Augustus.
 
 Modules that still lack an implementation are omitted from the active GUI catalogue. See [PROGRESS.md](PROGRESS.md) for the audited list, remaining work and verification status. A successful build verifies compilation and JAR packaging; it does not verify every module in a running Minecraft client.
 
