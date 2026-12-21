@@ -303,8 +303,6 @@ public final class ModuleCatalogue {
                 manager.register(new NoJumpDelayModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Null Move".equals(entry[0])) {
                 manager.register(new NullMoveModule(source));
-            } else if (category == ModuleCategory.MOVEMENT && "No Slow".equals(entry[0])) {
-                manager.register(new NoSlowModule(source));
             } else if (category == ModuleCategory.MOVEMENT
                     && ("Inv Walk".equals(entry[0]) || "GUI Move".equals(entry[0]))) {
                 manager.register(new InvWalkModule(entry[0], source));
