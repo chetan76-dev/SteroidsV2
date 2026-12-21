@@ -9,7 +9,7 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Aim Assist", "Augustus-style smooth mouse aim assistance", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "AutoClicker", "Slinky-inspired Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Auto Weapon", "Selects the strongest sword when targeting", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "AutoClicker", "Awaiting Augustus reference", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "AutoClicker", "Augustus-style timed automated clicking", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Hit Select", "Buffers and times attack selection against a target", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Delays nearby player position updates through packet interception", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Backtrack", "Java packet-delay port", ModuleSource.A);
@@ -27,13 +27,13 @@ public final class ModuleCatalogue {
         add(manager, ModuleCategory.COMBAT, "Criticals", "Sends a small airborne position sequence before attacks", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Criticals", "Java critical-hit packet port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Hitboxes", "Slinky-inspired Java port", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Hitboxes", "Awaiting Augustus reference", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Hitboxes", "Configurable player hitbox expansion with safe restoration", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Knockback Displace", "Applies configurable horizontal displacement when hurt", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Piercing", "Requires packet integration", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "Sprint Reset", "Configurable attack-timed sprint reset Java port", ModuleSource.A);
         add(manager, ModuleCategory.COMBAT, "Velocity", "Slinky-inspired Java port", ModuleSource.S);
-        add(manager, ModuleCategory.COMBAT, "Velocity", "Awaiting Augustus reference", ModuleSource.A);
+        add(manager, ModuleCategory.COMBAT, "Configurable horizontal and vertical knockback control", ModuleSource.A);
         manager.register(new EightyEightyVelocityModule());
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.S);
         add(manager, ModuleCategory.COMBAT, "AutoRod", "Automatic rod swap and retract cycle", ModuleSource.A);
