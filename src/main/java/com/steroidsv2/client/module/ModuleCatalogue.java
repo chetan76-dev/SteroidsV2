@@ -249,7 +249,7 @@ public final class ModuleCatalogue {
                 manager.register(new AutoEatModule(source));
             } else if (category == ModuleCategory.PLAYER && "Auto Respawn".equals(entry[0]) && (source == ModuleSource.S || source == ModuleSource.A)) {
                 manager.register(new AutoRespawnModule(source));
-            } else if (category == ModuleCategory.MOVEMENT && "Safe Walk".equals(entry[0])) {
+            } else if (category == ModuleCategory.MOVEMENT && "Null Move".equals(entry[0]) && source == ModuleSource.S) {\n                manager.register(new NullMoveModule(source));\n            } else if (category == ModuleCategory.MOVEMENT && "Safe Walk".equals(entry[0])) {
                 manager.register(new SafeWalkModule(source));
             } else if (category == ModuleCategory.MOVEMENT && "Parkour".equals(entry[0]) && source == ModuleSource.A) {
                 manager.register(new ParkourModule(source));
