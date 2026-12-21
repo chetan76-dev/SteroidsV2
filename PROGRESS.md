@@ -35,7 +35,8 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - GitHub Actions run #480 succeeded for the earlier progress report update.
 - GitHub Actions run #484 compiled the finite-number validation.
 - Run #485 caught a missing JUnit static import in the new edge-case test; that import was added, and run #486 succeeded with the full build and unit tests.
-- GitHub Actions run #487 succeeded for this report update.
+- GitHub Actions run #487 succeeded for the prior report update.
+- The Forge 1.8.9 API class index has no `InputUpdateEvent`, confirming the documented No Slow input-hook blocker for this Forge target.
 - Added a JUnit test source set to the Java 8 / Gradle 2.14.1 build. No in-game runtime tests have run.
 - The Slinky and Augustus JARs named in the chat are local Downloads files and cannot be read through the GitHub connector. Exact source settings/defaults and parity remain blocked on access to those references.
 - No cloud coding workspace is attached to this session. Local command startup fails before command execution with `CreateProcessSecurityEnvironment failed (HRESULT = 0x80070005)`. Windows reports this HRESULT as access denied; it is a Codex host process-launch security failure, not a Gradle error. The host needs its process security environment/token creation permissions repaired. GitHub branch edits and Actions builds remain available through the connector.
