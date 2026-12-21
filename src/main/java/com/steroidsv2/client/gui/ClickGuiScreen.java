@@ -11,8 +11,10 @@ import com.steroidsv2.client.setting.Setting;
 import com.steroidsv2.client.setting.StringSetting;
 import com.steroidsv2.client.util.DrawUtil;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.List;
@@ -222,6 +224,18 @@ public final class ClickGuiScreen extends GuiScreen {
         settingsScroll = Math.max(0, Math.min(settingsScroll, settingsMaxScroll));
         int y = panelY + 139 - settingsScroll * 32;
 
+        ScaledResolution resolution = new ScaledResolution(mc);
+        int scaleFactor = resolution.getScaleFactor();
+        int clipTop = panelY + 132;
+        int clipBottom = panelY + panelHeight - 43;
+        int clipLeft = settingsX;
+        int clipRight = panelX + panelWidth - 15;
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(clipLeft * scaleFactor,
+                (this.height - clipBottom) * scaleFactor,
+                (clipRight - clipLeft) * scaleFactor,
+                (clipBottom - clipTop) * scaleFactor);
+
         for (Setting<?> setting : settings) {
             fontRendererObj.drawString(
                     setting.getName(), settingsX, y, 0xFFFFFFFF
@@ -269,6 +283,8 @@ public final class ClickGuiScreen extends GuiScreen {
                 break;
             }
         }
+
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         fontRendererObj.drawString(
                 "Click - or + to change numbers.",
