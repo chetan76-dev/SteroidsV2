@@ -28,6 +28,7 @@ public final class ClickGuiScreen extends GuiScreen {
     private ClientModule selectedModule;
     private int panelX, panelY, panelWidth, panelHeight;
     private int scroll;
+    private int settingsScroll;
     private String searchText = "";
     private boolean searchFocused;
     private StringSetting editingStringSetting;
@@ -216,7 +217,10 @@ public final class ClickGuiScreen extends GuiScreen {
             return;
         }
 
-        int y = panelY + 139;
+        int settingsVisible = Math.max(1, (panelHeight - 190) / 32);
+        int settingsMaxScroll = Math.max(0, settings.size() - settingsVisible);
+        settingsScroll = Math.max(0, Math.min(settingsScroll, settingsMaxScroll));
+        int y = panelY + 139 - settingsScroll * 32;
 
         for (Setting<?> setting : settings) {
             fontRendererObj.drawString(
@@ -261,7 +265,7 @@ public final class ClickGuiScreen extends GuiScreen {
 
             y += 32;
 
-            if (y > panelY + panelHeight - 25) {
+            if (y > panelY + panelHeight - 50) {
                 break;
             }
         }
@@ -353,6 +357,7 @@ public final class ClickGuiScreen extends GuiScreen {
 
                 if (mouseButton == 1) {
                     selectedModule = module;
+                    settingsScroll = 0;
                     capturingModuleKey = false;
                     capturingGuiKey = false;
                 } else {
@@ -375,7 +380,10 @@ public final class ClickGuiScreen extends GuiScreen {
                 return;
             }
 
-            int y = panelY + 139;
+            int settingsVisible = Math.max(1, (panelHeight - 190) / 32);
+            int settingsMaxScroll = Math.max(0, selectedModule.getSettings().size() - settingsVisible);
+            settingsScroll = Math.max(0, Math.min(settingsScroll, settingsMaxScroll));
+            int y = panelY + 139 - settingsScroll * 32;
 
             for (Setting<?> setting : selectedModule.getSettings()) {
                 if (mouseY >= y - 4 && mouseY < y + 27) {
@@ -439,15 +447,24 @@ public final class ClickGuiScreen extends GuiScreen {
         int wheel = Mouse.getEventDWheel();
 
         if (wheel != 0) {
-            List<ClientModule> entries = getFilteredModules();
-
-            int visible = Math.max(1, (panelHeight - 83) / 29);
-            int maxScroll = Math.max(0, entries.size() - visible);
-
-            scroll = Math.max(
-                    0,
-                    Math.min(maxScroll, scroll + (wheel > 0 ? -3 : 3))
-            );
+            int mouseX = Mouse.getX() * this.width / this.mc.displayWidth;
+            int mouseY = this.height - Mouse.getY() * this.height / this.mc.displayHeight - 1;
+            int settingsLeft = panelX + 425;
+            int settingsRight = panelX + panelWidth - 15;
+            int settingsTop = panelY + 132;
+            int settingsBottom = panelY + panelHeight - 43;
+            if (selectedModule != null && mouseX >= settingsLeft && mouseX <= settingsRight
+                    && mouseY >= settingsTop && mouseY <= settingsBottom) {
+                int visible = Math.max(1, (panelHeight - 190) / 32);
+                int maxScroll = Math.max(0, selectedModule.getSettings().size() - visible);
+                settingsScroll = Math.max(0, Math.min(maxScroll,
+                        settingsScroll + (wheel > 0 ? -1 : 1)));
+            } else {
+                List<ClientModule> entries = getFilteredModules();
+                int visible = Math.max(1, (panelHeight - 83) / 29);
+                int maxScroll = Math.max(0, entries.size() - visible);
+                scroll = Math.max(0, Math.min(maxScroll, scroll + (wheel > 0 ? -3 : 3)));
+            }
         }
     }
 
