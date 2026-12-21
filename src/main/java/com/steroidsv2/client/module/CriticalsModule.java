@@ -18,6 +18,10 @@ public final class CriticalsModule extends ClientModule {
             new BooleanSetting("Require jump key", false));
     private final NumberSetting offset = addSetting(
             new NumberSetting("Packet offset", 0.0625, 0.001, 0.1, 0.001));
+    private final NumberSetting range = addSetting(
+            new NumberSetting("Range", 4.5, 1.0, 6.0, 0.1));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
 
     public CriticalsModule(ModuleSource source) {
         super("Criticals", "Sends a small airborne movement sequence before eligible attacks.",
@@ -32,6 +36,10 @@ public final class CriticalsModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         if (event.entityPlayer != mc.thePlayer || !(event.target instanceof EntityLivingBase)
                 || mc.thePlayer == null || mc.getNetHandler() == null) return;
+        EntityLivingBase livingTarget = (EntityLivingBase) event.target;
+        if (!livingTarget.isEntityAlive() || livingTarget.getHealth() <= 0.0F
+                || mc.thePlayer.getDistanceToEntity(livingTarget) > range.getValue()
+                || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(livingTarget))) return;
         if (onlyGround.getValue() && !mc.thePlayer.onGround) return;
         if (requireJump.getValue() && !mc.gameSettings.keyBindJump.isKeyDown()) return;
         if (event.target instanceof EntityPlayer) {
