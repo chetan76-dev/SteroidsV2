@@ -40,14 +40,11 @@ public final class TimerRangeModule extends ClientModule {
             if (!(object instanceof EntityPlayer)) continue;
             EntityPlayer target = (EntityPlayer) object;
             if (target == mc.thePlayer || target.isDead || target.getHealth() <= 0.0F) continue;
-            if (TargetFilters.ignoreInvisible && target.isInvisible()) continue;
-            if (TargetFilters.isFriend(target.getName())) continue;
-            if (TargetFilters.ignoreTeams && mc.thePlayer.isOnSameTeam(target)) continue;
-            if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
-                    || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null)) continue;
+            if (TargetFilters.isFriend(target.getName())
+                    || TargetFilters.isTeammate(target)
+                    || TargetFilters.isBot(target)
+                    || (TargetFilters.ignoreInvisible && target.isInvisible())) continue;
             if (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target)) continue;
-            if (TargetFilters.ignoreBots && (mc.getNetHandler() == null
-                    || mc.getNetHandler().getPlayerInfo(target.getUniqueID()) == null)) continue;
             if (mc.thePlayer.getDistanceToEntity(target) <= range.getValue()) {
                 targetNearby = true;
                 break;
