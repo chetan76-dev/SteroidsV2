@@ -25,9 +25,9 @@ public final class MurdererFinderModule extends ClientModule {
                 ModuleCategory.FUN, source);
     }
 
-    @Override public void onEnable() { MinecraftForge.EVENT_BUS.register(this); }
+    @Override public void onEnable() { registerEventListener(this); }
     @Override public void onDisable() {
-        MinecraftForge.EVENT_BUS.unregister(this);
+        unregisterEventListener(this);
         possible.clear();
     }
 
