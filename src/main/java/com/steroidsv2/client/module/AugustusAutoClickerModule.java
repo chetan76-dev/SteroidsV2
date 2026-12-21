@@ -25,6 +25,12 @@ public final class AugustusAutoClickerModule extends ClientModule {
             new BooleanSetting("Require sword or axe", false));
     private final BooleanSetting allowBlockBreak = addSetting(
             new BooleanSetting("Allow block breaking", false));
+    private final NumberSetting targetRange = addSetting(
+            new NumberSetting("Target range", 4.5, 1.0, 8.0, 0.1));
+    private final BooleanSetting visibleOnly = addSetting(
+            new BooleanSetting("Visible only", true));
+    private final BooleanSetting requireNotUsingItem = addSetting(
+            new BooleanSetting("Not using item", false));
     private long nextClickNanos;
 
     public AugustusAutoClickerModule(ModuleSource source) {
@@ -49,9 +55,23 @@ public final class AugustusAutoClickerModule extends ClientModule {
         }
         if (!allowBlockBreak.getValue() && mc.objectMouseOver != null
                 && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) return;
-        if (onlyOnTarget.getValue() && (mc.objectMouseOver == null
-                || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
-                || !(mc.objectMouseOver.entityHit instanceof EntityLivingBase))) return;
+        if (onlyOnTarget.getValue()) {
+            if (mc.objectMouseOver == null
+                    || mc.objectMouseOver.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY
+                    || !(mc.objectMouseOver.entityHit instanceof EntityLivingBase)) return;
+            EntityLivingBase target = (EntityLivingBase) mc.objectMouseOver.entityHit;
+            if (target == mc.thePlayer || !target.isEntityAlive() || target.getHealth() <= 0.0F
+                    || mc.thePlayer.getDistanceToEntity(target) > targetRange.getValue()
+                    || (visibleOnly.getValue() && !mc.thePlayer.canEntityBeSeen(target))) return;
+            if (target instanceof net.minecraft.entity.player.EntityPlayer) {
+                net.minecraft.entity.player.EntityPlayer player =
+                        (net.minecraft.entity.player.EntityPlayer) target;
+                if (TargetFilters.isFriend(player.getName())
+                        || TargetFilters.isTeammate(player) || TargetFilters.isBot(player)
+                        || (TargetFilters.ignoreInvisible && player.isInvisible())) return;
+            }
+        }
+        if (requireNotUsingItem.getValue() && mc.thePlayer.isUsingItem()) return;
         if (requireWeapon.getValue()) {
             ItemStack stack = mc.thePlayer.getHeldItem();
             if (stack == null || !(stack.getItem() instanceof ItemSword)
@@ -64,7 +84,7 @@ public final class AugustusAutoClickerModule extends ClientModule {
         double high = Math.max(minimumCps.getValue(), maximumCps.getValue());
         double cps = randomize.getValue()
                 ? ThreadLocalRandom.current().nextDouble(low, Math.max(low + 0.01D, high))
-                : low;
+                : (low + high) * 0.5D;
         nextClickNanos = now + (long) (1_000_000_000.0D / Math.max(1.0D, cps));
     }
 }
