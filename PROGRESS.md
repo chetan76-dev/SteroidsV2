@@ -30,7 +30,7 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 ## Review findings and No Slow investigation
 
 - No Slow cannot use the later Forge `InputUpdateEvent` hook on Forge 1.8.9. Vanilla 1.8.9 applies item-use movement slowdown inside `EntityPlayerSP.onLivingUpdate`, after movement input is updated. A coremod/ASM transformer could intercept that path, but it is invasive, can conflict with other transformers, and does not establish Slinky or Augustus settings/behavior. No such transformer was added without a reliable source reference and verification path.
-- Weapon selection review found that `WeaponsModule` estimates axe damage from the unlocalized item name while sword damage uses the item's own damage method. The estimate needs checking against the project's exact 1.8.9 mappings and modded-item handling before changing scoring; no source-parity claim or unverified correction is made.
+- Fixed weapon scoring to read each candidate stack's actual `generic.attackDamage` modifiers and apply modifier operations in vanilla order. This removes name-based axe estimates and supports stack-specific/modded attributes. Sharpness remains added from the 1.8.9 enchantment list. The change is awaiting GitHub Actions build and JUnit verification; in-game selection behavior is still unverified.
 - Other reviewed combat settings are exposed through the shared settings controls in source, but module behavior still needs in-game verification. Missing source-specific controls cannot be reconstructed from module names.
 
 ## Verification and blockers
@@ -47,3 +47,5 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - Added a JUnit test source set to the Java 8 / Gradle 2.14.1 build. No in-game runtime tests have run.
 - The Slinky and Augustus JARs named in the chat are local Downloads files and cannot be read through the GitHub connector. Exact source settings/defaults and parity remain blocked on access to those references.
 - No cloud coding workspace is attached to this session. Local command startup fails before command execution with `CreateProcessSecurityEnvironment failed (HRESULT = 0x80070005)`. Windows reports this HRESULT as access denied; it is a Codex host process-launch security failure, not a Gradle error. The host needs its process security environment/token creation permissions repaired. GitHub branch edits and Actions builds remain available through the connector.
+
+- GitHub Actions run #490 succeeded for commit `b20feb0ae03d04e2c0af995fe19df3680dd25fdf`.
