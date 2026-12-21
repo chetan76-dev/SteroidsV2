@@ -55,6 +55,7 @@ public final class AutoToolModule extends ClientModule {
             if (selectedSlot < 0) previousSlot = mc.thePlayer.inventory.currentItem;
             selectedSlot = bestSlot;
             mc.thePlayer.inventory.currentItem = bestSlot;
+            mc.playerController.updateController();
         }
     }
 
@@ -63,6 +64,7 @@ public final class AutoToolModule extends ClientModule {
         if (selectedSlot >= 0 && mc.thePlayer != null && restoreSlot.getValue()
                 && mc.thePlayer.inventory.currentItem == selectedSlot && previousSlot >= 0) {
             mc.thePlayer.inventory.currentItem = previousSlot;
+            mc.playerController.updateController();
         }
         selectedSlot = -1;
         previousSlot = -1;
