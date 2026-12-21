@@ -68,8 +68,8 @@ public abstract class ClientModule {
         this.enabled = enabled;
         ModuleSubscriptionScope scope = context == null ? null : context.getSubscriptions();
         Throwable failure = null;
-        if (enabled && scope != null) scope.activate();
         try {
+            if (enabled && scope != null) scope.activate();
             if (enabled) onEnable();
             else onDisable();
         } catch (Throwable lifecycleFailure) {
@@ -86,12 +86,16 @@ public abstract class ClientModule {
 
         if (enabled && failure != null) {
             this.enabled = false;
+            try { onDisable(); }
+            catch (Throwable cleanupFailure) { failure.addSuppressed(cleanupFailure); }
             if (scope != null) {
                 try { scope.close(); }
                 catch (Throwable cleanupFailure) { failure.addSuppressed(cleanupFailure); }
             }
         }
-        MinecraftForge.EVENT_BUS.post(new ModuleToggleEvent(this, enabled));
+        if (!enabled || failure == null) {
+            MinecraftForge.EVENT_BUS.post(new ModuleToggleEvent(this, enabled));
+        }
         if (failure != null) rethrow(failure);
     }
 
