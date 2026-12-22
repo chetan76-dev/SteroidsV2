@@ -64,9 +64,27 @@ public final class KeybindManager {
     }
 
     public void setClickGuiKey(int keyCode) {
-        clickGui.setKeyCode(keyCode);
+        applyKeyCode(clickGui, keyCode);
         KeyBinding.resetKeyBindingArrayAndHash();
         Minecraft.getMinecraft().gameSettings.saveOptions();
+    }
+
+    /**
+     * Applies configuration values to already-registered bindings after a live profile switch.
+     */
+    public void synchronizeConfiguredKeys(int guiKeyCode) {
+        applyKeyCode(clickGui, guiKeyCode);
+        for (Map.Entry<ClientModule, KeyBinding> entry : bindings.entrySet()) {
+            applyKeyCode(entry.getValue(), entry.getKey().getKeyCode());
+        }
+        KeyBinding.resetKeyBindingArrayAndHash();
+        Minecraft.getMinecraft().gameSettings.saveOptions();
+    }
+
+    static void applyKeyCode(KeyBinding binding, int keyCode) {
+        if (binding != null) {
+            binding.setKeyCode(keyCode);
+        }
     }
 
     public boolean isClickGuiKey(int keyCode) {
@@ -83,7 +101,7 @@ public final class KeybindManager {
         KeyBinding binding = bindings.get(module);
 
         if (binding != null) {
-            binding.setKeyCode(keyCode);
+            applyKeyCode(binding, keyCode);
             KeyBinding.resetKeyBindingArrayAndHash();
         }
     }
