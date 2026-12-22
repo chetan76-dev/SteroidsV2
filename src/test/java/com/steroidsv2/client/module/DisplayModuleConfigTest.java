@@ -19,6 +19,12 @@ public class DisplayModuleConfigTest {
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
 
     @Test
+    public void pingAndCorrectionHudDefaultsDoNotOverlapCoordinates() {
+        assertEquals(52.0, numberSetting(new PingModule(ModuleSource.A), "Y position").getDefaultValue(), 0.0);
+        assertEquals(72.0, numberSetting(new FlagDetectorModule(ModuleSource.A), "Y position").getDefaultValue(), 0.0);
+    }
+
+    @Test
     public void displaySettingsRoundTripForEveryPriorityModule() throws Exception {
         File root = temporaryFolder.newFolder();
         ModuleManager sourceManager = createManager();
@@ -56,6 +62,13 @@ public class DisplayModuleConfigTest {
         manager.register(new NotificationsModule(ModuleSource.A));
         manager.register(new PingModule(ModuleSource.A));
         return manager;
+    }
+
+    private static NumberSetting numberSetting(ClientModule module, String name) {
+        for (Setting<?> setting : module.getSettings()) {
+            if (name.equals(setting.getName())) return (NumberSetting) setting;
+        }
+        throw new AssertionError("Missing setting " + name);
     }
 
     private static void setNonDefaultValue(Setting<?> setting) {
