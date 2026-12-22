@@ -136,39 +136,57 @@ public final class ModuleLifecycleTest {
     }
 
     @Test
-    public void setEnabledDeliversToggleEventsAcrossDisableAndReenable() {
-        ModuleManager manager = new ModuleManager();
-        ToggleListener listener = new ToggleListener();
-        ClientModule source = new ClientModule("Lifecycle source", "Toggle producer",
-                ModuleCategory.MISC, ModuleSource.CUSTOM) { };
-        manager.register(listener);
-        manager.register(source);
+    public void setEnabledActivatesClosesAndReactivatesSubscriptions() {
+        final List<Object> registered = new ArrayList<Object>();
+        final List<Object> unregistered = new ArrayList<Object>();
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(registrar(registered, unregistered, null));
+        final LifecycleToggleModule module = new LifecycleToggleModule();
+        ModuleDescriptor descriptor = new ModuleDescriptor("Lifecycle listener", ModuleCategory.MISC,
+                ModuleSource.CUSTOM, new ModuleFactory() {
+            @Override public ClientModule create(ModuleContext context) { return module; }
+        });
+        module.attachContext(new ModuleContext(descriptor, new ModuleManager(), scope));
 
-        listener.setEnabled(true);
-        source.setEnabled(true);
-        assertEquals(1, listener.receivedEvents);
+        module.setEnabled(true);
+        assertTrue(module.isEnabled());
+        assertTrue(scope.isActive());
+        assertEquals(1, module.enableCount);
+        assertEquals(1, registered.size());
+        assertSame(module, registered.get(0));
 
-        listener.setEnabled(false);
-        source.setEnabled(false);
-        assertEquals(1, listener.receivedEvents);
+        module.setEnabled(false);
+        assertFalse(module.isEnabled());
+        assertFalse(scope.isActive());
+        assertEquals(1, module.disableCount);
+        assertEquals(1, unregistered.size());
 
-        listener.setEnabled(true);
-        source.setEnabled(true);
-        assertEquals(2, listener.receivedEvents);
-        listener.setEnabled(false);
+        module.setEnabled(true);
+        assertTrue(module.isEnabled());
+        assertTrue(scope.isActive());
+        assertEquals(2, module.enableCount);
+        assertEquals(2, registered.size());
+
+        module.setEnabled(false);
+        assertFalse(module.isEnabled());
+        assertFalse(scope.isActive());
+        assertEquals(2, module.disableCount);
+        assertEquals(2, unregistered.size());
     }
 
-    private static final class ToggleListener extends ClientModule {
-        private int receivedEvents;
-        private ToggleListener() {
-            super("Lifecycle listener", "Receives module toggle events",
+    private static final class LifecycleToggleModule extends ClientModule {
+        private int enableCount;
+        private int disableCount;
+        private LifecycleToggleModule() {
+            super("Lifecycle listener", "Lifecycle integration probe",
                     ModuleCategory.MISC, ModuleSource.CUSTOM);
         }
-        @Override public void onEnable() { registerEventListener(this); }
-        @Override public void onDisable() { unregisterEventListener(this); }
-        @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
-        public void onToggle(ModuleToggleEvent event) {
-            if (event.module != this) receivedEvents++;
+        @Override public void onEnable() {
+            enableCount++;
+            registerEventListener(this);
+        }
+        @Override public void onDisable() {
+            disableCount++;
+            unregisterEventListener(this);
         }
     }
 
