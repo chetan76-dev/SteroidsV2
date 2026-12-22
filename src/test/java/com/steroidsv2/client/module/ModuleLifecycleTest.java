@@ -136,6 +136,43 @@ public final class ModuleLifecycleTest {
     }
 
     @Test
+    public void setEnabledDeliversToggleEventsAcrossDisableAndReenable() {
+        ModuleManager manager = new ModuleManager();
+        ToggleListener listener = new ToggleListener();
+        ClientModule source = new ClientModule("Lifecycle source", "Toggle producer",
+                ModuleCategory.MISC, ModuleSource.CUSTOM) { };
+        manager.register(listener);
+        manager.register(source);
+
+        listener.setEnabled(true);
+        source.setEnabled(true);
+        assertEquals(1, listener.receivedEvents);
+
+        listener.setEnabled(false);
+        source.setEnabled(false);
+        assertEquals(1, listener.receivedEvents);
+
+        listener.setEnabled(true);
+        source.setEnabled(true);
+        assertEquals(2, listener.receivedEvents);
+        listener.setEnabled(false);
+    }
+
+    private static final class ToggleListener extends ClientModule {
+        private int receivedEvents;
+        private ToggleListener() {
+            super("Lifecycle listener", "Receives module toggle events",
+                    ModuleCategory.MISC, ModuleSource.CUSTOM);
+        }
+        @Override public void onEnable() { registerEventListener(this); }
+        @Override public void onDisable() { unregisterEventListener(this); }
+        @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+        public void onToggle(ModuleToggleEvent event) {
+            if (event.module != this) receivedEvents++;
+        }
+    }
+
+    @Test
     public void disableHookReleasesModuleOwnedTemporaryState() {
         CleanupModule module = new CleanupModule();
         module.onEnable();
