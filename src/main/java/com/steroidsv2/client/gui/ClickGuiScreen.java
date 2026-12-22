@@ -42,6 +42,7 @@ public final class ClickGuiScreen extends GuiScreen {
     private boolean profileNameFocused;
     private String profileNameText = "";
     private String selectedProfile = "default";
+    private List<String> profileNames = new ArrayList<String>();
     private int profileScroll;
     private int categoryScroll;
     private int moduleScroll;
@@ -62,7 +63,7 @@ public final class ClickGuiScreen extends GuiScreen {
     private ClickGuiLayout layout() {
         List<ClientModule> modules = getFilteredModules();
         int settingCount = selectedModule == null ? 0 : selectedModule.getSettings().size();
-        int profileCount = ClientCore.get().getConfigManager().getProfiles().size();
+        int profileCount = profileNames.size();
         ClickGuiLayout result = ClickGuiLayout.compute(width, height, ModuleCategory.values().length,
                 modules.size(), settingCount, categoryScroll, moduleScroll, settingsScroll,
                 settingsOpen, narrowPage, profilesOpen, profileScroll, profileCount);
@@ -97,6 +98,7 @@ public final class ClickGuiScreen extends GuiScreen {
         moduleScroll = Math.max(0, moduleScroll);
         settingsScroll = Math.max(0, settingsScroll);
         profileScroll = Math.max(0, profileScroll);
+        refreshProfiles();
         selectedProfile = ClientCore.get().getConfigManager().getActiveProfile();
         profileNameText = selectedProfile;
     }
@@ -336,7 +338,7 @@ public final class ClickGuiScreen extends GuiScreen {
         fontRendererObj.drawString(name, layout.profileName.x + 7, layout.profileName.y + 8,
                 profileNameText.isEmpty() ? MUTED : TEXT);
 
-        final List<String> profiles = ClientCore.get().getConfigManager().getProfiles();
+        final List<String> profiles = profileNames;
         drawScissored(layout.profileViewport, new Runnable() {
             @Override public void run() {
                 for (int i = 0; i < layout.profileRows.size(); i++) {
@@ -423,6 +425,7 @@ public final class ClickGuiScreen extends GuiScreen {
         if (mouseButton == 0 && layout.profileButton.contains(mouseX, mouseY)) {
             profilesOpen = true;
             profileNameFocused = false;
+            refreshProfiles();
             selectedProfile = ClientCore.get().getConfigManager().getActiveProfile();
             profileNameText = "";
             return;
@@ -544,6 +547,10 @@ public final class ClickGuiScreen extends GuiScreen {
         }
     }
 
+    private void refreshProfiles() {
+        profileNames = ClientCore.get().getConfigManager().getProfiles();
+    }
+
     private void handleProfileClick(ClickGuiLayout layout, int mouseX, int mouseY, int mouseButton) {
         if (mouseButton != 0) return;
         if (layout.profileClose.contains(mouseX, mouseY)) {
@@ -587,6 +594,7 @@ public final class ClickGuiScreen extends GuiScreen {
                 profileNameText = selectedProfile;
             }
         }
+        refreshProfiles();
     }
 
     @Override
