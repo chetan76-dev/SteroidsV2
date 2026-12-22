@@ -6,6 +6,8 @@ import com.steroidsv2.client.setting.BooleanSetting;
 import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.NumberSetting;
 import com.steroidsv2.client.setting.Setting;
+import java.io.File;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -18,9 +20,10 @@ public class DisplayModuleConfigTest {
 
     @Test
     public void displaySettingsRoundTripForEveryPriorityModule() throws Exception {
+        File root = temporaryFolder.newFolder();
         ModuleManager sourceManager = createManager();
         ConfigManager sourceConfig = new ConfigManager(sourceManager);
-        sourceConfig.setDirectory(temporaryFolder.newFolder());
+        sourceConfig.setDirectory(root);
         for (ClientModule module : sourceManager.getModules()) {
             for (Setting<?> setting : module.getSettings()) setNonDefaultValue(setting);
             module.setKeyCode(31 + sourceManager.getModules().indexOf(module));
@@ -30,7 +33,7 @@ public class DisplayModuleConfigTest {
 
         ModuleManager restoredManager = createManager();
         ConfigManager restoredConfig = new ConfigManager(restoredManager);
-        restoredConfig.setDirectory(temporaryFolder.getRoot());
+        restoredConfig.setDirectory(root);
         restoredConfig.load();
         assertEquals(42, restoredConfig.getGuiKeyCode());
 
