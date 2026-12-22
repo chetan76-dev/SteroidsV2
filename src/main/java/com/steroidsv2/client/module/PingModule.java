@@ -42,10 +42,12 @@ public final class PingModule extends ClientModule {
                 + (warning && showWarningMarker.getValue() ? " !" : "");
         int color = warning ? 0xFFFF5555
                 : ping >= warningThreshold.getValue() * 0.6D ? 0xFFFFCC55 : 0xFF55FF55;
-        int x = Math.min(xOffset.getValue().intValue(),
-                Math.max(0, event.resolution.getScaledWidth() - mc.fontRendererObj.getStringWidth(text)));
-        int y = Math.min(yOffset.getValue().intValue(),
-                Math.max(0, event.resolution.getScaledHeight() - mc.fontRendererObj.FONT_HEIGHT));
-        mc.fontRendererObj.drawStringWithShadow(text, x, y, color);
+        int screenWidth = event.resolution.getScaledWidth();
+        int screenHeight = event.resolution.getScaledHeight();
+        text = mc.fontRendererObj.trimStringToWidth(text, PingLayout.maximumTextWidth(screenWidth));
+        PingLayout.Position position = PingLayout.position(screenWidth, screenHeight,
+                xOffset.getValue().intValue(), yOffset.getValue().intValue(),
+                mc.fontRendererObj.getStringWidth(text), mc.fontRendererObj.FONT_HEIGHT);
+        mc.fontRendererObj.drawStringWithShadow(text, position.x, position.y, color);
     }
 }
