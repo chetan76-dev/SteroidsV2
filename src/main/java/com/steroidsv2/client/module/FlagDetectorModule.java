@@ -20,7 +20,7 @@ public final class FlagDetectorModule extends ClientModule {
     private final NumberSetting xOffset = addSetting(
             new NumberSetting("X position", 4.0, 0.0, 500.0, 1.0));
     private final NumberSetting yOffset = addSetting(
-            new NumberSetting("Y position", 32.0, 0.0, 500.0, 1.0));
+            new NumberSetting("Y position", 72.0, 0.0, 500.0, 1.0));
     private volatile int correctionCount;
     private volatile long lastCorrectionAt;
     private volatile String lastCorrection = "No corrections detected";
