@@ -14,6 +14,7 @@ import org.junit.Test;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import org.junit.rules.TemporaryFolder;
 
 import static org.junit.Assert.assertEquals;
@@ -170,6 +171,27 @@ public class ConfigManagerTest {
         module.value.setValue(3.0D);
         config.load();
         assertEquals(Double.valueOf(3.0D), module.value.getValue());
+    }
+
+    @Test
+    public void loadingDefaultProfileDoesNotOverwriteMalformedConfig() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+        File file = new File(new File(root, "steroidsv2"), "config.json");
+        String malformed = "{ this is not valid json";
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write(malformed);
+        }
+
+        module.value.setValue(3.0D);
+        config.loadProfile("default");
+
+        assertEquals(Double.valueOf(3.0D), module.value.getValue());
+        assertEquals(malformed, new String(Files.readAllBytes(file.toPath()), "UTF-8"));
     }
 
     @Test
