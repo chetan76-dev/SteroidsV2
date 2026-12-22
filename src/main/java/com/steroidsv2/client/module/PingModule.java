@@ -20,7 +20,7 @@ public final class PingModule extends ClientModule {
     private final NumberSetting xOffset = addSetting(
             new NumberSetting("X position", 4.0, 0.0, 500.0, 1.0));
     private final NumberSetting yOffset = addSetting(
-            new NumberSetting("Y position", 16.0, 0.0, 500.0, 1.0));
+            new NumberSetting("Y position", 52.0, 0.0, 500.0, 1.0));
 
     public PingModule(ModuleSource source) {
         super("Ping", "Displays your current server latency.",
