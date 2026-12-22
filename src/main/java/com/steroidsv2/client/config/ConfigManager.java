@@ -101,9 +101,10 @@ public final class ConfigManager {
         if (configFile == null) return;
         File profile = getProfileFile(name, false);
         if (DEFAULT_PROFILE.equals(name)) {
+            if (!loadFrom(configFile)) return;
+            String previous = activeProfile;
             activeProfile = DEFAULT_PROFILE;
-            updateActiveProfile(DEFAULT_PROFILE);
-            loadFrom(configFile);
+            if (!updateActiveProfile(DEFAULT_PROFILE)) activeProfile = previous;
             return;
         }
         if (profile == null || !profile.isFile() || !loadFrom(profile)) return;
@@ -238,6 +239,7 @@ public final class ConfigManager {
                 root = gson.fromJson(reader, JsonObject.class);
             } catch (Exception ignored) { }
         }
+        if (configFile.isFile() && (root == null || root.isJsonNull())) return false;
         if (root == null) root = serializeCurrent();
         root.addProperty("activeProfile", profile);
         return writeAtomically(configFile, root);
