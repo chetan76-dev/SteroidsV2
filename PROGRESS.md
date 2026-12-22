@@ -217,4 +217,4 @@ These results are recorded as user-confirmed observations. The user did not repo
 
 - Coordinates now trims each line to the viewport and omits lines that cannot fit vertically. Crosshair arms are clipped at the scaled viewport boundary. ArrayList trims labels and draws only complete rows that fit. Existing modules, settings, IDs, defaults, configuration keys, normal-size layout, and sort order are preserved.
 - Added small-viewport regression tests for Coordinates, Crosshair, and ArrayList. Keystrokes, Ping, and Notifications were audited and left unchanged because their current layout helpers already constrain size or position.
-- GitHub Actions verification is pending. No runtime result for these Batch 2 changes is claimed.
+- GitHub Actions run #698 passed `gradle build --no-daemon`, including the complete JUnit test task, for commit `386d2771f54eaaf43c89a44168e6ee17823f09b9`. No runtime result for these Batch 2 changes is claimed.

@@ -90,4 +90,4 @@ Flag Detector now measures correction age with a monotonic clock. Existing setti
 
 ## Phase 10 Batch 2: Safe HUD consistency
 
-Source review found and fixed small-viewport clipping in Coordinates, Crosshair, and ArrayList. Focused tests cover 40×30 and narrow text/row limits. Keystrokes, Ping, and Notifications were left unchanged after reviewing their existing bounds and lifecycle tests. The Batch 2 code has not been separately verified in Minecraft; post-change runtime checks at low and normal GUI scales remain pending.
+Source review found and fixed small-viewport clipping in Coordinates, Crosshair, and ArrayList. Focused tests cover 40×30 and narrow text/row limits. Keystrokes, Ping, and Notifications were left unchanged after reviewing their existing bounds and lifecycle tests. GitHub Actions [run #698](https://github.com/chetan76-dev/SteroidsV2/actions/runs/50998131210) passed the full Gradle build/test workflow. The Batch 2 code has not been separately verified in Minecraft; post-change runtime checks at low and normal GUI scales remain pending.
