@@ -44,14 +44,14 @@ public final class ClickGuiLayout {
     public final Rect panel, header, pageTabs, categoryViewport, moduleHeader, moduleViewport;
     public final Rect search, settingsToggle, settingsPanel, closeSettings;
     public final Rect guiKey, moduleKey, settingsViewport;
-    public final List<Rect> categoryRows, moduleRows;
+    public final List<Rect> pageTabRows, categoryRows, moduleRows;
     public final List<SettingRow> settingRows;
 
     private ClickGuiLayout(Mode mode, NarrowPage narrowPage, Rect panel, Rect header, Rect pageTabs,
                            Rect categoryViewport, Rect moduleHeader, Rect moduleViewport,
                            Rect search, Rect settingsToggle, Rect settingsPanel, Rect closeSettings,
                            Rect guiKey, Rect moduleKey, Rect settingsViewport,
-                           List<Rect> categoryRows, List<Rect> moduleRows, List<SettingRow> settingRows) {
+                           List<Rect> pageTabRows, List<Rect> categoryRows, List<Rect> moduleRows, List<SettingRow> settingRows) {
         this.mode = mode;
         this.narrowPage = narrowPage;
         this.panel = panel;
@@ -67,7 +67,7 @@ public final class ClickGuiLayout {
         this.guiKey = guiKey;
         this.moduleKey = moduleKey;
         this.settingsViewport = settingsViewport;
-        this.categoryRows = Collections.unmodifiableList(categoryRows);
+        this.pageTabRows = Collections.unmodifiableList(pageTabRows);\n        this.categoryRows = Collections.unmodifiableList(categoryRows);
         this.moduleRows = Collections.unmodifiableList(moduleRows);
         this.settingRows = Collections.unmodifiableList(settingRows);
     }
@@ -88,7 +88,7 @@ public final class ClickGuiLayout {
         Mode mode = panelWidth >= 780 ? Mode.WIDE : panelWidth >= 560 ? Mode.MEDIUM : Mode.NARROW;
         NarrowPage page = requestedPage == null ? NarrowPage.MODULES : requestedPage;
 
-        Rect pageTabs = empty(px, py + 45);
+        Rect pageTabs = empty(px, py + 45);\n        List<Rect> pageTabRows = new ArrayList<Rect>();
         Rect categories = empty(px, py);
         Rect moduleHeader = empty(px, py);
         Rect modules = empty(px, py);
@@ -102,7 +102,7 @@ public final class ClickGuiLayout {
         int bodyHeight = Math.max(0, bodyBottom - bodyTop);
 
         if (mode == Mode.NARROW) {
-            pageTabs = new Rect(px + 10, py + 46, Math.max(0, panelWidth - 20), 24);
+            pageTabs = new Rect(px + 10, py + 46, Math.max(0, panelWidth - 20), 24);\n            int tabWidth = pageTabs.width / 3;\n            for (int i = 0; i < 3; i++) {\n                int x = pageTabs.x + i * tabWidth;\n                int width = i == 2 ? pageTabs.right() - x : tabWidth;\n                pageTabRows.add(new Rect(x, pageTabs.y, width, pageTabs.height));\n            }
             int x = px + 10;
             int width = Math.max(0, panelWidth - 20);
             if (page == NarrowPage.CATEGORIES) {
@@ -178,7 +178,7 @@ public final class ClickGuiLayout {
         List<SettingRow> settingRows = buildSettingRows(settingsViewport, settingCount, settingScroll, 32);
         return new ClickGuiLayout(mode, page, panel, header, pageTabs, categoryViewport,
                 moduleHeader, moduleViewport, search, settingsToggle, settings, closeSettings,
-                guiKey, moduleKey, settingsViewport, categoryRows, moduleRows, settingRows);
+                guiKey, moduleKey, settingsViewport, pageTabRows, categoryRows, moduleRows, settingRows);
     }
 
     private static Rect searchRect(Rect header, int preferredWidth) {
