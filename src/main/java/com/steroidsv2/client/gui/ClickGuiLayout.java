@@ -44,14 +44,19 @@ public final class ClickGuiLayout {
     public final Rect panel, header, pageTabs, categoryViewport, moduleHeader, moduleViewport;
     public final Rect search, settingsToggle, settingsPanel, closeSettings;
     public final Rect guiKey, moduleKey, settingsViewport;
-    public final List<Rect> pageTabRows, categoryRows, moduleRows;
+    public final Rect profileButton, profilePanel, profileName, profileViewport, profileClose;
+    public final Rect profileLoad, profileSave, profileCreate, profileRename, profileDelete;
+    public final List<Rect> pageTabRows, categoryRows, moduleRows, profileRows;
     public final List<SettingRow> settingRows;
 
     private ClickGuiLayout(Mode mode, NarrowPage narrowPage, Rect panel, Rect header, Rect pageTabs,
                            Rect categoryViewport, Rect moduleHeader, Rect moduleViewport,
                            Rect search, Rect settingsToggle, Rect settingsPanel, Rect closeSettings,
                            Rect guiKey, Rect moduleKey, Rect settingsViewport,
-                           List<Rect> pageTabRows, List<Rect> categoryRows, List<Rect> moduleRows, List<SettingRow> settingRows) {
+                           Rect profileButton, Rect profilePanel, Rect profileName, Rect profileViewport,
+                           Rect profileClose, Rect profileLoad, Rect profileSave, Rect profileCreate,
+                           Rect profileRename, Rect profileDelete,
+                           List<Rect> pageTabRows, List<Rect> categoryRows, List<Rect> moduleRows, List<Rect> profileRows, List<SettingRow> settingRows) {
         this.mode = mode;
         this.narrowPage = narrowPage;
         this.panel = panel;
@@ -67,9 +72,20 @@ public final class ClickGuiLayout {
         this.guiKey = guiKey;
         this.moduleKey = moduleKey;
         this.settingsViewport = settingsViewport;
+        this.profileButton = profileButton;
+        this.profilePanel = profilePanel;
+        this.profileName = profileName;
+        this.profileViewport = profileViewport;
+        this.profileClose = profileClose;
+        this.profileLoad = profileLoad;
+        this.profileSave = profileSave;
+        this.profileCreate = profileCreate;
+        this.profileRename = profileRename;
+        this.profileDelete = profileDelete;
         this.pageTabRows = Collections.unmodifiableList(pageTabRows);
         this.categoryRows = Collections.unmodifiableList(categoryRows);
         this.moduleRows = Collections.unmodifiableList(moduleRows);
+        this.profileRows = Collections.unmodifiableList(profileRows);
         this.settingRows = Collections.unmodifiableList(settingRows);
     }
 
@@ -77,6 +93,16 @@ public final class ClickGuiLayout {
                                          int categoryCount, int moduleCount, int settingCount,
                                          int categoryScroll, int moduleScroll, int settingScroll,
                                          boolean settingsOpen, NarrowPage requestedPage) {
+        return compute(screenWidth, screenHeight, categoryCount, moduleCount, settingCount,
+                categoryScroll, moduleScroll, settingScroll, settingsOpen, requestedPage,
+                false, 0, 0);
+    }
+
+    public static ClickGuiLayout compute(int screenWidth, int screenHeight,
+                                         int categoryCount, int moduleCount, int settingCount,
+                                         int categoryScroll, int moduleScroll, int settingScroll,
+                                         boolean settingsOpen, NarrowPage requestedPage,
+                                         boolean profilesOpen, int profileScroll, int profileCount) {
         int safeWidth = Math.max(1, screenWidth);
         int safeHeight = Math.max(1, screenHeight);
         int margin = Math.min(12, Math.max(2, Math.min(safeWidth, safeHeight) / 30));
@@ -86,6 +112,9 @@ public final class ClickGuiLayout {
         int py = Math.max(0, (safeHeight - panelHeight) / 2);
         Rect panel = new Rect(px, py, panelWidth, panelHeight);
         Rect header = new Rect(px, py, panelWidth, Math.min(42, panelHeight));
+        int profileButtonX = Math.max(px + 2, panel.right() - 212);
+        Rect profileButton = new Rect(profileButtonX, py + 9,
+                Math.max(0, Math.min(52, panel.right() - 12 - profileButtonX)), 24);
         Mode mode = panelWidth >= 780 ? Mode.WIDE : panelWidth >= 560 ? Mode.MEDIUM : Mode.NARROW;
         NarrowPage page = requestedPage == null ? NarrowPage.MODULES : requestedPage;
 
@@ -98,6 +127,15 @@ public final class ClickGuiLayout {
         Rect settingsToggle = empty(px, py);
         Rect settings = empty(px, py);
         Rect closeSettings = empty(px, py);
+        Rect profilePanel = empty(px, py);
+        Rect profileName = empty(px, py);
+        Rect profileViewport = empty(px, py);
+        Rect profileClose = empty(px, py);
+        Rect profileLoad = empty(px, py);
+        Rect profileSave = empty(px, py);
+        Rect profileCreate = empty(px, py);
+        Rect profileRename = empty(px, py);
+        Rect profileDelete = empty(px, py);
 
         int bodyTop = Math.min(panel.bottom(), py + (mode == Mode.NARROW ? 78 : 52));
         int bodyBottom = Math.max(bodyTop, panel.bottom() - 12);
@@ -183,10 +221,33 @@ public final class ClickGuiLayout {
                         Math.max(0, settings.bottom() - (settings.y + 118)));
             }
         }
+        List<Rect> profileRows = new ArrayList<Rect>();
+        if (profilesOpen) {
+            int modalWidth = Math.min(460, Math.max(0, panel.width - 20));
+            int modalHeight = Math.min(360, Math.max(0, panel.height - 20));
+            int modalX = panel.x + (panel.width - modalWidth) / 2;
+            int modalY = panel.y + (panel.height - modalHeight) / 2;
+            profilePanel = new Rect(modalX, modalY, modalWidth, modalHeight);
+            profileClose = new Rect(profilePanel.right() - 30, profilePanel.y + 8, 22, 22);
+            profileName = new Rect(modalX + 14, modalY + 42, Math.max(0, modalWidth - 28), 25);
+            profileViewport = new Rect(modalX + 14, modalY + 76, Math.max(0, modalWidth - 28),
+                    Math.max(0, modalHeight - 146));
+            profileRows = buildRows(profileViewport, profileCount, profileScroll, 27);
+            int gap = 5;
+            int buttonWidth = Math.max(0, (modalWidth - 28 - gap * 2) / 3);
+            int firstY = profilePanel.bottom() - 62;
+            profileLoad = new Rect(modalX + 14, firstY, buttonWidth, 24);
+            profileSave = new Rect(profileLoad.right() + gap, firstY, buttonWidth, 24);
+            profileCreate = new Rect(profileSave.right() + gap, firstY, buttonWidth, 24);
+            profileRename = new Rect(modalX + 14, firstY + 29, buttonWidth, 24);
+            profileDelete = new Rect(profileRename.right() + gap, firstY + 29, buttonWidth, 24);
+        }
         List<SettingRow> settingRows = buildSettingRows(settingsViewport, settingCount, settingScroll, 32);
         return new ClickGuiLayout(mode, page, panel, header, pageTabs, categoryViewport,
                 moduleHeader, moduleViewport, search, settingsToggle, settings, closeSettings,
-                guiKey, moduleKey, settingsViewport, pageTabRows, categoryRows, moduleRows, settingRows);
+                guiKey, moduleKey, settingsViewport, profileButton, profilePanel, profileName,
+                profileViewport, profileClose, profileLoad, profileSave, profileCreate, profileRename,
+                profileDelete, pageTabRows, categoryRows, moduleRows, profileRows, settingRows);
     }
 
     private static Rect searchRect(Rect header, int preferredWidth) {
