@@ -81,6 +81,10 @@ public final class KeybindManager {
         Minecraft.getMinecraft().gameSettings.saveOptions();
     }
 
+    public static int mouseButtonKeyCode(int mouseButton) {
+        return -100 + mouseButton;
+    }
+
     static void applyKeyCode(KeyBinding binding, int keyCode) {
         if (binding != null) {
             binding.setKeyCode(keyCode);
