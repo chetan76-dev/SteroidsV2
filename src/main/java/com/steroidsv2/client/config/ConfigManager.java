@@ -69,6 +69,11 @@ public final class ConfigManager {
 
     /** Save the current in-memory configuration as a named profile and make it active. */
     public boolean saveProfile(String name) {
+        if (DEFAULT_PROFILE.equals(name)) {
+            if (configFile == null) return false;
+            activeProfile = DEFAULT_PROFILE;
+            return writeAtomically(configFile, serializeCurrent());
+        }
         File profile = getProfileFile(name, true);
         if (profile == null) return false;
         String previous = activeProfile;
