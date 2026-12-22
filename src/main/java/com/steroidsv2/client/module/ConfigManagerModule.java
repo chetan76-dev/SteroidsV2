@@ -20,7 +20,7 @@ public final class ConfigManagerModule extends ClientModule {
     @Override
     public void onAction() {
         if ("Load".equals(action.getValue())) {
-            ClientCore.get().getConfigManager().load();
+            ClientCore.get().loadConfig();
         } else {
             ClientCore.get().saveConfig();
         }
