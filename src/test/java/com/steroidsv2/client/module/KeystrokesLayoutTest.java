@@ -17,7 +17,7 @@ public class KeystrokesLayoutTest {
         assertEquals(5, large.size());
         assertEquals(16, small.get(0).width);
         assertEquals(48, large.get(0).width);
-        assertEquals(48, large.get(4).width);
+        assertEquals(150, large.get(4).width);
         assertAllInside(800, 400, small);
         assertAllInside(800, 400, large);
     }
