@@ -81,3 +81,8 @@ The 158-module inventory and source-specific settings are listed in [PHASE1_MIGR
 The user reports these checks passed in Minecraft 1.8.9 Forge 11.15.1.2318: Minecraft launch, Click GUI opening/functionality, category navigation/search, configuration saving, profile creation/switching, and settings/keybind persistence after restart.
 
 These are recorded as user-reported runtime observations. The user did not report checking responsive layouts at different scales, GUI closing, profile rename/delete, malformed configuration behavior, mouse-button key capture, all module behaviors, module cleanup, or crash logs. Those checklist items remain unverified.
+
+
+## Phase 10 Batch 1: Flag Detector timer
+
+Flag Detector now measures correction age with a monotonic clock. Existing setting names/defaults, config keys, coordinates, text and expiration boundary are preserved. Deterministic tests simulate wall-clock jumps while monotonic elapsed time advances. GitHub Actions [run #695](https://github.com/chetan76-dev/SteroidsV2/actions/runs/50994693828) passed the Gradle build/test workflow and uploaded a JAR. This verifies the build and tests only; the updated Flag Detector was not separately exercised in Minecraft.
