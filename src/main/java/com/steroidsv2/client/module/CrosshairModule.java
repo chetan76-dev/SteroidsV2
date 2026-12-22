@@ -33,14 +33,12 @@ public final class CrosshairModule extends ClientModule {
         Minecraft mc = Minecraft.getMinecraft();
         int cx = event.resolution.getScaledWidth() / 2;
         int cy = event.resolution.getScaledHeight() / 2;
-        int s = size.getValue().intValue();
-        int g = gap.getValue().intValue();
-        int t = thickness.getValue().intValue();
         int rgb = "White".equals(color.getValue()) ? 0xFFFFFFFF
                 : "Green".equals(color.getValue()) ? 0xFF55FF55 : 0xFFFF5555;
-        Gui.drawRect(cx - g - s, cy - t / 2, cx - g, cy - t / 2 + t, rgb);
-        Gui.drawRect(cx + g, cy - t / 2, cx + g + s, cy - t / 2 + t, rgb);
-        Gui.drawRect(cx - t / 2, cy - g - s, cx - t / 2 + t, cy - g, rgb);
-        Gui.drawRect(cx - t / 2, cy + g, cx - t / 2 + t, cy + g + s, rgb);
+        for (CrosshairGeometry.Rect arm : CrosshairGeometry.arms(cx, cy,
+                size.getValue().intValue(), gap.getValue().intValue(),
+                thickness.getValue().intValue())) {
+            Gui.drawRect(arm.left, arm.top, arm.right, arm.bottom, rgb);
+        }
     }
 }
