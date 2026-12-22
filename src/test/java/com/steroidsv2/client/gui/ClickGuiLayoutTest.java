@@ -77,6 +77,25 @@ public class ClickGuiLayoutTest {
         }
     }
 
+
+    @Test
+    public void profileDialogControlsShareClippedPanelGeometry() {
+        ClickGuiLayout layout = ClickGuiLayout.compute(1280, 720, 8, 40, 12,
+                0, 0, 0, false, ClickGuiLayout.NarrowPage.MODULES, true, 2, 9);
+
+        assertInside(layout.panel, layout.profileButton);
+        assertInside(layout.panel, layout.profilePanel);
+        assertInside(layout.profilePanel, layout.profileName);
+        assertInside(layout.profilePanel, layout.profileViewport);
+        assertInside(layout.profilePanel, layout.profileClose);
+        assertInside(layout.profilePanel, layout.profileLoad);
+        assertInside(layout.profilePanel, layout.profileSave);
+        assertInside(layout.profilePanel, layout.profileCreate);
+        assertInside(layout.profilePanel, layout.profileRename);
+        assertInside(layout.profilePanel, layout.profileDelete);
+        assertRowsInside(layout.profileViewport, layout.profileRows);
+    }
+
     private static ClickGuiLayout layout(int width, int height, boolean settingsOpen,
                                          ClickGuiLayout.NarrowPage page) {
         return ClickGuiLayout.compute(width, height, 8, 60, 40, 0, 0, 0, settingsOpen, page);
