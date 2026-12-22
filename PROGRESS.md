@@ -136,3 +136,31 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - GitHub Actions runs #629 and #630 passed the Gradle `test` and `build` tasks after replacing the unsupported real-listener probe with injected registrar coverage. The tests confirm actual module enable/disable/re-enable orchestration and cleanup, but do not claim annotated Forge subscriber delivery.
 - The remote development branch was at `619ab5688ba46fdc5c08934d265776b73d4e596f` at audit start. The local working tree could not be inspected because host process startup fails with CreateProcessSecurityEnvironment (HRESULT 0x80070005); no local state is inferred. Source changes were validated on a temporary branch before being fast-forwarded to the development branch.
 - No Minecraft client was launched. In-game Click GUI rendering, configuration behavior during a live session, and delivery of Forge render/input/packet events remain unverified.
+
+
+## Phase 6: Configuration manager and module-quality audit
+
+### Configuration audit
+
+- Forge passes `FMLPreInitializationEvent.getModConfigurationDirectory()` to the client. SteroidsV2 stores the main profile at `<Forge config directory>/steroidsv2/config.json` (normally `.minecraft/config/steroidsv2/config.json`).
+- `ClientCore.initialize()` loads configuration before registering module bindings. The JSON records the historical source-qualified module ID (`name@SOURCE`), `enabled`, module `keyCode`, settings keyed by their existing setting names, and `guiKeyCode`. GUI/module key changes and module toggles save; module keybind polling saves after actions/toggles. The existing GUI setting editors save their changes. A restart reloads the main JSON.
+- The old manager supported named save/load snapshots only; it did not list, rename, delete or remember an active profile, and autosaves always targeted `config.json`. Named profiles now live in `profiles/<name>.json`; the main legacy file remains the default profile and contains an additive `activeProfile` marker. Named profile autosaves update their own file and marker; restart loads the selected profile. Existing module IDs, setting keys and field meanings remain unchanged.
+- Added profile listing, create, save, load, rename and delete APIs, profile-name validation, default-profile handling and an in-GUI modal with a clipped list and shared computed control geometry. The prior `Profiles` action module now routes its default Save operation to the default config path.
+- Corrupt JSON leaves runtime values untouched. Invalid individual settings/keys are skipped without preventing valid sibling module values from loading. Saves continue to use a temporary sibling file and atomic replacement.
+- Theme accent mode is stored as a normal setting. The accent is applied at startup when Theme is enabled; disabling Theme intentionally restores red. This phase does not change that module-state behavior.
+
+### Module quality status
+
+- Rechecked the active catalogue and prior per-category source audit. The active registrations resolve to concrete module classes; there are no known anonymous no-op registrations. Known incomplete/reference-dependent modules remain omitted from the active GUI, as listed above.
+- **Complete and functional:** no registered gameplay module is labelled in-game complete, because no Minecraft 1.8.9 Forge launch has been performed. The configuration/profile lifecycle is source implemented and covered by persistence tests, but the new GUI modal itself also remains in-game unverified.
+- **Partially implemented / parity unverified:** vendor-labelled S/A ports remain source implementations, but exact vendor parity cannot be confirmed without the original source archives. Existing source audits document the settings/event paths; not all settings have independent behavior-level tests.
+- **Placeholder or nonfunctional:** none known among active registrations. Incomplete modules are omitted rather than exposed as fake toggles.
+- **Broken:** this pass found that the legacy Profiles action module attempted to save the reserved `default` profile through the named-profile API. It now calls the regular config save. No other source-supported setting-to-behavior defect was confirmed in the limited module recheck.
+- **Still in-game-unverified:** every registered module’s actual behavior, conditional settings visibility, Forge event delivery, profile modal interaction, and restart persistence in a launched client. Config unit tests do not establish those runtime properties.
+- Safe client-side audit candidates for a following pass are cosmetic overlays (Coordinates, Ping, ArrayList, Keystrokes, Crosshair) and utility presentation (Theme, Notifications). No gameplay module was modified here.
+
+### Verification
+
+- Added tests for create/rename/delete, active profile restoration after constructing a fresh manager, default profile restoration, GUI key persistence, malformed JSON preservation, invalid individual setting isolation and profile layout bounds.
+- GitHub Actions run #650 succeeded for the Gradle `build` task, including the JUnit suite, and uploaded the JAR artifact. The branch commit verified by #650 was `58b734692bdea6a2fec569267984c6cb49413d75`.
+- In-game profile creation, profile autosave across an actual Minecraft restart, and all module behavior remain unverified.
