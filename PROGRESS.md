@@ -224,4 +224,4 @@ These results are recorded as user-confirmed observations. The user did not repo
 
 - Preserved negative Minecraft mouse binding codes in module and GUI key setters and during configuration loading. Added default-profile and named-profile round-trip coverage for mouse key codes, plus keyboard compatibility coverage.
 - Added a no-op-by-default module setting-change hook. The Click GUI notifies it after Boolean, Mode, Number, and String edits; config loads notify only when a serialized setting value actually changes. Theme applies its Accent immediately when enabled, including from the main menu where module ticks do not run.
-- GitHub Actions verification is pending.
+- GitHub Actions [run #701](https://github.com/chetan76-dev/SteroidsV2/actions/runs/51002049794) passed `gradle build --no-daemon`, including the full JUnit task, for commit `9783489f4db356d15a0db86c57f2311c363bb77e`; the `SteroidsV2-JAR` artifact uploaded successfully. The code changes have not been separately verified in Minecraft.
