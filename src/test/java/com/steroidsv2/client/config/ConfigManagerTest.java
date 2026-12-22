@@ -10,6 +10,10 @@ import com.steroidsv2.client.setting.ModeSetting;
 import com.steroidsv2.client.setting.StringSetting;
 import org.junit.Rule;
 import org.junit.Test;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import org.junit.rules.TemporaryFolder;
 
 import static org.junit.Assert.assertEquals;
@@ -113,6 +117,103 @@ public class ConfigManagerTest {
 
         assertEquals(Double.valueOf(3.0D), slinky.value.getValue());
         assertEquals(Double.valueOf(8.0D), augustus.value.getValue());
+    }
+
+
+    @Test
+    public void activeProfilePersistsAcrossManagerRestartAndSupportsRenameDelete() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+        module.value.setValue(4.0D);
+        config.save();
+
+        assertTrue(config.createProfile("creative"));
+        module.value.setValue(9.0D);
+        config.save();
+        assertTrue(config.renameProfile("creative", "main"));
+        assertTrue(config.getProfiles().contains("main"));
+
+        ModuleManager restartedModules = new ModuleManager();
+        TestModule restartedModule = new TestModule();
+        restartedModules.register(restartedModule);
+        ConfigManager restarted = new ConfigManager(restartedModules);
+        restarted.setDirectory(root);
+        restarted.load();
+        assertEquals("main", restarted.getActiveProfile());
+        assertEquals(Double.valueOf(9.0D), restartedModule.value.getValue());
+
+        restarted.loadProfile("default");
+        assertEquals(Double.valueOf(4.0D), restartedModule.value.getValue());
+        assertTrue(restarted.deleteProfile("main"));
+        assertFalse(restarted.getProfiles().contains("main"));
+    }
+
+    @Test
+    public void malformedFileDoesNotReplaceExistingRuntimeValues() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+        module.value.setValue(6.0D);
+        config.save();
+
+        File file = new File(new File(root, "steroidsv2"), "config.json");
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write("{ this is not valid json");
+        }
+        module.value.setValue(3.0D);
+        config.load();
+        assertEquals(Double.valueOf(3.0D), module.value.getValue());
+    }
+
+    @Test
+    public void invalidIndividualSettingDoesNotBlockOtherConfigValues() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+        File file = new File(new File(root, "steroidsv2"), "config.json");
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write("{\"guiKeyCode\":29,\"modules\":{\"" + module.getModuleId()
+                    + "\":{\"enabled\":true,\"keyCode\":31,\"settings\":{\"Value\":\"broken\"}}}}");
+        }
+        config.load();
+        assertEquals(29, config.getGuiKeyCode());
+        assertEquals(31, module.getKeyCode());
+        assertTrue(module.isEnabled());
+    }
+
+    @Test
+    public void guiKeyAndNamedProfileSettingsRoundTrip() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+        config.setGuiKeyCode(29);
+        module.value.setValue(5.0D);
+        assertTrue(config.createProfile("work"));
+        module.value.setValue(8.0D);
+        assertTrue(config.save());
+
+        ModuleManager restartedModules = new ModuleManager();
+        TestModule restartedModule = new TestModule();
+        restartedModules.register(restartedModule);
+        ConfigManager restarted = new ConfigManager(restartedModules);
+        restarted.setDirectory(root);
+        restarted.load();
+        assertEquals(29, restarted.getGuiKeyCode());
+        assertEquals("work", restarted.getActiveProfile());
+        assertEquals(Double.valueOf(8.0D), restartedModule.value.getValue());
     }
 
     private static final class TestModule extends ClientModule {
