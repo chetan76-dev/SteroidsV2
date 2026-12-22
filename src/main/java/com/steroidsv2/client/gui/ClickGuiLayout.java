@@ -44,7 +44,7 @@ public final class ClickGuiLayout {
 
     public final Mode mode;
     public final NarrowPage narrowPage;
-    public final Rect panel, header, categoryViewport, moduleViewport, search, guiKey, moduleKey;
+    public final Rect panel, header, categoryViewport, moduleHeader, moduleViewport, search, settingsToggle, guiKey, moduleKey;
     public final Rect settingsPanel, settingsViewport, closeSettings, pageTabs;
     public final List<Rect> categoryRows, moduleRows;
     public final List<SettingRow> settingRows;
