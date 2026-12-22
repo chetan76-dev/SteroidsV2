@@ -261,3 +261,10 @@ Preserve the existing category navigation/order, red accent, rounded panels, mod
 ## Phase 1 guardrails
 
 Keep this file as the baseline while later phases introduce adapters. Do not rename, delete, merge, or replace modules during Phase 1. Preserve current settings and bind behavior. Any later ID or setting rename requires an explicit config migration alias.
+
+
+## Phase 8 audit addendum
+
+- Ping and Flag Detector Y position defaults were updated to 52 and 72 to separate their default HUD text from Coordinates. Existing explicit user configuration values continue to load unchanged.
+- A source-wide scan of the current 133 module-package Java files found one setting registered but not read by its implementation: `Auto Block@A` / `TicksToTryHitAfterUnblock`. It remains an exposed, persisted setting with no effect. It was left unchanged because combat behavior is outside this audit's allowed fixes.
+- GitHub Actions #683 verified HUD default tests; #690 verified malformed default-profile preservation. The registration inventory remains 158 source-qualified active instances.
