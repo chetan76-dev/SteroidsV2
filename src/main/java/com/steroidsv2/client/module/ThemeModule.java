@@ -14,6 +14,11 @@ public final class ThemeModule extends ClientModule {
 
     @Override public void onEnable() { apply(); }
     @Override public void onClientTick() { apply(); }
+
+    @Override
+    public void onSettingChanged(com.steroidsv2.client.setting.Setting<?> setting) {
+        if (isEnabled() && setting == accent) apply();
+    }
     @Override public void onDisable() { ClickGuiScreen.setAccentColor(0xFFE34242); }
 
     private void apply() {

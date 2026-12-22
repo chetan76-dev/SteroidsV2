@@ -37,7 +37,7 @@ public abstract class ClientModule {
     public final String getModuleId() { return name + "@" + source.name(); }
     public final boolean isEnabled() { return enabled; }
     public final int getKeyCode() { return keyCode; }
-    public final void setKeyCode(int keyCode) { this.keyCode = Math.max(0, keyCode); }
+    public final void setKeyCode(int keyCode) { this.keyCode = keyCode; }
     public final ModuleBindType getBindType() { return bindType; }
 
     public final void setBindType(ModuleBindType bindType) {
@@ -119,6 +119,9 @@ public abstract class ClientModule {
         if (isActionModule()) { onAction(); return; }
         setEnabled(!enabled);
     }
+
+    /** Called after a setting is changed through the Click GUI or configuration load. */
+    public void onSettingChanged(Setting<?> setting) { }
 
     public void onAction() { }
     public void onEnable() { }

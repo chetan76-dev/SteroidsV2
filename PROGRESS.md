@@ -218,3 +218,10 @@ These results are recorded as user-confirmed observations. The user did not repo
 - Coordinates now trims each line to the viewport and omits lines that cannot fit vertically. Crosshair arms are clipped at the scaled viewport boundary. ArrayList trims labels and draws only complete rows that fit. Existing modules, settings, IDs, defaults, configuration keys, normal-size layout, and sort order are preserved.
 - Added small-viewport regression tests for Coordinates, Crosshair, and ArrayList. Keystrokes, Ping, and Notifications were audited and left unchanged because their current layout helpers already constrain size or position.
 - GitHub Actions run #698 passed `gradle build --no-daemon`, including the complete JUnit test task, for commit `386d2771f54eaaf43c89a44168e6ee17823f09b9`. No runtime result for these Batch 2 changes is claimed.
+
+
+## Phase 10 Batch 3: Configuration and GUI utilities
+
+- Preserved negative Minecraft mouse binding codes in module and GUI key setters and during configuration loading. Added default-profile and named-profile round-trip coverage for mouse key codes, plus keyboard compatibility coverage.
+- Added a no-op-by-default module setting-change hook. The Click GUI notifies it after Boolean, Mode, Number, and String edits; config loads notify only when a serialized setting value actually changes. Theme applies its Accent immediately when enabled, including from the main menu where module ticks do not run.
+- GitHub Actions verification is pending.

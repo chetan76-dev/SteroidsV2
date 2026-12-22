@@ -40,7 +40,7 @@ public final class ConfigManager {
     }
 
     public int getGuiKeyCode() { return guiKeyCode; }
-    public void setGuiKeyCode(int keyCode) { guiKeyCode = Math.max(0, keyCode); }
+    public void setGuiKeyCode(int keyCode) { guiKeyCode = keyCode; }
     public String getActiveProfile() { return activeProfile; }
 
     public List<String> getProfiles() {
@@ -196,7 +196,7 @@ public final class ConfigManager {
 
         try {
             if (root.has("guiKeyCode") && root.get("guiKeyCode").isJsonPrimitive()) {
-                guiKeyCode = Math.max(0, root.get("guiKeyCode").getAsInt());
+                guiKeyCode = root.get("guiKeyCode").getAsInt();
             }
         } catch (RuntimeException ignored) { }
 
@@ -207,7 +207,7 @@ public final class ConfigManager {
             JsonObject data = moduleElementForId.getAsJsonObject();
             try {
                 JsonElement key = data.get("keyCode");
-                if (key != null && key.isJsonPrimitive()) module.setKeyCode(Math.max(0, key.getAsInt()));
+                if (key != null && key.isJsonPrimitive()) module.setKeyCode(key.getAsInt());
             } catch (RuntimeException ignored) { }
             JsonElement settingsElement = data.get("settings");
             if (settingsElement != null && settingsElement.isJsonObject()) {
@@ -216,7 +216,11 @@ public final class ConfigManager {
                     JsonElement value = settings.get(setting.getName());
                     if (value == null) continue;
                     try {
+                        JsonElement previousValue = setting.serialize();
                         setting.deserialize(value);
+                        if (!previousValue.equals(setting.serialize())) {
+                            module.onSettingChanged(setting);
+                        }
                     } catch (RuntimeException invalidSetting) {
                         System.err.println("[SteroidsV2] Ignoring invalid setting " + module.getModuleId()
                                 + "." + setting.getName());

@@ -33,6 +33,7 @@ public final class ClickGuiScreen extends GuiScreen {
     private static final int GREEN = 0xFF67D99A;
 
     public static void setAccentColor(int color) { RED = color; }
+    static int getAccentColor() { return RED; }
 
     private ModuleCategory selected = ModuleCategory.COMBAT;
     private ClientModule selectedModule;
@@ -537,24 +538,30 @@ public final class ClickGuiScreen extends GuiScreen {
                     capturingModuleKey = false;
                     return;
                 }
+                boolean changed = false;
                 if (setting instanceof BooleanSetting) {
                     BooleanSetting value = (BooleanSetting) setting;
                     value.setValue(!value.getValue());
+                    changed = true;
                 } else if (setting instanceof ModeSetting) {
                     ModeSetting mode = (ModeSetting) setting;
                     List<String> modes = mode.getModes();
                     if (!modes.isEmpty()) {
                         int modeIndex = modes.indexOf(mode.getValue());
                         mode.setValue(modes.get((modeIndex + 1) % modes.size()));
+                        changed = true;
                     }
                 } else if (setting instanceof NumberSetting) {
                     NumberSetting number = (NumberSetting) setting;
                     if (row.decrement.contains(mouseX, mouseY)) {
                         number.setValue(number.getValue() - number.getStep());
+                        changed = true;
                     } else if (row.increment.contains(mouseX, mouseY)) {
                         number.setValue(number.getValue() + number.getStep());
+                        changed = true;
                     }
                 }
+                if (changed) selectedModule.onSettingChanged(setting);
                 ClientCore.get().saveConfig();
                 return;
             }
@@ -654,10 +661,14 @@ public final class ClickGuiScreen extends GuiScreen {
                 editingStringSetting = null;
                 ClientCore.get().saveConfig();
             } else if (keyCode == Keyboard.KEY_BACK) {
-                if (!value.isEmpty()) editingStringSetting.setValue(value.substring(0, value.length() - 1));
+                if (!value.isEmpty()) {
+                    editingStringSetting.setValue(value.substring(0, value.length() - 1));
+                    if (selectedModule != null) selectedModule.onSettingChanged(editingStringSetting);
+                }
                 ClientCore.get().saveConfig();
             } else if (!Character.isISOControl(typedChar) && value.length() < 128) {
                 editingStringSetting.setValue(value + typedChar);
+                if (selectedModule != null) selectedModule.onSettingChanged(editingStringSetting);
                 ClientCore.get().saveConfig();
             }
             return;

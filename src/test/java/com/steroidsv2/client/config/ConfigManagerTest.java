@@ -53,6 +53,75 @@ public class ConfigManagerTest {
         assertFalse(module.isEnabled());
     }
 
+
+    @Test
+    public void negativeMouseCodesRoundTripThroughDefaultProfile() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+
+        config.setGuiKeyCode(-100);
+        module.setKeyCode(-99);
+        assertTrue(config.save());
+
+        config.setGuiKeyCode(54);
+        module.setKeyCode(65);
+        config.load();
+
+        assertEquals(-100, config.getGuiKeyCode());
+        assertEquals(-99, module.getKeyCode());
+    }
+
+    @Test
+    public void negativeMouseCodesRoundTripThroughNamedProfile() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+
+        config.setGuiKeyCode(54);
+        module.setKeyCode(65);
+        assertTrue(config.save());
+        assertTrue(config.createProfile("mouse"));
+        config.setGuiKeyCode(-100);
+        module.setKeyCode(-99);
+        assertTrue(config.save());
+
+        config.setGuiKeyCode(55);
+        module.setKeyCode(66);
+        config.loadProfile("mouse");
+
+        assertEquals(-100, config.getGuiKeyCode());
+        assertEquals(-99, module.getKeyCode());
+    }
+
+    @Test
+    public void keyboardKeyCodesStillRoundTripThroughProfiles() throws Exception {
+        File root = temporaryFolder.newFolder();
+        ModuleManager modules = new ModuleManager();
+        TestModule module = new TestModule();
+        modules.register(module);
+        ConfigManager config = new ConfigManager(modules);
+        config.setDirectory(root);
+
+        config.setGuiKeyCode(54);
+        module.setKeyCode(65);
+        assertTrue(config.save());
+        assertTrue(config.createProfile("keyboard"));
+        config.setGuiKeyCode(55);
+        module.setKeyCode(66);
+        assertTrue(config.save());
+        config.loadProfile("keyboard");
+
+        assertEquals(54, config.getGuiKeyCode());
+        assertEquals(65, module.getKeyCode());
+    }
+
     @Test
     public void allGuiSettingTypesRoundTripThroughConfig() throws Exception {
         ModuleManager modules = new ModuleManager();

@@ -91,3 +91,8 @@ Flag Detector now measures correction age with a monotonic clock. Existing setti
 ## Phase 10 Batch 2: Safe HUD consistency
 
 Source review found and fixed small-viewport clipping in Coordinates, Crosshair, and ArrayList. Focused tests cover 40×30 and narrow text/row limits. Keystrokes, Ping, and Notifications were left unchanged after reviewing their existing bounds and lifecycle tests. GitHub Actions [run #698](https://github.com/chetan76-dev/SteroidsV2/actions/runs/50998131210) passed the full Gradle build/test workflow. The Batch 2 code has not been separately verified in Minecraft; post-change runtime checks at low and normal GUI scales remain pending.
+
+
+## Phase 10 Batch 3: Configuration and GUI utilities
+
+Code changes preserve existing profile/config formats and key names. Mouse and keyboard key-code round trips and live Theme accent application have focused regression tests. Actions verification is pending. The Theme setting behavior still requires in-game confirmation at the main menu after this batch.
