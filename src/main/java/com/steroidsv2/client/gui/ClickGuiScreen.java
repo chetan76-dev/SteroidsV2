@@ -415,6 +415,20 @@ public final class ClickGuiScreen extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (capturingGuiKey || capturingModuleKey) {
+            int keyCode = com.steroidsv2.client.core.KeybindManager.mouseButtonKeyCode(mouseButton);
+            if (capturingGuiKey) {
+                ClientCore.get().setGuiKey(keyCode);
+                capturingGuiKey = false;
+            } else {
+                if (selectedModule != null) {
+                    ClientCore.get().getKeybindManager().setModuleKey(selectedModule, keyCode);
+                    ClientCore.get().saveConfig();
+                }
+                capturingModuleKey = false;
+            }
+            return;
+        }
         if (mouseButton != 0 && mouseButton != 1) return;
         ClickGuiLayout layout = layout();
 
