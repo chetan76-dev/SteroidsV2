@@ -23,20 +23,24 @@ public final class KeystrokesModule extends ClientModule {
     public void onOverlay(RenderGameOverlayEvent.Text event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.gameSettings.showDebugInfo) return;
-        int unit = Math.max(16, (int) (24.0D * scale.getValue()));
-        int gap = 3;
-        int x = 10;
-        int y = event.resolution.getScaledHeight() - unit * 3 - gap * 2 - 12;
-        drawKey(mc, x + unit + gap, y, unit, "W", mc.gameSettings.keyBindForward.isKeyDown());
-        drawKey(mc, x, y + unit + gap, unit, "A", mc.gameSettings.keyBindLeft.isKeyDown());
-        drawKey(mc, x + unit + gap, y + unit + gap, unit, "S", mc.gameSettings.keyBindBack.isKeyDown());
-        drawKey(mc, x + (unit + gap) * 2, y + unit + gap, unit, "D", mc.gameSettings.keyBindRight.isKeyDown());
-        drawKey(mc, x, y + (unit + gap) * 2, unit * 3 + gap * 2, "SPACE",
-                mc.gameSettings.keyBindJump.isKeyDown());
+        java.util.List<KeystrokesLayout.Rect> keys = KeystrokesLayout.keys(
+                event.resolution.getScaledWidth(), event.resolution.getScaledHeight(), scale.getValue());
+        String[] labels = {"W", "A", "S", "D", "SPACE"};
+        boolean[] pressed = {
+                mc.gameSettings.keyBindForward.isKeyDown(),
+                mc.gameSettings.keyBindLeft.isKeyDown(),
+                mc.gameSettings.keyBindBack.isKeyDown(),
+                mc.gameSettings.keyBindRight.isKeyDown(),
+                mc.gameSettings.keyBindJump.isKeyDown()
+        };
+        for (int i = 0; i < keys.size(); i++) {
+            KeystrokesLayout.Rect key = keys.get(i);
+            drawKey(mc, key.x, key.y, key.width, key.height, labels[i], pressed[i]);
+        }
     }
 
-    private void drawKey(Minecraft mc, int x, int y, int width, String label, boolean active) {
-        int height = Math.max(14, (int) (24.0D * scale.getValue()));
+    private void drawKey(Minecraft mc, int x, int y, int width, int height,
+                         String label, boolean active) {
         Gui.drawRect(x, y, x + width, y + height, active ? 0xFFE34242 : 0xAA15151B);
         int textWidth = mc.fontRendererObj.getStringWidth(label);
         mc.fontRendererObj.drawStringWithShadow(label,
