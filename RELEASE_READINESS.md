@@ -51,6 +51,8 @@ For each module, test disabled and enabled behavior, its listed conditions, sett
 Verified in source and automated tests:
 
 - Live config/profile loads synchronize GUI and module key bindings after the JSON values are applied.
+- Loading the default profile validates its JSON before updating the active marker. Existing malformed config files are not overwritten by profile marker updates; a regression test covers this path (Actions #690).
+- Source-wide module setting scan found Augustus Auto Block's `TicksToTryHitAfterUnblock` field is registered but never read. Its behavior remains incomplete and was not changed because this audit excludes combat changes.
 - GUI/module key capture accepts mouse buttons as well as keyboard input.
 - Default Coordinates, Ping and Flag Detector vertical positions are separated (coordinates lines occupy the top band; Ping starts at y=52 and Flag Detector at y=72).
 - Registration/config IDs and supported setting editors retain their existing structural tests.
