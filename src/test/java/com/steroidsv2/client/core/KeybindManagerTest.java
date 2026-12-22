@@ -27,6 +27,13 @@ public class KeybindManagerTest {
     }
 
     @Test
+    public void mapsMouseButtonsToMinecraftBindingCodes() {
+        assertEquals(-100, KeybindManager.mouseButtonKeyCode(0));
+        assertEquals(-99, KeybindManager.mouseButtonKeyCode(1));
+        assertEquals(-98, KeybindManager.mouseButtonKeyCode(2));
+    }
+
+    @Test
     public void ignoresMissingBinding() {
         KeybindManager.applyKeyCode(null, 77);
     }
