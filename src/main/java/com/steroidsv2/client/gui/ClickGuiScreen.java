@@ -579,7 +579,7 @@ public final class ClickGuiScreen extends GuiScreen {
         profileNameFocused = false;
         com.steroidsv2.client.config.ConfigManager manager = ClientCore.get().getConfigManager();
         if (layout.profileLoad.contains(mouseX, mouseY)) {
-            manager.loadProfile(selectedProfile);
+            ClientCore.get().loadProfile(selectedProfile);
             selectedProfile = manager.getActiveProfile();
             profileNameText = selectedProfile;
         } else if (layout.profileSave.contains(mouseX, mouseY)) {
