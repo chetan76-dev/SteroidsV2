@@ -19,6 +19,8 @@ public final class ProfilesModule extends ClientModule {
     public void onAction() {
         if ("Load".equals(action.getValue())) {
             ClientCore.get().getConfigManager().loadProfile(profile.getValue());
+        } else if ("default".equals(profile.getValue())) {
+            ClientCore.get().saveConfig();
         } else {
             ClientCore.get().getConfigManager().saveProfile(profile.getValue());
         }
