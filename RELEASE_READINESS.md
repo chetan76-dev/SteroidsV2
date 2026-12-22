@@ -2,14 +2,17 @@
 
 Current branch: `codex/steroidsv2-development`
 
-Last verified build: GitHub Actions run #548 passed for the current progress report; code and catalogue checks passed in runs #542–#546, and this checklist passed in #547. Run #539 produced a `SteroidsV2-JAR` artifact (394,078 bytes; SHA-256 `3b3e373a365a08d4f320ef51c0f6445d87cc8e4370ce4a2f47fff45abe09190c`) before the latest catalogue changes. CI does not confirm that Minecraft launches or that module behavior works in-game.
+Latest verified code build: GitHub Actions [run #693](https://github.com/chetan76-dev/SteroidsV2/actions/runs/50990154945) passed on commit `3af60a26ce28976a11bb457842b038145a2fecc7`. Its `SteroidsV2-JAR` artifact is available (artifact ZIP: 437,752 bytes; SHA-256 `3d417366adbc4257c148335e2f2365a950eda85a94b509f6f2c7f4ff1983d7e1`). This digest is for GitHub's artifact ZIP, not the JAR inside it. The artifact expires 2027-03-22. The project targets Minecraft 1.8.9 / Forge `1.8.9-11.15.1.2318`; CI and the expected runtime use Java 8. A passing CI build does not confirm Minecraft startup or in-game behavior.
 
 ## Before launch
 
-- [ ] Use a clean Minecraft 1.8.9 profile with the matching Forge version and this run's JAR.
-- [ ] Back up the existing `.minecraft/steroidsv2` configuration directory before testing.
-- [ ] Test in singleplayer or a private world where module effects can be isolated.
-- [ ] Record the commit SHA, Java/Forge versions, enabled modules, settings, and any crash report.
+1. Create a **separate Prism Launcher instance** for testing. Do not replace the existing instance.
+2. Install Minecraft 1.8.9 with Forge `1.8.9-11.15.1.2318` in that instance.
+3. Set the instance Java executable to a 64-bit Java 8 runtime.
+4. Download `SteroidsV2-JAR` from [Actions run #693](https://github.com/chetan76-dev/SteroidsV2/actions/runs/50990154945), extract the ZIP, and copy its SteroidsV2 JAR into the test instance's `mods` folder.
+5. The test instance's config is `<Prism instance folder>/config/steroidsv2/`. If you copy existing configs into it, back up the original first. Start with a clean test config when possible.
+6. Test in singleplayer or a private world where module effects can be isolated.
+7. Record the commit SHA, Java/Forge versions, enabled modules, settings, and any crash report.
 
 ## Startup and Click GUI
 
@@ -56,7 +59,7 @@ Verified in source and automated tests:
 - GUI/module key capture accepts mouse buttons as well as keyboard input.
 - Default Coordinates, Ping and Flag Detector vertical positions are separated (coordinates lines occupy the top band; Ping starts at y=52 and Flag Detector at y=72).
 - Registration/config IDs and supported setting editors retain their existing structural tests.
-- GitHub Actions runs #674–#683 passed their Gradle build/test workflow.
+- GitHub Actions runs #674–#693 passed their Gradle build workflow.
 
 Still requires a launched Minecraft 1.8.9 Forge client:
 
