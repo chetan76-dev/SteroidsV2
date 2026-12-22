@@ -116,10 +116,13 @@ public class ConfigManagerTest {
         config.setGuiKeyCode(55);
         module.setKeyCode(66);
         assertTrue(config.save());
+
+        config.setGuiKeyCode(0);
+        module.setKeyCode(0);
         config.loadProfile("keyboard");
 
-        assertEquals(54, config.getGuiKeyCode());
-        assertEquals(65, module.getKeyCode());
+        assertEquals(55, config.getGuiKeyCode());
+        assertEquals(66, module.getKeyCode());
     }
 
     @Test
