@@ -33,6 +33,22 @@ public class CrosshairGeometryTest {
     }
 
     @Test
+    public void maximumArmsAreClippedInsideSmallScaledViewport() {
+        List<CrosshairGeometry.Rect> arms =
+                CrosshairGeometry.armsWithin(20, 15, 16, 10, 4, 40, 30);
+
+        assertEquals(4, arms.size());
+        for (CrosshairGeometry.Rect arm : arms) {
+            assertEquals(true, arm.left >= 0);
+            assertEquals(true, arm.top >= 0);
+            assertEquals(true, arm.right <= 40);
+            assertEquals(true, arm.bottom <= 30);
+            assertEquals(true, arm.width() > 0);
+            assertEquals(true, arm.height() > 0);
+        }
+    }
+
+    @Test
     public void zeroGapJoinsArmsAtTheCenterAndSettingsChangeBounds() {
         List<CrosshairGeometry.Rect> compact = CrosshairGeometry.arms(20, 30, 2, 0, 1);
         List<CrosshairGeometry.Rect> larger = CrosshairGeometry.arms(20, 30, 6, 5, 4);

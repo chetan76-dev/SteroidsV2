@@ -35,9 +35,10 @@ public final class CrosshairModule extends ClientModule {
         int cy = event.resolution.getScaledHeight() / 2;
         int rgb = "White".equals(color.getValue()) ? 0xFFFFFFFF
                 : "Green".equals(color.getValue()) ? 0xFF55FF55 : 0xFFFF5555;
-        for (CrosshairGeometry.Rect arm : CrosshairGeometry.arms(cx, cy,
+        for (CrosshairGeometry.Rect arm : CrosshairGeometry.armsWithin(cx, cy,
                 size.getValue().intValue(), gap.getValue().intValue(),
-                thickness.getValue().intValue())) {
+                thickness.getValue().intValue(),
+                event.resolution.getScaledWidth(), event.resolution.getScaledHeight())) {
             Gui.drawRect(arm.left, arm.top, arm.right, arm.bottom, rgb);
         }
     }

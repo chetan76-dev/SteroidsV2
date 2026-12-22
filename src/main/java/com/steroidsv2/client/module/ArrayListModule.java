@@ -35,13 +35,17 @@ public final class ArrayListModule extends ClientModule {
             }
         });
         ScaledResolution resolution = new ScaledResolution(mc);
+        int screenWidth = resolution.getScaledWidth();
+        int visibleRows = ArrayListLayout.visibleRows(
+                enabled.size(), resolution.getScaledHeight(), mc.fontRendererObj.FONT_HEIGHT);
+        int maxTextWidth = ArrayListLayout.maximumTextWidth(screenWidth);
         int y = 4;
-        for (ClientModule module : enabled) {
-            String label = module.getName();
+        for (int i = 0; i < visibleRows; i++) {
+            String label = mc.fontRendererObj.trimStringToWidth(
+                    enabled.get(i).getName(), maxTextWidth);
             int width = mc.fontRendererObj.getStringWidth(label);
             mc.fontRendererObj.drawStringWithShadow(label,
-                    resolution.getScaledWidth() - width - 4,
-                    y, 0xFF5555);
+                    screenWidth - width - 4, y, 0xFF5555);
             y += mc.fontRendererObj.FONT_HEIGHT + 2;
         }
     }

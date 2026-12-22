@@ -211,3 +211,10 @@ These results are recorded as user-confirmed observations. The user did not repo
 - Replaced Flag Detector's wall-clock age calculation with an injected monotonic nanosecond clock. Existing labels, display threshold, coordinates, settings/defaults, config IDs, and event behavior are preserved.
 - Added deterministic tests for elapsed age despite forward/backward wall-clock changes and the existing strict display-expiry boundary.
 - GitHub Actions run #695 passed `gradle build --no-daemon`, including the complete JUnit test task, and uploaded the JAR for commit `0f8cf8ba9f9affc5c9cd17e00b31d3252c2dc4c3`. No in-game result for the Flag Detector timer is claimed.
+
+
+## Phase 10 Batch 2: Safe HUD viewport consistency
+
+- Coordinates now trims each line to the viewport and omits lines that cannot fit vertically. Crosshair arms are clipped at the scaled viewport boundary. ArrayList trims labels and draws only complete rows that fit. Existing modules, settings, IDs, defaults, configuration keys, normal-size layout, and sort order are preserved.
+- Added small-viewport regression tests for Coordinates, Crosshair, and ArrayList. Keystrokes, Ping, and Notifications were audited and left unchanged because their current layout helpers already constrain size or position.
+- GitHub Actions verification is pending. No runtime result for these Batch 2 changes is claimed.

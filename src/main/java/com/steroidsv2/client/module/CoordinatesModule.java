@@ -30,9 +30,16 @@ public final class CoordinatesModule extends ClientModule {
                 mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ,
                 mc.thePlayer.dimension, mc.thePlayer.getHorizontalFacing().getName(),
                 showFacing.getValue(), showDimension.getValue(), showPortalCoords.getValue());
+        int screenWidth = event.resolution.getScaledWidth();
+        int screenHeight = event.resolution.getScaledHeight();
+        int visibleLines = CoordinatesLayout.visibleLineCount(
+                lines.size(), screenHeight, mc.fontRendererObj.FONT_HEIGHT);
+        int maxTextWidth = CoordinatesLayout.maximumTextWidth(screenWidth);
         int y = 4;
-        for (CoordinatesText.Line line : lines) {
-            mc.fontRendererObj.drawStringWithShadow(line.text, 4, y, line.color);
+        for (int i = 0; i < visibleLines; i++) {
+            CoordinatesText.Line line = lines.get(i);
+            String text = mc.fontRendererObj.trimStringToWidth(line.text, maxTextWidth);
+            mc.fontRendererObj.drawStringWithShadow(text, 4, y, line.color);
             y += mc.fontRendererObj.FONT_HEIGHT + 2;
         }
     }

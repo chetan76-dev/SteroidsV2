@@ -86,3 +86,8 @@ These are recorded as user-reported runtime observations. The user did not repor
 ## Phase 10 Batch 1: Flag Detector timer
 
 Flag Detector now measures correction age with a monotonic clock. Existing setting names/defaults, config keys, coordinates, text and expiration boundary are preserved. Deterministic tests simulate wall-clock jumps while monotonic elapsed time advances. GitHub Actions [run #695](https://github.com/chetan76-dev/SteroidsV2/actions/runs/50994693828) passed the Gradle build/test workflow and uploaded a JAR. This verifies the build and tests only; the updated Flag Detector was not separately exercised in Minecraft.
+
+
+## Phase 10 Batch 2: Safe HUD consistency
+
+Source review found and fixed small-viewport clipping in Coordinates, Crosshair, and ArrayList. Focused tests cover 40×30 and narrow text/row limits. Keystrokes, Ping, and Notifications were left unchanged after reviewing their existing bounds and lifecycle tests. The Batch 2 code has not been separately verified in Minecraft; post-change runtime checks at low and normal GUI scales remain pending.
