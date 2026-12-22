@@ -153,7 +153,7 @@ There are **158 active module instances**: 153 entries routed through `add`/`add
 | `Keystrokes@A` | `KeystrokesModule` | Scale — Number (default 1.0, min 0.5, max 2.0, step 0.1) |
 | `Coordinates@A` | `CoordinatesModule` | Show facing direction — Boolean (default true)<br>Show dimension — Boolean (default true)<br>Show portal coordinates — Boolean (default true) |
 | `ArrayList@A` | `ArrayListModule` | — |
-| `Ping@A` | `PingModule` | Show Ping label — Boolean (default true)<br>Show ms unit — Boolean (default true)<br>Show warning marker — Boolean (default true)<br>Warning ping (ms) — Number (default 150.0, min 50.0, max 500.0, step 10.0)<br>X position — Number (default 4.0, min 0.0, max 500.0, step 1.0)<br>Y position — Number (default 16.0, min 0.0, max 500.0, step 1.0) |
+| `Ping@A` | `PingModule` | Show Ping label — Boolean (default true)<br>Show ms unit — Boolean (default true)<br>Show warning marker — Boolean (default true)<br>Warning ping (ms) — Number (default 150.0, min 50.0, max 500.0, step 10.0)<br>X position — Number (default 4.0, min 0.0, max 500.0, step 1.0)<br>Y position — Number (default 52.0, min 0.0, max 500.0, step 1.0) |
 | `Scoreboard@A` | `ScoreboardModule` | — |
 | `Tab List@A` | `TabListModule` | — |
 | `Ambiance@A` | `AmbianceModule` | Time — Mode (default "Day", options "Day", "Sunset", "Night") |
@@ -217,7 +217,7 @@ There are **158 active module instances**: 153 entries routed through `add`/`add
 | `Debug@A` | `DebugModule` | Show FPS — Boolean (default true)<br>Show ping — Boolean (default true)<br>Show movement speed — Boolean (default true) |
 | `Client Settings@A` | `GuiShortcutModule` | — |
 | `Panic@A` | `PanicModule` | — |
-| `Flag Detector@A` | `FlagDetectorModule` | Show correction count — Boolean (default true)<br>Show time since correction — Boolean (default true)<br>Display time (seconds) — Number (default 5.0, min 1.0, max 30.0, step 1.0)<br>X position — Number (default 4.0, min 0.0, max 500.0, step 1.0)<br>Y position — Number (default 32.0, min 0.0, max 500.0, step 1.0) |
+| `Flag Detector@A` | `FlagDetectorModule` | Show correction count — Boolean (default true)<br>Show time since correction — Boolean (default true)<br>Display time (seconds) — Number (default 5.0, min 1.0, max 30.0, step 1.0)<br>X position — Number (default 4.0, min 0.0, max 500.0, step 1.0)<br>Y position — Number (default 72.0, min 0.0, max 500.0, step 1.0) |
 | `Friend Finder@A` | `FriendFinderModule` | Range — Number (default 64.0, min 8.0, max 256.0, step 4.0)<br>Max entries — Number (default 8.0, min 1.0, max 20.0, step 1.0) |
 
 ### Fun
