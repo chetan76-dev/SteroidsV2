@@ -38,6 +38,11 @@ public final class ClickGuiScreen extends GuiScreen {
     private ClientModule selectedModule;
     private ClickGuiLayout.NarrowPage narrowPage = ClickGuiLayout.NarrowPage.MODULES;
     private boolean settingsOpen;
+    private boolean profilesOpen;
+    private boolean profileNameFocused;
+    private String profileNameText = "";
+    private String selectedProfile = "default";
+    private int profileScroll;
     private int categoryScroll;
     private int moduleScroll;
     private int settingsScroll;
@@ -57,23 +62,27 @@ public final class ClickGuiScreen extends GuiScreen {
     private ClickGuiLayout layout() {
         List<ClientModule> modules = getFilteredModules();
         int settingCount = selectedModule == null ? 0 : selectedModule.getSettings().size();
+        int profileCount = ClientCore.get().getConfigManager().getProfiles().size();
         ClickGuiLayout result = ClickGuiLayout.compute(width, height, ModuleCategory.values().length,
                 modules.size(), settingCount, categoryScroll, moduleScroll, settingsScroll,
-                settingsOpen, narrowPage);
+                settingsOpen, narrowPage, profilesOpen, profileScroll, profileCount);
         int categoryVisible = result.categoryViewport.height / 29;
         int moduleVisible = result.moduleViewport.height / (result.mode == ClickGuiLayout.Mode.NARROW ? 34 : 31);
         int settingVisible = result.settingsViewport.height / 32;
         int nextCategoryScroll = clamp(categoryScroll, ModuleCategory.values().length, categoryVisible);
         int nextModuleScroll = clamp(moduleScroll, modules.size(), moduleVisible);
         int nextSettingsScroll = clamp(settingsScroll, settingCount, settingVisible);
+        int profileVisible = result.profileViewport.height / 27;
+        int nextProfileScroll = clamp(profileScroll, profileCount, profileVisible);
         if (nextCategoryScroll != categoryScroll || nextModuleScroll != moduleScroll
-                || nextSettingsScroll != settingsScroll) {
+                || nextSettingsScroll != settingsScroll || nextProfileScroll != profileScroll) {
             categoryScroll = nextCategoryScroll;
             moduleScroll = nextModuleScroll;
             settingsScroll = nextSettingsScroll;
+            profileScroll = nextProfileScroll;
             result = ClickGuiLayout.compute(width, height, ModuleCategory.values().length,
                     modules.size(), settingCount, categoryScroll, moduleScroll, settingsScroll,
-                    settingsOpen, narrowPage);
+                    settingsOpen, narrowPage, profilesOpen, profileScroll, profileCount);
         }
         return result;
     }
@@ -87,6 +96,9 @@ public final class ClickGuiScreen extends GuiScreen {
         categoryScroll = Math.max(0, categoryScroll);
         moduleScroll = Math.max(0, moduleScroll);
         settingsScroll = Math.max(0, settingsScroll);
+        profileScroll = Math.max(0, profileScroll);
+        selectedProfile = ClientCore.get().getConfigManager().getActiveProfile();
+        profileNameText = selectedProfile;
     }
 
     @Override
@@ -108,11 +120,17 @@ public final class ClickGuiScreen extends GuiScreen {
                 layout.panel.y + 15, MUTED);
         fontRendererObj.drawString("ESC  CLOSE", layout.panel.right() - 82,
                 layout.panel.y + 15, MUTED);
+        DrawUtil.roundedRect(layout.profileButton.x, layout.profileButton.y,
+                layout.profileButton.width, layout.profileButton.height, 5,
+                profilesOpen ? 0xFF352126 : SURFACE);
+        fontRendererObj.drawString("PROFILES", layout.profileButton.x + 5,
+                layout.profileButton.y + 8, profilesOpen ? RED : TEXT);
 
         if (layout.mode == ClickGuiLayout.Mode.NARROW) drawPageTabs(layout);
         if (!layout.categoryViewport.isEmpty()) drawCategories(layout, mouseX, mouseY);
         if (!layout.moduleHeader.isEmpty()) drawModules(layout, mouseX, mouseY);
         if (!layout.settingsPanel.isEmpty()) drawSettings(layout, mouseX, mouseY);
+        if (profilesOpen) drawProfileDialog(layout, mouseX, mouseY);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
@@ -300,6 +318,56 @@ public final class ClickGuiScreen extends GuiScreen {
         });
     }
 
+    private void drawProfileDialog(final ClickGuiLayout layout, int mouseX, int mouseY) {
+        ClickGuiLayout.Rect panel = layout.profilePanel;
+        Gui.drawRect(0, 0, width, height, 0x99000000);
+        DrawUtil.roundedRect(panel.x, panel.y, panel.width, panel.height, 8, 0xFF181A20);
+        fontRendererObj.drawString("CONFIGURATION PROFILES", panel.x + 14, panel.y + 12, TEXT);
+        fontRendererObj.drawString("Active: " + ClientCore.get().getConfigManager().getActiveProfile(),
+                panel.x + 14, panel.y + 27, MUTED);
+        DrawUtil.roundedRect(layout.profileClose.x, layout.profileClose.y,
+                layout.profileClose.width, layout.profileClose.height, 4,
+                rowColor(layout.profileClose.contains(mouseX, mouseY)));
+        fontRendererObj.drawString("x", layout.profileClose.x + 7, layout.profileClose.y + 6, TEXT);
+        DrawUtil.roundedRect(layout.profileName.x, layout.profileName.y,
+                layout.profileName.width, layout.profileName.height, 4,
+                profileNameFocused ? 0xFF302126 : SURFACE);
+        String name = profileNameText.isEmpty() ? "profile name" : profileNameText;
+        fontRendererObj.drawString(name, layout.profileName.x + 7, layout.profileName.y + 8,
+                profileNameText.isEmpty() ? MUTED : TEXT);
+
+        final List<String> profiles = ClientCore.get().getConfigManager().getProfiles();
+        drawScissored(layout.profileViewport, new Runnable() {
+            @Override public void run() {
+                for (int i = 0; i < layout.profileRows.size(); i++) {
+                    int index = profileScroll + i;
+                    if (index >= profiles.size()) break;
+                    String profile = profiles.get(index);
+                    ClickGuiLayout.Rect row = layout.profileRows.get(i);
+                    boolean active = profile.equals(selectedProfile);
+                    DrawUtil.roundedRect(row.x, row.y + 1, row.width, row.height - 2, 4,
+                            active ? 0xFF352126 : rowColor(row.contains(mouseX, mouseY)));
+                    fontRendererObj.drawString(profile, row.x + 8, row.y + 8,
+                            active ? RED : TEXT);
+                    if (profile.equals(ClientCore.get().getConfigManager().getActiveProfile())) {
+                        fontRendererObj.drawString("ACTIVE", row.right() - 48, row.y + 8, MUTED);
+                    }
+                }
+            }
+        });
+        drawProfileAction(layout.profileLoad, "LOAD", mouseX, mouseY);
+        drawProfileAction(layout.profileSave, "SAVE", mouseX, mouseY);
+        drawProfileAction(layout.profileCreate, "CREATE", mouseX, mouseY);
+        drawProfileAction(layout.profileRename, "RENAME", mouseX, mouseY);
+        drawProfileAction(layout.profileDelete, "DELETE", mouseX, mouseY);
+    }
+
+    private void drawProfileAction(ClickGuiLayout.Rect bounds, String label, int mouseX, int mouseY) {
+        DrawUtil.roundedRect(bounds.x, bounds.y, bounds.width, bounds.height, 4,
+                rowColor(bounds.contains(mouseX, mouseY)));
+        fontRendererObj.drawString(label, bounds.x + 6, bounds.y + 8, TEXT);
+    }
+
     private void drawScissored(ClickGuiLayout.Rect rect, Runnable draw) {
         if (rect.isEmpty()) return;
         ScaledResolution resolution = new ScaledResolution(mc);
@@ -348,6 +416,17 @@ public final class ClickGuiScreen extends GuiScreen {
         if (mouseButton != 0 && mouseButton != 1) return;
         ClickGuiLayout layout = layout();
 
+        if (profilesOpen) {
+            handleProfileClick(layout, mouseX, mouseY, mouseButton);
+            return;
+        }
+        if (mouseButton == 0 && layout.profileButton.contains(mouseX, mouseY)) {
+            profilesOpen = true;
+            profileNameFocused = false;
+            selectedProfile = ClientCore.get().getConfigManager().getActiveProfile();
+            profileNameText = selectedProfile;
+            return;
+        }
         if (layout.mode == ClickGuiLayout.Mode.NARROW && mouseButton == 0) {
             for (int i = 0; i < layout.pageTabRows.size(); i++) {
                 if (layout.pageTabRows.get(i).contains(mouseX, mouseY)) {
@@ -465,6 +544,51 @@ public final class ClickGuiScreen extends GuiScreen {
         }
     }
 
+    private void handleProfileClick(ClickGuiLayout layout, int mouseX, int mouseY, int mouseButton) {
+        if (mouseButton != 0) return;
+        if (layout.profileClose.contains(mouseX, mouseY)) {
+            profilesOpen = false;
+            profileNameFocused = false;
+            return;
+        }
+        if (layout.profileName.contains(mouseX, mouseY)) {
+            profileNameFocused = true;
+            return;
+        }
+        if (layout.profileViewport.contains(mouseX, mouseY)) {
+            List<String> profiles = ClientCore.get().getConfigManager().getProfiles();
+            for (int i = 0; i < layout.profileRows.size(); i++) {
+                if (!layout.profileRows.get(i).contains(mouseX, mouseY)) continue;
+                int index = profileScroll + i;
+                if (index < profiles.size()) {
+                    selectedProfile = profiles.get(index);
+                    profileNameText = selectedProfile;
+                    profileNameFocused = false;
+                }
+                return;
+            }
+            return;
+        }
+        profileNameFocused = false;
+        com.steroidsv2.client.config.ConfigManager manager = ClientCore.get().getConfigManager();
+        if (layout.profileLoad.contains(mouseX, mouseY)) {
+            manager.loadProfile(selectedProfile);
+            selectedProfile = manager.getActiveProfile();
+            profileNameText = selectedProfile;
+        } else if (layout.profileSave.contains(mouseX, mouseY)) {
+            if (manager.saveProfile(profileNameText)) selectedProfile = manager.getActiveProfile();
+        } else if (layout.profileCreate.contains(mouseX, mouseY)) {
+            if (manager.createProfile(profileNameText)) selectedProfile = manager.getActiveProfile();
+        } else if (layout.profileRename.contains(mouseX, mouseY)) {
+            if (manager.renameProfile(selectedProfile, profileNameText)) selectedProfile = profileNameText;
+        } else if (layout.profileDelete.contains(mouseX, mouseY)) {
+            if (manager.deleteProfile(selectedProfile)) {
+                selectedProfile = manager.getActiveProfile();
+                profileNameText = selectedProfile;
+            }
+        }
+    }
+
     @Override
     public void handleMouseInput() throws IOException {
         super.handleMouseInput();
@@ -474,7 +598,9 @@ public final class ClickGuiScreen extends GuiScreen {
         int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
         ClickGuiLayout layout = layout();
         int direction = wheel > 0 ? -1 : 1;
-        if (layout.settingsViewport.contains(mouseX, mouseY) && selectedModule != null) {
+        if (profilesOpen && layout.profileViewport.contains(mouseX, mouseY)) {
+            profileScroll += direction * 2;
+        } else if (layout.settingsViewport.contains(mouseX, mouseY) && selectedModule != null) {
             settingsScroll += direction;
         } else if (layout.categoryViewport.contains(mouseX, mouseY)) {
             categoryScroll += direction * 3;
@@ -486,6 +612,20 @@ public final class ClickGuiScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (profilesOpen && profileNameFocused) {
+            if (keyCode == Keyboard.KEY_ESCAPE || keyCode == Keyboard.KEY_RETURN) {
+                profileNameFocused = false;
+            } else if (keyCode == Keyboard.KEY_BACK) {
+                if (!profileNameText.isEmpty()) profileNameText = profileNameText.substring(0, profileNameText.length() - 1);
+            } else if (profileNameText.length() < 24 && isProfileCharacter(typedChar)) {
+                profileNameText += typedChar;
+            }
+            return;
+        }
+        if (profilesOpen && keyCode == Keyboard.KEY_ESCAPE) {
+            profilesOpen = false;
+            return;
+        }
         if (editingStringSetting != null) {
             String value = editingStringSetting.getValue() == null ? "" : editingStringSetting.getValue();
             if (keyCode == Keyboard.KEY_ESCAPE || keyCode == Keyboard.KEY_RETURN) {
@@ -531,6 +671,11 @@ public final class ClickGuiScreen extends GuiScreen {
             return;
         }
         super.keyTyped(typedChar, keyCode);
+    }
+
+    private boolean isProfileCharacter(char value) {
+        return value >= 'a' && value <= 'z' || value >= 'A' && value <= 'Z'
+                || value >= '0' && value <= '9' || value == '_' || value == '-';
     }
 
     @Override public boolean doesGuiPauseGame() { return false; }
