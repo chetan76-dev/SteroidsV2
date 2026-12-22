@@ -75,3 +75,9 @@ Still requires a launched Minecraft 1.8.9 Forge client:
 10. Run through each registered module category in a controlled singleplayer/private world, checking conditions and cleanup. Unit tests do not establish module runtime correctness or Forge event delivery.
 
 The 158-module inventory and source-specific settings are listed in [PHASE1_MIGRATION_BASELINE.md](PHASE1_MIGRATION_BASELINE.md). Source inspection found Augustus Auto Block's registered `TicksToTryHitAfterUnblock` setting is unused by its implementation; this combat behavior was left unchanged. The inventory is not a runtime certification. Existing user config values for HUD positions are intentionally retained, so older profiles may still contain overlapping coordinates until adjusted.
+
+## Phase 9 runtime checks reported by the user
+
+The user reports these checks passed in Minecraft 1.8.9 Forge 11.15.1.2318: Minecraft launch, Click GUI opening/functionality, category navigation/search, configuration saving, profile creation/switching, and settings/keybind persistence after restart.
+
+These are recorded as user-reported runtime observations. The user did not report checking responsive layouts at different scales, GUI closing, profile rename/delete, malformed configuration behavior, mouse-button key capture, all module behaviors, module cleanup, or crash logs. Those checklist items remain unverified.

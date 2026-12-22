@@ -22,7 +22,9 @@ public final class FlagDetectorModule extends ClientModule {
     private final NumberSetting yOffset = addSetting(
             new NumberSetting("Y position", 72.0, 0.0, 500.0, 1.0));
     private volatile int correctionCount;
-    private volatile long lastCorrectionAt;
+    private final FlagDetectorTiming timing = new FlagDetectorTiming();
+    private volatile long lastCorrectionAtNanos;
+    private volatile boolean hasCorrection;
     private volatile String lastCorrection = "No corrections detected";
 
     public FlagDetectorModule(ModuleSource source) {
@@ -33,7 +35,8 @@ public final class FlagDetectorModule extends ClientModule {
     @Override
     public void onEnable() {
         correctionCount = 0;
-        lastCorrectionAt = 0L;
+        lastCorrectionAtNanos = 0L;
+        hasCorrection = false;
         lastCorrection = "No corrections detected";
         registerEventListener(this);
     }
@@ -48,14 +51,16 @@ public final class FlagDetectorModule extends ClientModule {
         if (event.direction != PacketEvent.Direction.INBOUND
                 || !(event.packet instanceof S08PacketPlayerPosLook)) return;
         correctionCount++;
-        lastCorrectionAt = System.currentTimeMillis();
+        lastCorrectionAtNanos = timing.mark();
+        hasCorrection = true;
         lastCorrection = "Server position correction";
     }
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Text event) {
-        long elapsed = System.currentTimeMillis() - lastCorrectionAt;
-        if (lastCorrectionAt == 0L || elapsed > displayTime.getValue() * 1000.0D) return;
+        if (!hasCorrection) return;
+        long elapsed = timing.elapsedMillisSince(lastCorrectionAtNanos);
+        if (FlagDetectorTiming.isExpired(elapsed, displayTime.getValue())) return;
         Minecraft mc = Minecraft.getMinecraft();
         String text = lastCorrection + (showCount.getValue() ? " (" + correctionCount + ")" : "")
                 + (showElapsed.getValue()

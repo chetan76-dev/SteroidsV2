@@ -191,3 +191,23 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - **HUD limitation:** display modules can still overlap when users configure coincident coordinates, when old profile values restore the previous defaults, or on unusually small scaled viewports. Settings are available where the module exposes position controls; no global HUD docking system was introduced.
 - **Automated verification:** GitHub Actions runs #674 through #690 passed, including Gradle build/test, keybind synchronization/mouse mapping coverage, HUD default regression coverage, and malformed-profile preservation. The local Gradle launcher was not used; no Minecraft 1.8.9 Forge client was launched. No runtime test is claimed.
 - **Remaining blocked/unverified:** exact Slinky/Augustus parity is still blocked by inaccessible reference archives. The existing incomplete module list remains in the inventory/progress document. All modules, profile interactions across an actual restart, responsive layout rendering at multiple resolutions, Forge event delivery, and safe shutdown need the checklist in [RELEASE_READINESS.md](RELEASE_READINESS.md).
+
+
+## Phase 9: User-confirmed runtime verification
+
+The user reports completing these checks in Minecraft 1.8.9 Forge 11.15.1.2318:
+
+- Minecraft launched.
+- Click GUI opened and functioned.
+- Category navigation and search worked.
+- Configuration saving worked.
+- Profile creation and switching worked.
+- Settings and keybinds persisted after restarting Minecraft.
+
+These results are recorded as user-confirmed observations. The user did not report testing responsive layouts at multiple scales, GUI closing, profile rename/delete, malformed config handling, mouse-button capture, every module, module lifecycle cleanup, or crash behavior; those remain unverified. No launch logs or crash reports were supplied in this checkpoint.
+
+## Phase 10 Batch 1: Flag Detector elapsed-time reliability
+
+- Replaced Flag Detector's wall-clock age calculation with an injected monotonic nanosecond clock. Existing labels, display threshold, coordinates, settings/defaults, config IDs, and event behavior are preserved.
+- Added deterministic tests for elapsed age despite forward/backward wall-clock changes and the existing strict display-expiry boundary.
+- Full Gradle test/build and Actions result are pending.
