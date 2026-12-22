@@ -191,6 +191,51 @@ public final class ModuleLifecycleTest {
     }
 
     @Test
+    public void failedEnableRollsBackSubscriptionsAndAllowsLaterEnable() {
+        final List<Object> registered = new ArrayList<Object>();
+        final List<Object> unregistered = new ArrayList<Object>();
+        final boolean[] failEnable = {true};
+        final int[] disableCalls = {0};
+        ModuleSubscriptionScope scope = new ModuleSubscriptionScope(registrar(registered, unregistered, null));
+        ClientModule module = new ClientModule("Failing lifecycle", "Enable rollback probe",
+                ModuleCategory.MISC, ModuleSource.CUSTOM) {
+            @Override public void onEnable() {
+                registerEventListener(this);
+                if (failEnable[0]) throw new IllegalStateException("expected enable failure");
+            }
+            @Override public void onDisable() {
+                disableCalls[0]++;
+                unregisterEventListener(this);
+            }
+        };
+        ModuleDescriptor descriptor = new ModuleDescriptor("Failing lifecycle", ModuleCategory.MISC,
+                ModuleSource.CUSTOM, new ModuleFactory() {
+            @Override public ClientModule create(ModuleContext context) { return module; }
+        });
+        module.attachContext(new ModuleContext(descriptor, new ModuleManager(), scope));
+
+        try {
+            module.setEnabled(true);
+            fail("Expected enable failure");
+        } catch (IllegalStateException expected) {
+            assertEquals("expected enable failure", expected.getMessage());
+        }
+        assertFalse(module.isEnabled());
+        assertFalse(scope.isActive());
+        assertEquals(1, registered.size());
+        assertEquals(1, unregistered.size());
+        assertEquals(1, disableCalls[0]);
+
+        failEnable[0] = false;
+        module.setEnabled(true);
+        assertTrue(module.isEnabled());
+        assertEquals(2, registered.size());
+        module.setEnabled(false);
+        assertFalse(module.isEnabled());
+        assertEquals(2, unregistered.size());
+    }
+
+    @Test
     public void disableHookReleasesModuleOwnedTemporaryState() {
         CleanupModule module = new CleanupModule();
         module.onEnable();
