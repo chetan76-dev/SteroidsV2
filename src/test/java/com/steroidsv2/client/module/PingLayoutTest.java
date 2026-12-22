@@ -18,7 +18,7 @@ public class PingLayoutTest {
         assertEquals(56, position.x);
         assertEquals(51, position.y);
 
-        PingLayout.Position longText = PingLayout.position(100, 60, 0, 0, 92, 9);
+        PingLayout.Position longText = PingLayout.position(100, 60, 500, 0, 92, 9);
         assertEquals(4, longText.x);
         assertEquals(0, longText.y);
         assertTrue(longText.x + 92 <= 100);
