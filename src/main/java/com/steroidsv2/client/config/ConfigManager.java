@@ -1,10 +1,9 @@
-
 package com.steroidsv2.client.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.steroidsv2.client.module.ClientModule;
 import com.steroidsv2.client.module.ModuleManager;
 import com.steroidsv2.client.setting.Setting;
@@ -14,12 +13,17 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 public final class ConfigManager {
+    private static final String DEFAULT_PROFILE = "default";
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private final ModuleManager modules;
     private File configFile;
-
+    private String activeProfile = DEFAULT_PROFILE;
     private int guiKeyCode = 54;
 
     public ConfigManager(ModuleManager modules) {
@@ -27,6 +31,7 @@ public final class ConfigManager {
     }
 
     public void setDirectory(File directory) {
+        if (directory == null) throw new IllegalArgumentException("Config directory cannot be null");
         File folder = new File(directory, "steroidsv2");
         if (!folder.exists() && !folder.mkdirs()) {
             throw new IllegalStateException("Cannot create config directory: " + folder);
@@ -34,149 +39,231 @@ public final class ConfigManager {
         configFile = new File(folder, "config.json");
     }
 
-    public int getGuiKeyCode() {
-        return guiKeyCode;
-    }
+    public int getGuiKeyCode() { return guiKeyCode; }
+    public void setGuiKeyCode(int keyCode) { guiKeyCode = Math.max(0, keyCode); }
+    public String getActiveProfile() { return activeProfile; }
 
-    public void setGuiKeyCode(int keyCode) {
-        guiKeyCode = Math.max(0, keyCode);
-    }
-
-    public void save() {
-        if (configFile == null) return;
-
-        JsonObject root = new JsonObject();
-        root.addProperty("guiKeyCode", guiKeyCode);
-
-        JsonObject moduleRoot = new JsonObject();
-
-        for (ClientModule module : modules.getModules()) {
-            JsonObject data = new JsonObject();
-            data.addProperty("enabled", module.isEnabled());
-            data.addProperty("keyCode", module.getKeyCode());
-
-            JsonObject settings = new JsonObject();
-            for (Setting<?> setting : module.getSettings()) {
-                settings.add(setting.getName(), setting.serialize());
-            }
-
-            data.add("settings", settings);
-            moduleRoot.add(
-                    module.getModuleId(),
-                    data
-            );
-        }
-
-        root.add("modules", moduleRoot);
-
-        File temporaryFile = null;
-        try {
-            temporaryFile = File.createTempFile("config-", ".tmp", configFile.getParentFile());
-            try (FileWriter writer = new FileWriter(temporaryFile)) {
-                gson.toJson(root, writer);
-            }
-            try {
-                Files.move(temporaryFile.toPath(), configFile.toPath(),
-                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
-                Files.move(temporaryFile.toPath(), configFile.toPath(),
-                        StandardCopyOption.REPLACE_EXISTING);
-            }
-            temporaryFile = null;
-        } catch (Exception e) {
-            System.err.println("[SteroidsV2] Could not save config: " + e.getMessage());
-        } finally {
-            if (temporaryFile != null && temporaryFile.exists()) {
-                temporaryFile.delete();
+    public List<String> getProfiles() {
+        List<String> result = new ArrayList<String>();
+        result.add(DEFAULT_PROFILE);
+        File folder = getProfilesDirectory(false);
+        File[] files = folder == null ? null : folder.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                String name = file.getName();
+                if (file.isFile() && name.endsWith(".json")) {
+                    String profile = name.substring(0, name.length() - 5);
+                    if (isValidProfileName(profile) && !DEFAULT_PROFILE.equals(profile)) result.add(profile);
+                }
             }
         }
+        Collections.sort(result, new Comparator<String>() {
+            @Override public int compare(String left, String right) {
+                if (DEFAULT_PROFILE.equals(left)) return -1;
+                if (DEFAULT_PROFILE.equals(right)) return 1;
+                return left.compareToIgnoreCase(right);
+            }
+        });
+        return Collections.unmodifiableList(result);
     }
 
-    public void saveProfile(String name) {
-        if (configFile == null) return;
-        File profile = getProfileFile(name);
-        if (profile == null) return;
-        save();
-        try {
-            Files.copy(configFile.toPath(), profile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        } catch (Exception e) {
-            System.err.println("[SteroidsV2] Could not save profile: " + e.getMessage());
-        }
+    /** Save the current in-memory configuration as a named profile and make it active. */
+    public boolean saveProfile(String name) {
+        File profile = getProfileFile(name, true);
+        if (profile == null) return false;
+        activeProfile = name;
+        return save();
     }
 
+    /** Create a profile from the current configuration. */
+    public boolean createProfile(String name) {
+        File profile = getProfileFile(name, true);
+        if (profile == null || profile.exists()) return false;
+        activeProfile = name;
+        return save();
+    }
+
+    /** Load a profile and make subsequent autosaves target it. */
     public void loadProfile(String name) {
         if (configFile == null) return;
-        File profile = getProfileFile(name);
-        if (profile == null || !profile.isFile()) return;
-        File previous = configFile;
-        configFile = profile;
-        load();
-        configFile = previous;
+        File profile = getProfileFile(name, false);
+        if (DEFAULT_PROFILE.equals(name)) {
+            activeProfile = DEFAULT_PROFILE;
+            loadFrom(configFile);
+            return;
+        }
+        if (profile == null || !profile.isFile() || !loadFrom(profile)) return;
+        activeProfile = name;
+        save();
     }
 
-    private File getProfileFile(String name) {
-        if (name == null || !name.matches("[A-Za-z0-9_-]{1,24}")) return null;
-        File folder = new File(configFile.getParentFile(), "profiles");
-        if (!folder.exists() && !folder.mkdirs()) return null;
-        return new File(folder, name + ".json");
+    public boolean renameProfile(String oldName, String newName) {
+        if (DEFAULT_PROFILE.equals(oldName)) return false;
+        File source = getProfileFile(oldName, false);
+        File target = getProfileFile(newName, true);
+        if (source == null || target == null || !source.isFile() || target.exists()) return false;
+        try {
+            Files.move(source.toPath(), target.toPath());
+            if (oldName.equals(activeProfile)) activeProfile = newName;
+            return save();
+        } catch (Exception e) {
+            System.err.println("[SteroidsV2] Could not rename profile: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean deleteProfile(String name) {
+        if (DEFAULT_PROFILE.equals(name)) return false;
+        File profile = getProfileFile(name, false);
+        if (profile == null || !profile.isFile()) return false;
+        if (!profile.delete()) return false;
+        if (name.equals(activeProfile)) activeProfile = DEFAULT_PROFILE;
+        return save();
+    }
+
+    /** Saves legacy config.json plus the active named profile, preserving existing module keys. */
+    public boolean save() {
+        if (configFile == null) return false;
+        JsonObject root = serializeCurrent();
+        if (!writeAtomically(configFile, root)) return false;
+        if (!DEFAULT_PROFILE.equals(activeProfile)) {
+            File profile = getProfileFile(activeProfile, true);
+            if (profile == null || !writeAtomically(profile, root)) return false;
+        }
+        return true;
     }
 
     public void load() {
         if (configFile == null || !configFile.isFile()) return;
+        if (!loadFrom(configFile)) return;
+        String stored = readActiveProfile(configFile);
+        if (stored != null && !DEFAULT_PROFILE.equals(stored)) {
+            File profile = getProfileFile(stored, false);
+            if (profile != null && profile.isFile() && loadFrom(profile)) activeProfile = stored;
+            else activeProfile = DEFAULT_PROFILE;
+        } else {
+            activeProfile = DEFAULT_PROFILE;
+        }
+    }
 
-        FileReader reader = null;
+    private JsonObject serializeCurrent() {
+        JsonObject root = new JsonObject();
+        root.addProperty("guiKeyCode", guiKeyCode);
+        root.addProperty("activeProfile", activeProfile);
+        JsonObject moduleRoot = new JsonObject();
+        for (ClientModule module : modules.getModules()) {
+            JsonObject data = new JsonObject();
+            data.addProperty("enabled", module.isEnabled());
+            data.addProperty("keyCode", module.getKeyCode());
+            JsonObject settings = new JsonObject();
+            for (Setting<?> setting : module.getSettings()) settings.add(setting.getName(), setting.serialize());
+            data.add("settings", settings);
+            moduleRoot.add(module.getModuleId(), data);
+        }
+        root.add("modules", moduleRoot);
+        return root;
+    }
+
+    private boolean loadFrom(File file) {
+        JsonObject root;
+        try (FileReader reader = new FileReader(file)) {
+            root = gson.fromJson(reader, JsonObject.class);
+        } catch (Exception e) {
+            System.err.println("[SteroidsV2] Could not load config " + file.getName() + ": " + e.getMessage());
+            return false;
+        }
+        if (root == null || root.isJsonNull()) return false;
+        JsonElement moduleElement = root.get("modules");
+        JsonObject moduleRoot = moduleElement != null && moduleElement.isJsonObject()
+                ? moduleElement.getAsJsonObject() : null;
 
         try {
-            reader = new FileReader(configFile);
-            JsonObject root = gson.fromJson(reader, JsonObject.class);
-
-            if (root == null) return;
-
-            if (root.has("guiKeyCode")) {
+            if (root.has("guiKeyCode") && root.get("guiKeyCode").isJsonPrimitive()) {
                 guiKeyCode = Math.max(0, root.get("guiKeyCode").getAsInt());
             }
+        } catch (RuntimeException ignored) { }
 
-            if (!root.has("modules") || !root.get("modules").isJsonObject()) {
-                return;
-            }
-
-            JsonObject moduleRoot = root.getAsJsonObject("modules");
-
-            for (ClientModule module : modules.getModules()) {
-                String id = module.getModuleId();
-
-                if (!moduleRoot.has(id)) continue;
-
-                JsonObject data = moduleRoot.getAsJsonObject(id);
-
-                if (data.has("keyCode")) {
-                    module.setKeyCode(data.get("keyCode").getAsInt());
-                }
-
-                if (data.has("settings") && data.get("settings").isJsonObject()) {
-                    JsonObject settings = data.getAsJsonObject("settings");
-
-                    for (Setting<?> setting : module.getSettings()) {
-                        JsonElement value = settings.get(setting.getName());
-                        if (value != null) {
-                            setting.deserialize(value);
-                        }
+        if (moduleRoot == null) return true;
+        for (ClientModule module : modules.getModules()) {
+            JsonElement moduleElementForId = moduleRoot.get(module.getModuleId());
+            if (moduleElementForId == null || !moduleElementForId.isJsonObject()) continue;
+            JsonObject data = moduleElementForId.getAsJsonObject();
+            try {
+                JsonElement key = data.get("keyCode");
+                if (key != null && key.isJsonPrimitive()) module.setKeyCode(Math.max(0, key.getAsInt()));
+            } catch (RuntimeException ignored) { }
+            JsonElement settingsElement = data.get("settings");
+            if (settingsElement != null && settingsElement.isJsonObject()) {
+                JsonObject settings = settingsElement.getAsJsonObject();
+                for (Setting<?> setting : module.getSettings()) {
+                    JsonElement value = settings.get(setting.getName());
+                    if (value == null) continue;
+                    try {
+                        setting.deserialize(value);
+                    } catch (RuntimeException invalidSetting) {
+                        System.err.println("[SteroidsV2] Ignoring invalid setting " + module.getModuleId()
+                                + "." + setting.getName());
                     }
                 }
-
-                if (data.has("enabled")) {
-                    module.setEnabled(data.get("enabled").getAsBoolean());
-                }
             }
+            try {
+                JsonElement enabled = data.get("enabled");
+                if (enabled != null && enabled.isJsonPrimitive()) module.setEnabled(enabled.getAsBoolean());
+            } catch (RuntimeException ignored) { }
+        }
+        return true;
+    }
 
+    private String readActiveProfile(File file) {
+        try (FileReader reader = new FileReader(file)) {
+            JsonObject root = gson.fromJson(reader, JsonObject.class);
+            if (root == null || !root.has("activeProfile")) return null;
+            String name = root.get("activeProfile").getAsString();
+            return isValidProfileName(name) ? name : null;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private File getProfilesDirectory(boolean create) {
+        if (configFile == null) return null;
+        File folder = new File(configFile.getParentFile(), "profiles");
+        if (create && !folder.exists() && !folder.mkdirs()) return null;
+        return folder;
+    }
+
+    private File getProfileFile(String name, boolean createDirectory) {
+        if (!isValidProfileName(name) || DEFAULT_PROFILE.equals(name)) return null;
+        File folder = getProfilesDirectory(createDirectory);
+        return folder == null ? null : new File(folder, name + ".json");
+    }
+
+    private static boolean isValidProfileName(String name) {
+        return name != null && name.matches("[A-Za-z0-9_-]{1,24}");
+    }
+
+    private boolean writeAtomically(File destination, JsonObject root) {
+        File temporaryFile = null;
+        try {
+            File parent = destination.getParentFile();
+            if (parent != null && !parent.exists() && !parent.mkdirs()) return false;
+            temporaryFile = File.createTempFile("config-", ".tmp", parent);
+            try (FileWriter writer = new FileWriter(temporaryFile)) {
+                gson.toJson(root, writer);
+            }
+            try {
+                Files.move(temporaryFile.toPath(), destination.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temporaryFile.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+            temporaryFile = null;
+            return true;
         } catch (Exception e) {
-            System.err.println("[SteroidsV2] Could not load config: " + e.getMessage());
+            System.err.println("[SteroidsV2] Could not save config: " + e.getMessage());
+            return false;
         } finally {
-            if (reader != null) {
-                try {
-                    reader.close();
-                } catch (Exception ignored) { }
-            }
+            if (temporaryFile != null && temporaryFile.exists()) temporaryFile.delete();
         }
     }
 }
