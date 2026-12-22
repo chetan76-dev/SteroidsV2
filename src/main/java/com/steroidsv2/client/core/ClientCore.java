@@ -95,6 +95,16 @@ public final class ClientCore {
         configManager.save();
     }
 
+    public void loadConfig() {
+        configManager.load();
+        keybindManager.synchronizeConfiguredKeys(configManager.getGuiKeyCode());
+    }
+
+    public void loadProfile(String name) {
+        configManager.loadProfile(name);
+        keybindManager.synchronizeConfiguredKeys(configManager.getGuiKeyCode());
+    }
+
     public void setGuiKey(int keyCode) {
         keybindManager.setClickGuiKey(keyCode);
         configManager.setGuiKeyCode(keyCode);
