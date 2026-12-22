@@ -210,4 +210,4 @@ These results are recorded as user-confirmed observations. The user did not repo
 
 - Replaced Flag Detector's wall-clock age calculation with an injected monotonic nanosecond clock. Existing labels, display threshold, coordinates, settings/defaults, config IDs, and event behavior are preserved.
 - Added deterministic tests for elapsed age despite forward/backward wall-clock changes and the existing strict display-expiry boundary.
-- Full Gradle test/build and Actions result are pending.
+- GitHub Actions run #695 passed `gradle build --no-daemon`, including the complete JUnit test task, and uploaded the JAR for commit `0f8cf8ba9f9affc5c9cd17e00b31d3252c2dc4c3`. No in-game result for the Flag Detector timer is claimed.
