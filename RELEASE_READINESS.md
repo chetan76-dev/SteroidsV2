@@ -95,4 +95,4 @@ Source review found and fixed small-viewport clipping in Coordinates, Crosshair,
 
 ## Phase 10 Batch 3: Configuration and GUI utilities
 
-Code changes preserve existing profile/config formats and key names. Mouse and keyboard key-code round trips and live Theme accent application have focused regression tests. Actions verification is pending. The Theme setting behavior still requires in-game confirmation at the main menu after this batch.
+Code changes preserve existing profile/config formats and key names. Mouse and keyboard key-code round trips and live Theme accent application have focused regression tests. GitHub Actions [run #701](https://github.com/chetan76-dev/SteroidsV2/actions/runs/51002049794) passed the full `gradle build --no-daemon` workflow and uploaded `SteroidsV2-JAR` for code commit `9783489f4db356d15a0db86c57f2311c363bb77e`. The Theme setting behavior still requires in-game confirmation at the main menu after this batch.
