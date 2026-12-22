@@ -424,7 +424,7 @@ public final class ClickGuiScreen extends GuiScreen {
             profilesOpen = true;
             profileNameFocused = false;
             selectedProfile = ClientCore.get().getConfigManager().getActiveProfile();
-            profileNameText = selectedProfile;
+            profileNameText = "";
             return;
         }
         if (layout.mode == ClickGuiLayout.Mode.NARROW && mouseButton == 0) {
