@@ -26,34 +26,14 @@ public final class CoordinatesModule extends ClientModule {
     public void onOverlay(RenderGameOverlayEvent.Text event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.gameSettings.showDebugInfo) return;
-        int x = (int) Math.floor(mc.thePlayer.posX);
-        int y = (int) Math.floor(mc.thePlayer.posY);
-        int z = (int) Math.floor(mc.thePlayer.posZ);
-        StringBuilder text = new StringBuilder("XYZ: ")
-                .append(x).append(" / ").append(y).append(" / ").append(z);
-        if (showFacing.getValue()) {
-            text.append("  ").append(mc.thePlayer.getHorizontalFacing().getName().toUpperCase(java.util.Locale.US));
+        java.util.List<CoordinatesText.Line> lines = CoordinatesText.build(
+                mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ,
+                mc.thePlayer.dimension, mc.thePlayer.getHorizontalFacing().getName(),
+                showFacing.getValue(), showDimension.getValue(), showPortalCoords.getValue());
+        int y = 4;
+        for (CoordinatesText.Line line : lines) {
+            mc.fontRendererObj.drawStringWithShadow(line.text, 4, y, line.color);
+            y += mc.fontRendererObj.FONT_HEIGHT + 2;
         }
-        if (showDimension.getValue()) {
-            int dimension = mc.thePlayer.dimension;
-            String dimensionName = dimension == 0 ? "Overworld"
-                    : dimension == -1 ? "Nether"
-                    : dimension == 1 ? "The End" : "Dimension " + dimension;
-            text.append("  |  ").append(dimensionName);
-        }
-        if (showPortalCoords.getValue()) {
-            int dimension = mc.thePlayer.dimension;
-            if (dimension == 0) {
-                text.append("  |  Nether: ")
-                        .append((int) Math.floor(mc.thePlayer.posX / 8.0D))
-                        .append(" / ").append((int) Math.floor(mc.thePlayer.posZ / 8.0D));
-            } else if (dimension == -1) {
-                text.append("  |  Overworld: ")
-                        .append((int) Math.floor(mc.thePlayer.posX * 8.0D))
-                        .append(" / ").append((int) Math.floor(mc.thePlayer.posZ * 8.0D));
-            }
-        }
-        mc.fontRendererObj.drawStringWithShadow(text.toString(),
-                4, 4, 0xFFFFFF);
     }
 }
