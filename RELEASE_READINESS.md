@@ -44,3 +44,29 @@ For each module, test disabled and enabled behavior, its listed conditions, sett
 - [ ] Distinguish reproducible defects from missing vendor-reference behavior.
 - [ ] Do not mark modules in-game verified until the corresponding checks pass.
 - [ ] Keep No Slow, Ghost Hand, Reach S, Piercing S, TP Aura A, Shuffle Mode A and unavailable custom utility modules absent until reliable behavior references exist. AutoWater A is omitted because the available implementation only performs a manual action. Criticals S/A are removed because their packet spoofing conflicts with the no-bypass requirement.
+
+
+## Phase 8 integration audit — automated checks completed, in-game checks pending
+
+Verified in source and automated tests:
+
+- Live config/profile loads synchronize GUI and module key bindings after the JSON values are applied.
+- GUI/module key capture accepts mouse buttons as well as keyboard input.
+- Default Coordinates, Ping and Flag Detector vertical positions are separated (coordinates lines occupy the top band; Ping starts at y=52 and Flag Detector at y=72).
+- Registration/config IDs and supported setting editors retain their existing structural tests.
+- GitHub Actions runs #674–#683 passed their Gradle build/test workflow.
+
+Still requires a launched Minecraft 1.8.9 Forge client:
+
+1. Launch the artifact produced from the commit under test and record Java, Forge, and commit versions. Check latest.log and crash reports.
+2. Open and close the GUI with keyboard and mouse-bound GUI keys. Exercise wide, medium, and narrow scaled resolutions.
+3. Navigate every category; search and clear; scroll categories/modules/settings/profiles; edit Boolean, Mode, Number and String settings; test limits.
+4. Capture a keyboard and mouse key for both the GUI and a module; verify activation and Escape cancellation.
+5. Create, save, switch, rename and delete a named profile. Confirm module state, settings, module keys and GUI key after each switch.
+6. Exit Minecraft cleanly, relaunch, and check that the active profile and keybinds/settings restore from disk.
+7. Corrupt a copy of a config file and confirm the client logs the issue without crashing or replacing unrelated settings.
+8. Enable and disable one representative event/render module repeatedly, change worlds, disconnect and exit; check for lingering listeners, rendering state, stale state, or crashes.
+9. Enable Coordinates, Ping and Flag Detector together and verify spacing; then test user-adjusted positions and small GUI scales.
+10. Run through each registered module category in a controlled singleplayer/private world, checking conditions and cleanup. Unit tests do not establish module runtime correctness or Forge event delivery.
+
+The 158-module inventory and source-specific settings are listed in [PHASE1_MIGRATION_BASELINE.md](PHASE1_MIGRATION_BASELINE.md). Its inventory is not a runtime certification. Existing user config values for HUD positions are intentionally retained, so older profiles may still contain overlapping coordinates until adjusted.
