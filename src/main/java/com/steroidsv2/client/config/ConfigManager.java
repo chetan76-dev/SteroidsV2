@@ -71,16 +71,24 @@ public final class ConfigManager {
     public boolean saveProfile(String name) {
         File profile = getProfileFile(name, true);
         if (profile == null) return false;
+        String previous = activeProfile;
         activeProfile = name;
-        return save();
+        if (!writeAtomically(profile, serializeCurrent())) {
+            activeProfile = previous;
+            return false;
+        }
+        if (configFile != null) return updateActiveProfile(name);
+        return true;
     }
 
     /** Create a profile from the current configuration. */
     public boolean createProfile(String name) {
         File profile = getProfileFile(name, true);
         if (profile == null || profile.exists()) return false;
+        if (DEFAULT_PROFILE.equals(activeProfile) && !save()) return false;
+        if (!writeAtomically(profile, serializeCurrent())) return false;
         activeProfile = name;
-        return save();
+        return updateActiveProfile(name);
     }
 
     /** Load a profile and make subsequent autosaves target it. */
@@ -89,12 +97,13 @@ public final class ConfigManager {
         File profile = getProfileFile(name, false);
         if (DEFAULT_PROFILE.equals(name)) {
             activeProfile = DEFAULT_PROFILE;
+            updateActiveProfile(DEFAULT_PROFILE);
             loadFrom(configFile);
             return;
         }
         if (profile == null || !profile.isFile() || !loadFrom(profile)) return;
         activeProfile = name;
-        save();
+        updateActiveProfile(name);
     }
 
     public boolean renameProfile(String oldName, String newName) {
@@ -105,7 +114,7 @@ public final class ConfigManager {
         try {
             Files.move(source.toPath(), target.toPath());
             if (oldName.equals(activeProfile)) activeProfile = newName;
-            return save();
+            return updateActiveProfile(activeProfile);
         } catch (Exception e) {
             System.err.println("[SteroidsV2] Could not rename profile: " + e.getMessage());
             return false;
@@ -117,20 +126,22 @@ public final class ConfigManager {
         File profile = getProfileFile(name, false);
         if (profile == null || !profile.isFile()) return false;
         if (!profile.delete()) return false;
-        if (name.equals(activeProfile)) activeProfile = DEFAULT_PROFILE;
-        return save();
+        if (name.equals(activeProfile)) {
+            activeProfile = DEFAULT_PROFILE;
+            loadFrom(configFile);
+        }
+        return updateActiveProfile(activeProfile);
     }
 
-    /** Saves legacy config.json plus the active named profile, preserving existing module keys. */
+    /** Autosave the default profile in config.json or the currently selected named profile. */
     public boolean save() {
         if (configFile == null) return false;
-        JsonObject root = serializeCurrent();
-        if (!writeAtomically(configFile, root)) return false;
-        if (!DEFAULT_PROFILE.equals(activeProfile)) {
-            File profile = getProfileFile(activeProfile, true);
-            if (profile == null || !writeAtomically(profile, root)) return false;
+        if (DEFAULT_PROFILE.equals(activeProfile)) {
+            return writeAtomically(configFile, serializeCurrent());
         }
-        return true;
+        File profile = getProfileFile(activeProfile, true);
+        return profile != null && writeAtomically(profile, serializeCurrent())
+                && updateActiveProfile(activeProfile);
     }
 
     public void load() {
@@ -212,6 +223,19 @@ public final class ConfigManager {
             } catch (RuntimeException ignored) { }
         }
         return true;
+    }
+
+    private boolean updateActiveProfile(String profile) {
+        if (configFile == null) return false;
+        JsonObject root = null;
+        if (configFile.isFile()) {
+            try (FileReader reader = new FileReader(configFile)) {
+                root = gson.fromJson(reader, JsonObject.class);
+            } catch (Exception ignored) { }
+        }
+        if (root == null) root = serializeCurrent();
+        root.addProperty("activeProfile", profile);
+        return writeAtomically(configFile, root);
     }
 
     private String readActiveProfile(File file) {
