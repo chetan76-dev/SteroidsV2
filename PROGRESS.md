@@ -164,3 +164,15 @@ These are deliberately not registered as no-op modules. Their exact behavior/set
 - Added tests for create/rename/delete, active profile restoration after constructing a fresh manager, default profile restoration, GUI key persistence, malformed JSON preservation, invalid individual setting isolation and profile layout bounds.
 - GitHub Actions run #650 succeeded for the Gradle `build` task, including the JUnit suite, and uploaded the JAR artifact. The branch commit verified by #650 was `58b734692bdea6a2fec569267984c6cb49413d75`.
 - In-game profile creation, profile autosave across an actual Minecraft restart, and all module behavior remain unverified.
+
+
+## Phase 7: Safe display-module quality pass
+
+- **Coordinates:** Confirmed all three Boolean settings gate their corresponding details and the listener unregisters on disable. Replaced the long single-line HUD string with compact coordinate, facing, dimension and portal lines. Extracted a pure formatter and tested negative coordinate flooring, Nether/Overworld conversion and option gating. No settings or config keys changed.
+- **Crosshair:** Confirmed Size, Gap, Thickness and Color all feed the four rendered arms and listener cleanup is present. Extracted the existing arm-bound calculation into a pure geometry helper without changing settings or draw semantics. Added tests for configured extents, gap and size/thickness changes.
+- **Keystrokes:** Confirmed Scale and all five configured movement/jump bindings affect the display and listener cleanup is present. Added viewport-aware sizing so Scale reduces only as needed to keep the board on small scaled resolutions. Tests cover scale behavior and bounds.
+- **Notifications:** Confirmed Duration controls notice lifetime and disable clears the queue. Replaced wall-clock timing with monotonic elapsed time, capped pending notices at six, trimmed text to the available width and limited drawing to visible rows. Tests cover expiry, capacity and cleanup.
+- **Ping:** Confirmed label, unit, warning marker/threshold, and X/Y settings affect the display; listener cleanup is present. Text is trimmed to the scaled viewport and configured positions are clamped after text measurement. Added placement tests.
+- Added a config round-trip test that sets every setting and keybind on Coordinates, Crosshair, Keystrokes, Notifications and Ping, reloads into fresh module instances and compares serialized values. Existing configuration IDs and setting names/defaults/ranges are preserved.
+- GitHub Actions runs #654 (Coordinates), #657 (Crosshair), #661 (Keystrokes), #664 (Notifications) and #670 (Ping plus full five-module config round trip) passed Gradle build and tests. Runs #660 and #669 exposed incorrect test expectations only; those assertions were corrected and their succeeding runs are listed above.
+- No Minecraft 1.8.9 Forge client was launched. HUD placement, appearance, event delivery and persistence in-game remain unverified.
